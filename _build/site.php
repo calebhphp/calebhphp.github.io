@@ -154,12 +154,16 @@ function layout(string $l, string $key, array $o, string $body): string
     $gtmBody = '';
     if (! empty($site['gtm'])) {
         $g = e($site['gtm']);
-        $head .= "<script>window.dataLayer=window.dataLayer||[];(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{$g}');</script>";
+        // The container script is requested after the page has loaded, so it does not compete with fonts and first paint
+        $head .= "<script>window.dataLayer=window.dataLayer||[];dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});(function(w,d,i){function go(){var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j)}if(d.readyState==='complete')setTimeout(go,0);else w.addEventListener('load',function(){setTimeout(go,0)})})(window,document,'{$g}');</script>";
         $gtmBody = "<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id={$g}\" title=\"Google Tag Manager\" height=\"0\" width=\"0\" style=\"display:none;visibility:hidden\"></iframe></noscript>";
     }
     if (! empty($site['ga4'])) {
         $id = e($site['ga4']);
-        $head .= "<script async src=\"https://www.googletagmanager.com/gtag/js?id={$id}\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{$id}');</script>";
+        // With GTM on the page its container already delivers this GA4 tag (page_view and whatsapp_click arrive with gtag.js blocked,
+        // checked on 2026-11-21), so gtag.js is only requested when there is no GTM. The gtag() calls stay: GTM reads them from dataLayer.
+        $gtagJs = empty($site['gtm']) ? "<script async src=\"https://www.googletagmanager.com/gtag/js?id={$id}\"></script>" : '';
+        $head .= $gtagJs."<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{$id}');</script>";
     }
     $alts = '';
     $switch = '';
@@ -452,16 +456,17 @@ foreach (array_keys($LANGS) as $l) {
         .'<input type="hidden" name="_subject" value="Pedido de prévia grátis (site)"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table">'
         .'<button class="btn btn-wa" type="submit">'.e($cv['f_send']).'</button><p class="muted lead-note">'.e($cv['f_lgpd']).'</p><p class="lead-status" role="status" aria-live="polite"></p></form></div></section>';
 
-    $body = <<<HTML
-<header class="hero">
-  <div class="codebg" aria-hidden="true"><pre>&lt;section class="hero" id="topo"&gt;
-  &lt;h1&gt;Clínica Vida&lt;/h1&gt;
-  &lt;p&gt;Atendimento com hora marcada.&lt;/p&gt;
-  &lt;a class="btn" href="https://wa.me/5511999990000"&gt;Agendar&lt;/a&gt;
-&lt;/section&gt;
+    // Decorative code texture behind the hero, drawn as a CSS mask from an inline SVG, so it is not page text:
+    // as real text it became the largest paint (LCP) and failed the contrast and font-size audits.
+    $code = <<<'CODE'
+<section class="hero" id="topo">
+  <h1>Clínica Vida</h1>
+  <p>Atendimento com hora marcada.</p>
+  <a class="btn" href="https://wa.me/5511999990000">Agendar</a>
+</section>
 
-const slots = await fetch("/api/horarios").then(r =&gt; r.json());
-slots.filter(s =&gt; s.livre).forEach(renderSlot);
+const slots = await fetch("/api/horarios").then(r => r.json());
+slots.filter(s => s.livre).forEach(renderSlot);
 
 @media (min-width: 860px) {
   .hero { display: grid; grid-template-columns: 1.1fr .9fr; }
@@ -474,51 +479,28 @@ function confirmar(cliente, horario) {
   return true;
 }
 
-&lt;form data-lead novalidate&gt;
-  &lt;input name="nome" required autocomplete="name"&gt;
-  &lt;input name="contato" required autocomplete="tel"&gt;
-  &lt;button type="submit"&gt;Quero a prévia&lt;/button&gt;
-&lt;/form&gt;
+<form data-lead novalidate>
+  <input name="nome" required autocomplete="name">
+  <input name="contato" required autocomplete="tel">
+  <button type="submit">Quero a prévia</button>
+</form>
 
-document.querySelectorAll("[data-wa]").forEach(a =&gt; {
+document.querySelectorAll("[data-wa]").forEach(a => {
   a.href = "https://wa.me/" + numero;
 });
 
 .card { border-radius: 22px; backdrop-filter: blur(18px); }
 .card:hover::after { opacity: .55; }
-
-&lt;section class="hero" id="topo"&gt;
-  &lt;h1&gt;Clínica Vida&lt;/h1&gt;
-  &lt;p&gt;Atendimento com hora marcada.&lt;/p&gt;
-  &lt;a class="btn" href="https://wa.me/5511999990000"&gt;Agendar&lt;/a&gt;
-&lt;/section&gt;
-
-const slots = await fetch("/api/horarios").then(r =&gt; r.json());
-slots.filter(s =&gt; s.livre).forEach(renderSlot);
-
-@media (min-width: 860px) {
-  .hero { display: grid; grid-template-columns: 1.1fr .9fr; }
-  .btn:hover { transform: translateY(-2px); }
-}
-
-function confirmar(cliente, horario) {
-  if (!horario.livre) return false;
-  enviarLembrete(cliente.telefone, horario.inicio);
-  return true;
-}
-
-&lt;form data-lead novalidate&gt;
-  &lt;input name="nome" required autocomplete="name"&gt;
-  &lt;input name="contato" required autocomplete="tel"&gt;
-  &lt;button type="submit"&gt;Quero a prévia&lt;/button&gt;
-&lt;/form&gt;
-
-document.querySelectorAll("[data-wa]").forEach(a =&gt; {
-  a.href = "https://wa.me/" + numero;
-});
-
-.card { border-radius: 22px; backdrop-filter: blur(18px); }
-.card:hover::after { opacity: .55; }</pre></div>
+CODE;
+    $svg = '';
+    foreach (explode("\n", str_replace("\r", '', $code)) as $n => $line) {
+        $svg .= $line === '' ? '' : '<text y="'.(16 + $n * 23).'">'.htmlspecialchars($line, ENT_XML1).'</text>';
+    }
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="'.(23 * (substr_count($code, "\n") + 3)).'" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" xml:space="preserve">'.$svg.'</svg>';
+    $codeBg = '<div class="codebg" aria-hidden="true" style="--code:url(\'data:image/svg+xml,'.rawurlencode($svg).'\')"></div>';
+    $body = <<<HTML
+<header class="hero">
+  {$codeBg}
   <div class="wrap grid">
     <div class="enter">
       <span class="eyebrow">{$h['eyebrow']}</span>

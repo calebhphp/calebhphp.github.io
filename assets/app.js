@@ -251,7 +251,7 @@
     const draw = (it) => {
       el.dataset.k = it.k;
       el.className = 'mock';
-      el.innerHTML = '<div class="mk-bar"><i></i><i></i><i></i><span>' + esc(it.url) + '</span></div><div class="mk-body"><div class="mk-nav" data-s="1"><b>' + esc(it.name) + '</b><span></span><span></span><span></span></div><h3 class="mk-h" data-s="2">' + esc(it.tag) + '</h3><ul class="mk-sv" data-s="3">' + it.s.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mk-cta" data-s="4"><span>' + WA + esc(it.cta) + '</span><small>' + esc(it.hours) + '</small></div></div><div class="mk-toast" data-s="5">' + esc(it.toast) + '</div>';
+      el.innerHTML = '<div class="mk-bar"><i></i><i></i><i></i><span>' + esc(it.url) + '</span></div><div class="mk-body"><div class="mk-nav" data-s="1"><b>' + esc(it.name) + '</b><span></span><span></span><span></span></div><p class="mk-h" data-s="2">' + esc(it.tag) + '</p><ul class="mk-sv" data-s="3">' + it.s.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mk-cta" data-s="4"><span>' + WA + esc(it.cta) + '</span><small>' + esc(it.hours) + '</small></div></div><div class="mk-toast" data-s="5">' + esc(it.toast) + '</div>';
       if (cap) cap.innerHTML = esc(MK.cap) + ' &middot; ' + esc(MK.see) + ' <b>' + esc(it.label) + '</b>';
     };
     const play = () => {
