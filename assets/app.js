@@ -246,13 +246,21 @@
     const items = MK.items, cycle = el.hasAttribute('data-cycle');
     const cap = document.querySelector('[data-mock-cap]');
     const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>';
-    let i = Math.max(0, items.findIndex((x) => x.k === el.dataset.mock)), timers = [], visible = true;
+    let i = Math.max(0, items.findIndex((x) => x.k === el.dataset.mock)), timers = [], visible = true, custom = '';
+    // With a name typed by the visitor, the mock shows that name and an address made from it
+    const view = (it) => {
+      if (!custom) return it;
+      const slug = custom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+      return { ...it, name: custom, url: slug ? slug + it.url.slice(it.url.indexOf('.')) : it.url };
+    };
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-    const draw = (it) => {
+    const tryForm = cycle ? document.querySelector('[data-mock-try]') : null;
+    const draw = (raw) => {
+      const it = view(raw);
       el.dataset.k = it.k;
       el.className = 'mock';
       el.innerHTML = '<div class="mk-bar"><i></i><i></i><i></i><span>' + esc(it.url) + '</span></div><div class="mk-body"><div class="mk-nav" data-s="1"><b>' + esc(it.name) + '</b><span></span><span></span><span></span></div><p class="mk-h" data-s="2">' + esc(it.tag) + '</p><ul class="mk-sv" data-s="3">' + it.s.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mk-cta" data-s="4"><span>' + WA + esc(it.cta) + '</span><small>' + esc(it.hours) + '</small></div></div><div class="mk-toast" data-s="5">' + esc(it.toast) + '</div>';
-      if (cap) cap.innerHTML = esc(MK.cap) + ' &middot; ' + esc(MK.see) + ' <b>' + esc(it.label) + '</b>';
+      if (cap) cap.innerHTML = custom ? esc(tryForm.dataset.cap) : esc(MK.cap) + ' &middot; ' + esc(MK.see) + ' <b>' + esc(it.label) + '</b>';
     };
     const play = () => {
       draw(items[i]);
@@ -267,10 +275,29 @@
     };
     play();
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
+    if (tryForm) {
+      const inp = tryForm.querySelector('input'), send = tryForm.querySelector('[data-mock-send]'), kinds = tryForm.querySelector('[data-mock-kinds]');
+      kinds.innerHTML = items.map((x, n) => '<button type="button" class="fchip" data-n="' + n + '">' + esc(x.label) + '</button>').join('');
+      let picked = false; // the field of business only goes in the message when the visitor chose it
+      const show = () => {
+        draw(items[i]);
+        el.classList.add('s1', 's2', 's3', 's4', 's5');
+        kinds.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+        send.href = waLink(tryForm.dataset.tpl.replace('{who}', custom + (picked ? ' (' + items[i].label + ')' : '')));
+        send.target = '_blank'; send.rel = 'noopener';
+      };
+      inp.addEventListener('input', () => {
+        custom = inp.value.trim();
+        timers.forEach(clearTimeout); timers = [];
+        kinds.hidden = send.hidden = !custom;
+        el.classList.remove('out');
+        if (custom) show(); else play();
+      });
+      kinds.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; i = +b.dataset.n; picked = true; show(); });
+    }
     if (fine && !reduce) {
-      const wrap = el.parentElement;
-      wrap.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; el.style.transform = 'rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)'; }, { passive: true });
-      wrap.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; el.style.transform = 'rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)'; }, { passive: true });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     }
   });
 

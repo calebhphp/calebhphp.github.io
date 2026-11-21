@@ -431,6 +431,11 @@ foreach (array_keys($LANGS) as $l) {
     $cv = $u['conv'];
     $mockItems = array_map(fn ($r) => array_combine(['k', 'label', 'url', 'name', 'tag', 's', 'cta', 'hours', 'toast'], $r), $u['mock']['items']);
     $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => $mockItems], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
+    // The visitor types the business name and the hero mock shows it; the button asks for the real preview on WhatsApp
+    $mt = $u['mock']['try'];
+    $mockTry = '<form class="mock-try" data-mock-try data-tpl="'.e($cv['prev_wa']).'" data-cap="'.e($mt['cap']).'" onsubmit="return false"><label for="mk-name">'.e($mt['label']).'</label>'
+        .'<div class="mock-try-row"><input id="mk-name" type="text" maxlength="28" placeholder="'.e($mt['ph']).'" autocomplete="organization" enterkeyhint="done"><a class="btn btn-wa" data-mock-send hidden>'.$WA.e($mt['cta']).'</a></div>'
+        .'<div class="mock-kinds" role="group" aria-label="'.e($mt['kinds']).'" data-mock-kinds hidden></div></form>';
     $chipList = ['clinicas-e-consultorios', 'advogados-e-escritorios', 'restaurantes-e-delivery', 'saloes-e-barbearias', 'lojas-e-comercio', 'escolas-e-professores', 'pet-shops', 'oficinas-e-estetica-automotiva'];
     $chips = '';
     foreach ($chipList as $cs) {
@@ -513,7 +518,7 @@ CODE;
       <ul class="trust">{$trust}</ul>
       {$chips}
     </div>
-    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p></div>
+    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p>{$mockTry}</div>
   </div>
 </header>
 

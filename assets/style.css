@@ -669,3 +669,13 @@ body::before{display:none}
   .faq details::details-content{height:0;overflow:clip;opacity:0;transition:height .25s var(--ease),opacity .25s ease,content-visibility .25s allow-discrete}
   .faq details[open]::details-content{height:auto;opacity:1}
 }
+
+/* ---------- Hero mock with the visitor's business name ---------- */
+.mock-try{width:min(660px,100%);display:grid;gap:10px;justify-items:center;margin-top:8px}
+.mock-try label{font:500 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mock-try-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.mock-try input{flex:1 1 240px;min-width:0;max-width:380px;font:inherit;font-size:16px;color:var(--text);background:var(--glass);border:1.5px solid var(--control);border-radius:var(--radius-sm);padding:12px 14px;min-height:48px}
+.mock-try input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mock-try [hidden]{display:none}
+.mock-kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.mock-kinds .fchip{font-size:.85rem;padding:6px 14px}
