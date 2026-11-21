@@ -520,7 +520,7 @@ document.querySelectorAll("[data-wa]").forEach(a =&gt; {
 .card { border-radius: 22px; backdrop-filter: blur(18px); }
 .card:hover::after { opacity: .55; }</pre></div>
   <div class="wrap grid">
-    <div>
+    <div class="enter">
       <span class="eyebrow">{$h['eyebrow']}</span>
       <h1>{$h['h1_pre']} <em>{$h['word']}</em>.<br>{$h['h1_post']}</h1>
       <p class="lede">{$h['lede']}</p>
@@ -531,7 +531,7 @@ document.querySelectorAll("[data-wa]").forEach(a =&gt; {
       <ul class="trust">{$trust}</ul>
       {$chips}
     </div>
-    <div class="mock-wrap"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p></div>
+    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p></div>
   </div>
 </header>
 
@@ -680,7 +680,7 @@ HTML;
         $forBlock .= productBlock($l, 'services', $slug);
         $ex = $dg['services'][$slug]['example'] ?? '';
         $exLink = $ex ? '<a class="btn btn-ghost" href="/exemplos/'.$ex.'/">'.e($u['demo_go']).'</a>' : '<a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($sv['cta_diag']).'</a>';
-        $body = '<header class="page-hero"><div class="wrap"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / <a href="'.url($l, 'home').'#servicos">'.e($sv['services']).'</a> / '.e($x['name']).'</div>'
+        $body = '<header class="page-hero"><div class="wrap enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / <a href="'.url($l, 'home').'#servicos">'.e($sv['services']).'</a> / '.e($x['name']).'</div>'
             .'<span class="eyebrow">'.e($x['name']).'</span><h1>'.e($x['h1']).'</h1><p class="lede">'.e($x['intro']).'</p><div class="price-tag">'.$priceLine.'</div>'
             .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['cta_quote']).'</a>'.$exLink.'</div></div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($sv['why_eyebrow']).'</span><h2>'.e($sv['why_h2']).'</h2></div><div class="benefits">'.$benefits.'</div></div></section>'
@@ -736,9 +736,9 @@ HTML;
         $cv = $u['conv'];
         $prevImg = $l === 'pt' ? ($prevMap[$slug] ?? null) : null;
         $prevMsg = str_replace('{who}', $who, $cv['prev_wa']);
-        $prevFig = $prevImg ? '<div class="mock-wrap"><div class="mock" data-mock="'.$prevImg.'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
+        $prevFig = $prevImg ? '<div class="mock-wrap enter-late"><div class="mock" data-mock="'.$prevImg.'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
         $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => array_map(fn ($r) => array_combine(['k', 'label', 'url', 'name', 'tag', 's', 'cta', 'hours', 'toast'], $r), $u['mock']['items'])], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
-        $body = '<header class="page-hero"><div class="wrap'.($prevImg ? ' ph-grid' : '').'"><div><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / '.e($n['name']).'</div>'
+        $body = '<header class="page-hero"><div class="wrap'.($prevImg ? ' ph-grid' : '').'"><div class="enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / '.e($n['name']).'</div>'
             .'<span class="eyebrow">'.e($nc['for'].' '.$lower).'</span><h1>'.e($n['h1']).'</h1><p class="lede">'.e($n['intro']).'</p>'
             .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($prevMsg).'">'.$WA.e($cv['prev_cta']).'</a><a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($nc['cta2']).'</a></div><ul class="trust"><li>'.e($u['home']['trust'][0]).'</li><li>'.e($u['home']['trust'][1]).'</li></ul></div>'.$prevFig.'</div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($nc['pains_eyebrow']).'</span><h2>'.e($nc['pains_h2']).'</h2></div><div class="pains">'.$pains.'</div></div></section>'
@@ -765,9 +765,9 @@ HTML;
     $built = implode('', array_map(fn ($x) => '<a class="ab-built reveal" href="'.$x[3].'"><div><h3>'.e($x[1]).'</h3><p>'.e($x[2]).'</p><span class="go">'.e($x[4]).' →</span></div></a>', $ab['built']));
     $steps = implode('', array_map(fn ($x, $i) => '<li class="reveal"><span class="ab-n">'.($i + 1).'</span><h3>'.e($x[0]).'</h3><p>'.e($x[1]).'</p></li>', $ab['steps'], array_keys($ab['steps'])));
     $wa = e($u['nav']['wa_msg']);
-    $body = '<header class="page-hero ab-hero"><div class="wrap ab-hero-grid"><div><span class="eyebrow">'.e($ab['eyebrow']).'</span><h1>'.e($ab['h1']).'</h1><p class="lede">'.e($ab['lede']).'</p>'
+    $body = '<header class="page-hero ab-hero"><div class="wrap ab-hero-grid"><div class="enter"><span class="eyebrow">'.e($ab['eyebrow']).'</span><h1>'.e($ab['h1']).'</h1><p class="lede">'.e($ab['lede']).'</p>'
         .'<div class="ctas"><a class="btn btn-wa" data-wa="'.$wa.'">'.$WA.e($ab['cta']).'</a><a class="btn btn-ghost" href="'.$site['linkedin'].'" rel="me">'.e($ab['linkedin']).'</a></div></div>'
-        .'<aside class="ab-card" aria-label="'.e($site['name']).'"><div class="ab-photo">'.$photo.'</div><b>'.e($site['name']).'</b><span>'.e($ab['role']).'</span>'
+        .'<aside class="ab-card enter-late" aria-label="'.e($site['name']).'"><div class="ab-photo">'.$photo.'</div><b>'.e($site['name']).'</b><span>'.e($ab['role']).'</span>'
         .'<ul><li>'.e($ab['place']).'</li><li>'.e($ab['langs']).'</li></ul><p class="ab-status"><i></i>'.e($ab['status']).'</p></aside></div></header>'
         .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($ab['pledge_eyebrow']).'</span><h2>'.e($ab['pledge_h2']).'</h2></div><ul class="ab-pledges">'.$pledges.'</ul></div></section>'
         .'<section style="padding-top:0"><div class="wrap ab-story"><div class="reveal"><span class="eyebrow">'.e($ab['story_eyebrow']).'</span><h2>'.e($ab['story_h2']).'</h2></div><div class="reveal">'.$story.'</div></div></section>'

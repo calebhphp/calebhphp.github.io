@@ -311,24 +311,24 @@
     }, { passive: true });
   }
 
-  // Headline: words rise in, one after the other (text is visible from the first paint)
-  const h1 = document.querySelector('.hero h1');
-  if (h1 && !reduce) {
-    let n = 0;
-    const wrap = (node) => {
-      [...node.childNodes].forEach((c) => {
-        if (c.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          c.textContent.split(/(\s+)/).forEach((p) => {
-            if (!p) return;
-            if (/^\s+$/.test(p)) { frag.append(p); return; }
-            const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', n++); s.textContent = p; frag.append(s);
-          });
-          c.replaceWith(frag);
-        } else if (c.nodeType === 1 && c.tagName !== 'BR') wrap(c);
+  // Scroll reveal: what is already on screen stays put; what is below the fold rises in once, in small batches
+  if (!reduce && 'IntersectionObserver' in window && Element.prototype.animate) {
+    const io = new IntersectionObserver((entries) => {
+      let n = 0;
+      entries.forEach((e) => {
+        const el = e.target;
+        if (!el.dataset.rv) {
+          el.dataset.rv = '1';
+          if (e.isIntersecting || e.boundingClientRect.top < innerHeight) io.unobserve(el); else el.classList.add('pre');
+          return;
+        }
+        if (!e.isIntersecting) return;
+        io.unobserve(el);
+        el.classList.remove('pre');
+        el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: Math.min(n++, 5) * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
       });
-    };
-    wrap(h1);
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal:not(.step)').forEach((el) => io.observe(el));
   }
 
   // Scroll progress line
