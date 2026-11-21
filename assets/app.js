@@ -173,6 +173,28 @@
     };
     form.addEventListener('change', () => render(true));
     if (window.requestIdleCallback) requestIdleCallback(() => render(false), { timeout: 300 }); else setTimeout(() => render(false), 0);
+
+    // Build-your-own package: sums the public prices of the ticked services
+    const sim = document.querySelector('[data-sim]');
+    if (sim) {
+      const simOut = sim.querySelector('[data-sim-out]');
+      const packs = JSON.parse(sim.dataset.packs);
+      const draw = () => {
+        const picks = [...sim.querySelectorAll('input:checked')].map((x) => x.value).filter((k) => services[k]);
+        if (!picks.length) { simOut.innerHTML = `<p class="muted">${esc(sim.dataset.empty)}</p>`; return; }
+        const total = picks.reduce((s, k) => s + services[k].value, 0);
+        const monthly = picks.reduce((s, k) => s + (services[k].monthly || 0), 0);
+        const price = promoLive ? `<s>${money(total)}</s> ${money(Math.round(total * (100 - P.off) / 100))} <span class="off">${esc(P.diag_tag.replace('{off}', P.off))}</span>` : money(total);
+        const pack = packs.find((p) => p.all.every((k) => picks.includes(k)) && (!p.any.length || p.any.some((k) => picks.includes(k))));
+        const inPack = pack ? picks.filter((k) => pack.all.includes(k) || pack.any.includes(k)).length : 0;
+        let text = sim.dataset.wa.replace('{items}', picks.map((k) => services[k].name).join(' + ')).replace('{total}', money(total));
+        if (promoLive) text += `\n\n${P.wa_code.replace('{code}', P.code)}`;
+        simOut.innerHTML = `<div class="diag-total"><span>${esc(ui.invest)}: <b>${esc(ui.from)} ${price}</b></span>${monthly ? `<span>${esc(ui.monthly)}: <b>${esc(ui.from)} ${money(monthly)}</b></span>` : ''}</div>`
+          + (pack ? `<p class="sim-pack">${esc(sim.dataset.pack.replace('{name}', pack.name).replace('{n}', inPack).replace('{price}', pack.price))}</p>` : '')
+          + `<a class="btn btn-wa" href="${esc(waLink(text))}" target="_blank" rel="noopener">${esc(sim.dataset.cta)}</a><p class="muted sim-note">${esc(ui.note)}</p>`;
+      };
+      sim.addEventListener('change', draw);
+    }
   }
 
   // Projects: filter chips and arrow buttons on the carousel

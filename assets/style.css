@@ -679,3 +679,19 @@ body::before{display:none}
 .mock-try [hidden]{display:none}
 .mock-kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .mock-kinds .fchip{font-size:.85rem;padding:6px 14px}
+
+/* ---------- Build-your-own package (under the packages) ---------- */
+.sim{display:grid;grid-template-columns:1.2fr .8fr;gap:20px 40px;align-items:start;margin-top:40px;padding-top:36px;border-top:1px solid var(--line-band)}
+.sim-head{grid-column:1/-1;display:grid;gap:6px}
+.sim-head h3{font-size:1.5rem}
+.sim-head p,.sim-note{color:var(--on-band-muted)}
+.sim .chip span{background:var(--band-2);border-color:var(--line-band);color:var(--on-band);gap:10px}
+.sim .chip b{font:500 .82rem var(--mono);color:var(--brass);white-space:nowrap}
+.sim .chip input:checked+span{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+.sim .chip input:checked+span b{color:inherit}
+.sim-out{display:grid;gap:14px;justify-items:start;padding:22px;border-radius:var(--radius);background:var(--band-2);border:1px solid var(--line-band)}
+.sim-out .diag-total{font-size:1.05rem}
+.sim-pack{color:var(--brass);font-weight:700}
+.sim-note{font-size:.85rem}
+@media (min-width:861px){.sim-out{position:sticky;top:92px}}
+@media (max-width:860px){.sim{grid-template-columns:1fr}}

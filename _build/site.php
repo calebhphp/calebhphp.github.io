@@ -396,6 +396,21 @@ foreach (array_keys($LANGS) as $l) {
         $items = implode('', array_map(fn ($i) => '<li>'.e($i).'</li>', $p['items']));
         $packs .= '<article class="pack'.($p['featured'] ? ' featured' : '').' reveal"><h3>'.e($p['name']).'</h3><p class="for">'.e($p['for']).'</p><div class="price"><b>'.e($p['price']).'</b><span>'.e($p['note']).'</span></div>'.($p['save'] ? '<span class="save">'.e($p['save']).'</span>' : '').'<ul>'.$items.'</ul><a class="btn '.($p['featured'] ? 'btn-wa' : 'btn-ghost').'" data-wa="'.e($s['pack_msg'].' '.$p['name'].'.').'">'.e($s['pack_cta'].' '.$p['name']).'</a></article>';
     }
+    // Build-your-own simulator under the packages: a plain sum of the public prices, plus a hint when the picks already form a package
+    $simChips = '';
+    foreach ($services as $slug => $one) {
+        if (priceValue($one['price']) && $slug !== 'manutencao-e-suporte') {
+            $simChips .= '<label class="chip"><input type="checkbox" name="sim" value="'.$slug.'"><span>'.e($one['name']).'<b>'.e($one['price']).'</b></span></label>';
+        }
+    }
+    $simPacks = [];
+    foreach ([1 => [['site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], ['agendamento-online', 'cardapio-digital']], 0 => [['landing-page', 'google-meu-negocio', 'cartao-digital'], []]] as $pi => [$all, $any]) {
+        $simPacks[] = ['name' => $d['packages'][$pi]['name'], 'price' => $d['packages'][$pi]['price'], 'all' => $all, 'any' => $any];
+    }
+    $simHtml = '<form class="sim reveal" data-sim data-packs="'.e(json_encode($simPacks, JSON_UNESCAPED_UNICODE)).'" data-empty="'.e($s['sim_empty']).'" data-cta="'.e($s['sim_cta']).'" data-pack="'.e($s['sim_pack']).'" data-wa="'.e($s['sim_wa']).'" onsubmit="return false">'
+        .'<div class="sim-head"><h3>'.e($s['sim_h3']).'</h3><p>'.e($s['sim_p']).'</p></div>'
+        .'<fieldset class="chips"><legend class="sr-only">'.e($s['sim_legend']).'</legend>'.$simChips.'</fieldset>'
+        .'<div class="sim-out" data-sim-out aria-live="polite"><p class="muted">'.e($s['sim_empty']).'</p></div></form>';
     // Work: real products first, then live examples with fictional businesses. Each card shows a real screen of the page it opens.
     $demoCard = fn (string $href, string $img, string $tag, bool $real, string $title, string $desc, string $cat = '') => '<li class="demo-item" data-cat="'.$cat.'"><a class="demo" href="'.$href.'"><figure class="demo-shot"><img src="/assets/img/'.$img.'.webp" alt="" width="600" height="800" loading="lazy" decoding="async"></figure><div class="demo-body"><span class="tag'.($real ? ' real' : '').'">'.e($tag).'</span><h3>'.e($title).'</h3><p>'.e($desc).'</p><span class="go">'.e($real && ! str_starts_with($href, '/exemplos/') ? $u['work_go'] : $u['demo_go']).'</span></div></a></li>';
     $demoHtml = '';
@@ -574,6 +589,7 @@ CODE;
   <div class="wrap">
     <div class="section-head reveal"><span class="eyebrow">{$s['packages_eyebrow']}</span><h2>{$s['packages_h2']}</h2><p>{$s['packages_p']}</p></div>
     <div class="packages">{$packs}</div>
+    {$simHtml}
   </div>
 </section>
 
