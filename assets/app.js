@@ -191,7 +191,8 @@
         const total = picks.reduce((s, k) => s + services[k].value, 0);
         const monthly = picks.reduce((s, k) => s + (services[k].monthly || 0), 0);
         const price = promoLive ? `<s>${money(total)}</s> ${money(Math.round(total * (100 - P.off) / 100))} <span class="off">${esc(P.diag_tag.replace('{off}', P.off))}</span>` : money(total);
-        const pack = packs.find((p) => p.all.every((k) => picks.includes(k)) && (!p.any.length || p.any.some((k) => picks.includes(k))));
+        // During the launch offer the discounted sum can be lower than the package price, so the package hint waits for the offer to end
+        const pack = promoLive ? null : packs.find((p) => p.all.every((k) => picks.includes(k)) && (!p.any.length || p.any.some((k) => picks.includes(k))));
         const inPack = pack ? picks.filter((k) => pack.all.includes(k) || pack.any.includes(k)).length : 0;
         let text = sim.dataset.wa.replace('{items}', picks.map((k) => services[k].name).join(' + ')).replace('{total}', money(total));
         if (promoLive) text += `\n\n${P.wa_code.replace('{code}', P.code)}`;
