@@ -224,7 +224,7 @@ function layout(string $l, string $key, array $o, string $body): string
     $siteJs = json_encode(['whatsapp' => $site['whatsapp'], 'lang' => $l, 'locale' => $u['locale'], 'currency' => $u['currency'], 'promo' => $promo ? ['off' => $site['promo_off'], 'end' => $site['promo_end'], 'code' => $site['promo_code'], 'left' => $promo['left']] + $promo : null], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $extra = $o['extra_js'] ?? '';
 
-    return <<<HTML
+    $html = <<<HTML
 <!DOCTYPE html>
 <html lang="{$u['hreflang']}">
 <head>
@@ -289,6 +289,9 @@ function layout(string $l, string $key, array $o, string $body): string
 </body>
 </html>
 HTML;
+
+    // WhatsApp links work before app.js loads, and without it: the address is written here, not only by the script
+    return preg_replace_callback('/<a\b([^>]*?)\sdata-wa="([^"]*)"/', fn ($m) => '<a'.$m[1].' href="https://wa.me/'.$site['whatsapp'].'?text='.rawurlencode(html_entity_decode($m[2], ENT_QUOTES, 'UTF-8')).'" target="_blank" rel="noopener" data-wa="'.$m[2].'"', $html);
 }
 
 function write(string $path, string $html): void
@@ -439,7 +442,7 @@ foreach (array_keys($LANGS) as $l) {
     $lz = $u['launch'];
     $sn = $u['nextp'];
     $snItems = implode('', array_map(fn ($i) => '<li class="soon-card reveal"><span class="soon-k">'.e($i[0]).'</span><h3>'.e($i[1]).'</h3><p>'.e($i[2]).'</p><span class="soon-tag">'.e($i[3]).'</span></li>', $sn['items']));
-    $snWa = e($sn['note']);
+    $snWa = e($sn['wa']);
     $lzItems = implode('', array_map(fn ($i) => '<li>'.e($i).'</li>', $lz['items']));
     $shotFiles = ['home-m', 'lancar', 'chat-m', 'fila', 'tom', 'retro-char'];
     $lzShots = '';
@@ -478,7 +481,7 @@ foreach (array_keys($LANGS) as $l) {
         .'<label>'.e($cv['f_need']).'<textarea name="necessidade" rows="3"></textarea></label>'
         .'<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">'
         .'<input type="hidden" name="_subject" value="Pedido de prévia grátis (site)"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table">'
-        .'<button class="btn btn-wa" type="submit">'.e($cv['f_send']).'</button><p class="muted lead-note">'.e($cv['f_lgpd']).'</p><p class="lead-status" role="status" aria-live="polite"></p></form></div></section>';
+        .'<div class="lead-actions"><button class="btn btn-wa" type="submit">'.e($cv['f_send']).'</button><a class="btn btn-ghost" data-lead-wa data-wa="'.e($h['cta_wa_msg']).'">'.$WA.e($cv['f_wa2']).'</a></div><p class="muted lead-note">'.e($cv['f_lgpd']).'</p><p class="lead-status" role="status" aria-live="polite"></p></form></div></section>';
 
     // Decorative code texture behind the hero, drawn as a CSS mask from an inline SVG, so it is not page text:
     // as real text it became the largest paint (LCP) and failed the contrast and font-size audits.
@@ -689,7 +692,7 @@ HTML;
         $exLink = $ex ? '<a class="btn btn-ghost" href="/exemplos/'.$ex.'/">'.e($u['demo_go']).'</a>' : '<a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($sv['cta_diag']).'</a>';
         $body = '<header class="page-hero"><div class="wrap enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / <a href="'.url($l, 'home').'#servicos">'.e($sv['services']).'</a> / '.e($x['name']).'</div>'
             .'<span class="eyebrow">'.e($x['name']).'</span><h1>'.e($x['h1']).'</h1><p class="lede">'.e($x['intro']).'</p><div class="price-tag">'.$priceLine.'</div>'
-            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['cta_quote']).'</a>'.$exLink.'</div></div></header>'
+            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['cta_quote']).'</a>'.$exLink.'</div><ul class="trust">'.implode('', array_map(fn ($t) => '<li>'.e($t).'</li>', $u['home']['trust'])).'</ul></div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($sv['why_eyebrow']).'</span><h2>'.e($sv['why_h2']).'</h2></div><div class="benefits">'.$benefits.'</div></div></section>'
             .($ex ? demoBlock($l, '', $ex) : '')
             .'<section style="padding-top:0"><div class="wrap split"><div class="reveal"><span class="eyebrow">'.e($sv['inc_eyebrow']).'</span><h2 style="margin:14px 0 24px">'.e($sv['inc_h2']).'</h2><ul class="includes">'.$includes.'</ul></div>'

@@ -58,6 +58,12 @@
   const lead = document.querySelector('[data-lead]');
   if (lead) {
     const status = lead.querySelector('.lead-status');
+    // Second way out: WhatsApp with the name and the business already typed in the form
+    const leadWa = lead.querySelector('[data-lead-wa]');
+    if (leadWa) leadWa.addEventListener('click', () => {
+      const nome = lead.elements.nome.value.trim(), negocio = lead.elements.negocio.value.trim();
+      leadWa.href = waLink(nome && negocio ? lead.dataset.wamsg.replace('{nome}', nome).replace('{biz}', negocio) : leadWa.dataset.wa);
+    });
     lead.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(lead);

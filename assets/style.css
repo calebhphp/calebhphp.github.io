@@ -595,7 +595,7 @@ body::before{display:none}
 .quotes footer span{color:var(--muted);font-size:.9rem}
 /* the code texture is one flat colour seen through two masks: the SVG of the code and the fade around the headline */
 .codebg{background:var(--code-ink);opacity:.1;-webkit-mask-image:var(--code),radial-gradient(ellipse 52% 58% at 50% 46%,transparent 0,transparent 62%,#000 100%);mask-image:var(--code),radial-gradient(ellipse 52% 58% at 50% 46%,transparent 0,transparent 62%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect;-webkit-mask-repeat:repeat,no-repeat;mask-repeat:repeat,no-repeat;-webkit-mask-position:clamp(16px,6vw,96px) 28px,0 0;mask-position:clamp(16px,6vw,96px) 28px,0 0}
-@media (max-width:700px){.codebg{-webkit-mask-size:490px auto,auto;mask-size:490px auto,auto}}
+@media (max-width:700px){.codebg{opacity:.06;-webkit-mask-size:490px auto,auto;mask-size:490px auto,auto}}
 
 /* ---------- About page: dossier, promises, story, proof ---------- */
 .ab-hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(32px,6vw,80px);align-items:center}
@@ -709,3 +709,6 @@ body::before{display:none}
 .live-phone img{width:100%;height:100%;object-fit:cover;object-position:top}
 .live-go[hidden]{display:none}
 @media (max-width:860px){.live{grid-template-columns:1fr}.live-go{display:none}.live-phone{width:min(300px,74vw)}}
+
+/* ---------- Lead form: send by e-mail or straight to WhatsApp ---------- */
+.lead-actions{display:flex;flex-wrap:wrap;gap:10px}
