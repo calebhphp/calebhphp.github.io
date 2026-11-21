@@ -325,10 +325,10 @@ function productBlock(string $l, string $kind, string $slug): string
 
     return '';
 }
-function demoBlock(string $l, string $slug): string
+function demoBlock(string $l, string $slug, ?string $demo = null): string
 {
     global $NICHE_DEMO, $UI;
-    $d = $NICHE_DEMO[$slug] ?? null;
+    $d = $demo ?? $NICHE_DEMO[$slug] ?? null;
     if (! $d) {
         return '';
     }
@@ -336,7 +336,11 @@ function demoBlock(string $l, string $slug): string
         if ($ds === $d) {
             $t = $UI[$l]['niche'];
 
-            return '<section style="padding-top:0"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($t['demo_eyebrow']).'</span><h2>'.e($t['demo_h2']).'</h2><p>'.e($t['demo_p']).'</p></div><div class="demos"><a class="demo reveal" href="/exemplos/'.$ds.'/"><div class="demo-body"><span class="tag">'.e($tag).'</span><h3>'.e($title).'</h3><p>'.e($desc).'</p><span class="go">'.e($UI[$l]['demo_go']).'</span></div></a></div></div></section>';
+            // A phone frame with a real screen of the example. On wide screens app.js loads the example inside the frame on click;
+            // on a phone the visitor is already holding one, so it just opens the example.
+            return '<section style="padding-top:0"><div class="wrap live"><div class="section-head reveal"><span class="eyebrow">'.e($t['demo_eyebrow']).'</span><h2>'.e($t['demo_h2']).'</h2><p>'.e($t['demo_p']).'</p>'
+                .'<h3>'.e($title).'</h3><p>'.e($desc).'</p><div class="ctas"><button type="button" class="btn btn-primary live-go" data-live-go>'.e($UI[$l]['live_go']).'</button><a class="btn btn-ghost" href="/exemplos/'.$ds.'/">'.e($UI[$l]['demo_go']).'</a></div></div>'
+                .'<div class="live-phone reveal" data-live="/exemplos/'.$ds.'/" data-title="'.e($title).'"><a href="/exemplos/'.$ds.'/" aria-label="'.e($UI[$l]['demo_go'].' '.$title).'"><img src="/assets/img/ex-'.$ds.'.webp" alt="" width="600" height="800" loading="lazy" decoding="async"></a></div></div></section>';
         }
     }
 
@@ -687,6 +691,7 @@ HTML;
             .'<span class="eyebrow">'.e($x['name']).'</span><h1>'.e($x['h1']).'</h1><p class="lede">'.e($x['intro']).'</p><div class="price-tag">'.$priceLine.'</div>'
             .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['cta_quote']).'</a>'.$exLink.'</div></div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($sv['why_eyebrow']).'</span><h2>'.e($sv['why_h2']).'</h2></div><div class="benefits">'.$benefits.'</div></div></section>'
+            .($ex ? demoBlock($l, '', $ex) : '')
             .'<section style="padding-top:0"><div class="wrap split"><div class="reveal"><span class="eyebrow">'.e($sv['inc_eyebrow']).'</span><h2 style="margin:14px 0 24px">'.e($sv['inc_h2']).'</h2><ul class="includes">'.$includes.'</ul></div>'
             .'<div class="reveal"><span class="eyebrow">'.e($sv['faq_eyebrow']).'</span><h2 style="margin:14px 0 24px">'.e($sv['faq_h2']).'</h2>'.faqHtml($x['faq']).'</div></div></section>'
             .'<section class="dark final"><div class="wrap"><h2>'.e($sv['final_h2']).'</h2><div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['final_cta']).'</a></div></div></section>'

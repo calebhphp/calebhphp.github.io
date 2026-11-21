@@ -230,6 +230,23 @@
     addEventListener('resize', update, { passive: true });
   }
 
+  // Live example: on wide screens it opens inside the phone frame, next to the contact button, instead of leaving the page
+  document.querySelectorAll('[data-live]').forEach((ph) => {
+    const go = ph.closest('.live').querySelector('[data-live-go]');
+    const open = (e) => {
+      if (!matchMedia('(min-width:861px)').matches || ph.querySelector('iframe')) return;
+      e.preventDefault();
+      const fr = document.createElement('iframe');
+      fr.src = ph.dataset.live;
+      fr.title = ph.dataset.title;
+      ph.replaceChildren(fr);
+      ph.classList.add('on');
+      go.hidden = true;
+    };
+    ph.addEventListener('click', open);
+    go.addEventListener('click', open);
+  });
+
   // Motion layer: all of it is optional and off for reduced motion
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
