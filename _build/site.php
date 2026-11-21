@@ -456,7 +456,7 @@ foreach (array_keys($LANGS) as $l) {
     // The visitor types the business name and the hero mock shows it; the button asks for the real preview on WhatsApp
     $mt = $u['mock']['try'];
     $mockTry = '<form class="mock-try" data-mock-try data-tpl="'.e($cv['prev_wa']).'" data-cap="'.e($mt['cap']).'" onsubmit="return false"><label for="mk-name">'.e($mt['label']).'</label>'
-        .'<div class="mock-try-row"><input id="mk-name" type="text" maxlength="28" placeholder="'.e($mt['ph']).'" autocomplete="organization" enterkeyhint="done"><a class="btn btn-wa" data-mock-send hidden>'.$WA.e($mt['cta']).'</a></div>'
+        .'<div class="mock-try-row"><input id="mk-name" type="text" maxlength="28" placeholder="'.e($mt['ph']).'" autocomplete="organization" enterkeyhint="done"><a class="btn btn-wa" data-mock-send data-wa="'.e($h['cta_wa_msg']).'" hidden>'.$WA.e($mt['cta']).'</a></div>'
         .'<div class="mock-kinds" role="group" aria-label="'.e($mt['kinds']).'" data-mock-kinds hidden></div></form>';
     $chipList = ['clinicas-e-consultorios', 'advogados-e-escritorios', 'restaurantes-e-delivery', 'saloes-e-barbearias', 'lojas-e-comercio', 'escolas-e-professores', 'pet-shops', 'oficinas-e-estetica-automotiva'];
     $chips = '';
