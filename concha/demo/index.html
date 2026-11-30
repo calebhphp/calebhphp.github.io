@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Concha: protótipo do app com pratos de exemplo</title>
+<meta name="description" content="Protótipo da Concha no navegador. Registre um prato brasileiro de exemplo, ajuste as porções em medida de casa e veja o resumo do dia. Sem IA de verdade e sem envio de dados.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4eee3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=DM+Sans:opsz,wght@9..40,400..600&display=swap" rel="stylesheet">
+<!-- tokens.css é cópia de app-nutricao/tokens.css (fonte: marca.md). Ao mudar um, mude o outro. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cor-fundo); color: var(--cor-texto); font: var(--peso-texto) var(--t-16)/var(--linha-texto) var(--fonte-texto); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  :focus-visible { outline: none; box-shadow: var(--foco); border-radius: var(--r-1); }
+  [hidden] { display: none !important; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Faixa fixa: diz o tempo todo que é demonstração */
+  .aviso-demo { background: var(--cor-duvida-fundo); border-bottom: var(--borda-duvida); padding: var(--e-2) var(--e-4); font-size: var(--t-14); text-align: center; }
+  .aviso-demo b { font-weight: var(--peso-medio); }
+
+  .palco { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-6); max-width: 1040px; margin: 0 auto; padding: var(--e-5) var(--e-4) var(--e-8); }
+  @media (min-width: 900px) { .palco { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--e-8); padding-top: var(--e-7); align-items: start; } }
+
+  /* Coluna de contexto (o que é isto) */
+  .contexto { display: grid; gap: var(--e-4); align-content: start; }
+  .contexto h1 { font: var(--peso-titulo) var(--t-28)/var(--linha-titulo) var(--fonte-titulo); font-variation-settings: "SOFT" 30; letter-spacing: -0.015em; text-wrap: balance; }
+  @media (min-width: 900px) { .contexto { position: sticky; top: var(--e-6); } .contexto h1 { font-size: var(--t-40); } }
+  .contexto p { color: var(--cor-texto-2); max-width: 46ch; }
+  .contexto ol { display: grid; gap: var(--e-2); counter-reset: passo; }
+  .contexto ol li { counter-increment: passo; display: grid; grid-template-columns: 28px 1fr; gap: var(--e-2); align-items: baseline; }
+  .contexto ol li::before { content: counter(passo); font: var(--peso-medio) var(--t-14)/28px var(--fonte-texto); font-variant-numeric: var(--numeros); width: 28px; height: 28px; text-align: center; border: var(--borda); border-radius: 50%; color: var(--cor-texto-2); }
+  .contexto a { display: inline-flex; align-items: center; min-height: var(--toque-min); color: var(--cor-acao); text-underline-offset: 3px; }
+  .contexto a:hover { color: var(--cor-acao-hover); }
+  .contexto a.marca { gap: var(--e-2); font: var(--peso-titulo) var(--t-20)/1 var(--fonte-titulo); color: var(--cor-texto); text-decoration: none; }
+  .marca svg { width: 28px; height: 28px; }
+  @media (max-width: 899px) { .contexto .so-largo { display: none; } }
+
+  /* O app */
+  .app { background: var(--cor-cartao); border: var(--borda); border-radius: var(--r-3); box-shadow: var(--sombra-2); overflow: hidden; min-height: 620px; display: flex; flex-direction: column; }
+  .app__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-3) var(--e-4); border-bottom: var(--borda); }
+  .app__topo h2 { font: var(--peso-titulo) var(--t-20)/1.2 var(--fonte-titulo); }
+  .app__corpo { padding: var(--e-4); display: grid; gap: var(--e-4); align-content: start; flex: 1 1 auto; }
+  .app__pe { padding: var(--e-3) var(--e-4) var(--e-4); border-top: var(--borda); display: grid; gap: var(--e-3); }
+  .nota { font-size: var(--t-14); color: var(--cor-texto-2); }
+
+  .chave { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--toque-min); padding: 0 var(--e-1); background: none; border: 0; font-size: var(--t-14); font-weight: var(--peso-medio); }
+  .chave i { width: 44px; height: 26px; border-radius: var(--r-pilula); background: color-mix(in oklab, var(--cor-texto) 28%, transparent); position: relative; transition: background var(--dur-rapida) var(--curva); flex: none; }
+  .chave i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--cor-cartao); transition: transform var(--dur-rapida) var(--curva); }
+  .chave[aria-checked="true"] i { background: var(--cor-ok); }
+  .chave[aria-checked="true"] i::after { transform: translateX(18px); }
+
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 48px; padding: 0 var(--e-5); border-radius: var(--r-2); border: 1px solid var(--cor-acao); background: var(--cor-acao); color: var(--cor-acao-texto); font-weight: var(--peso-medio); width: 100%; transition: background var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva); }
+  .botao:hover { background: var(--cor-acao-hover); border-color: var(--cor-acao-hover); }
+  .botao:active { transform: scale(0.98); }
+  .botao--2 { background: transparent; color: var(--cor-texto); border-color: var(--cor-linha); }
+  .botao--2:hover { background: color-mix(in oklab, var(--cor-texto) 6%, transparent); border-color: var(--cor-texto); }
+  .botao--texto { background: none; border-color: transparent; color: var(--cor-acao); width: auto; padding: 0 var(--e-2); min-height: var(--toque-min); }
+  .botao--texto:hover { background: none; border-color: transparent; color: var(--cor-acao-hover); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Home */
+  .saudacao { font: var(--peso-titulo) var(--t-24)/var(--linha-titulo) var(--fonte-titulo); text-wrap: balance; }
+  .azulejo { border-radius: var(--r-2); padding: var(--e-5) var(--e-4); display: grid; gap: var(--e-3);
+    background-color: var(--cor-cartao);
+    background-image: linear-gradient(45deg, color-mix(in oklab, var(--cor-info) 9%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in oklab, var(--cor-info) 9%, transparent) 75%), linear-gradient(45deg, color-mix(in oklab, var(--cor-info) 9%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in oklab, var(--cor-info) 9%, transparent) 75%);
+    background-size: 32px 32px; background-position: 0 0, 16px 16px; border: var(--borda); }
+  .azulejo > * { background: var(--cor-cartao); border-radius: var(--r-1); }
+  .azulejo > p { padding: var(--e-2) var(--e-3); }
+  .rotulo { font-size: var(--t-14); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
+  .pratos { display: grid; gap: var(--e-2); }
+  .prato-op { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); width: 100%; min-height: 64px; padding: var(--e-2) var(--e-3); text-align: left; background: var(--cor-cartao); border: var(--borda); border-radius: var(--r-2); transition: border-color var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva); }
+  .prato-op:hover { border-color: var(--cor-texto); }
+  .prato-op:active { transform: scale(0.99); }
+  .prato-op b { display: block; font-weight: var(--peso-medio); }
+  .prato-op small { display: block; font-size: var(--t-14); color: var(--cor-texto-2); }
+  .prato-op > span:last-child { font-size: var(--t-14); color: var(--cor-acao); font-weight: var(--peso-medio); }
+  .disco { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--cor-cartao); outline: 1px solid var(--cor-linha); }
+  .disco--g { width: 132px; height: 132px; border-width: 8px; margin: 0 auto; transition: background var(--dur) var(--curva); }
+
+  /* Itens */
+  .foto { display: grid; gap: var(--e-2); justify-items: center; padding: var(--e-4); border-radius: var(--r-2); background: color-mix(in oklab, var(--cor-texto) 5%, transparent); }
+  .itens { display: grid; gap: var(--e-2); }
+  .item { border: 2px solid transparent; border-radius: var(--r-2); background: color-mix(in oklab, var(--cor-texto) 4%, transparent); }
+  .item[data-duvida] { border: var(--borda-duvida); background: var(--cor-duvida-fundo); }
+  .item__linha { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); width: 100%; min-height: 56px; padding: var(--e-2) var(--e-3); background: none; border: 0; text-align: left; border-radius: var(--r-2); }
+  .item__linha i { width: 14px; height: 14px; border-radius: 50%; background: var(--sw); }
+  .item__nome { font-weight: var(--peso-medio); display: block; }
+  .item__kcal { display: block; font-size: var(--t-14); color: var(--cor-texto-2); font-variant-numeric: var(--numeros); }
+  .chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--e-3); border-radius: var(--r-pilula); border: var(--borda); background: var(--cor-cartao); font-size: var(--t-14); font-weight: var(--peso-medio); white-space: nowrap; }
+  .item__linha[aria-expanded="true"] .chip { background: var(--cor-texto); color: var(--cor-fundo); border-color: var(--cor-texto); }
+  .item__ajuste { padding: 0 var(--e-3) var(--e-3); display: grid; gap: var(--e-3); }
+  .regua { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .passo { min-width: 52px; min-height: var(--toque-min); padding: 0 var(--e-3); border-radius: var(--r-1); border: var(--borda); background: var(--cor-cartao); font-weight: var(--peso-medio); transition: background var(--dur-rapida) var(--curva), border-color var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva); }
+  .passo:hover { border-color: var(--cor-texto); }
+  .passo:active { transform: scale(0.97); }
+  .passo[aria-pressed="true"] { background: var(--cor-texto); color: var(--cor-fundo); border-color: var(--cor-texto); }
+  .entra { animation: entra var(--dur) var(--curva) both; animation-delay: calc(var(--i, 0) * 160ms); }
+  @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .entra { animation: none; } }
+
+  .adicionar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-2); }
+  .adicionar input { min-height: 48px; padding: 0 var(--e-3); border-radius: var(--r-1); border: var(--borda); background: var(--cor-cartao); }
+  .adicionar .botao { width: auto; }
+
+  .total { display: grid; gap: var(--e-1); }
+  .total strong { font: var(--peso-medio) var(--t-28)/1.2 var(--fonte-texto); font-variant-numeric: var(--numeros); letter-spacing: -0.01em; }
+  .app[data-sem-numeros] .num { display: none; }
+  .app:not([data-sem-numeros]) .sem { display: none; }
+
+  /* Resumo do dia */
+  .refeicoes { display: grid; gap: var(--e-2); }
+  .refeicao { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--e-3); align-items: center; padding: var(--e-3); border: var(--borda); border-radius: var(--r-2); }
+  .refeicao b { font-weight: var(--peso-medio); display: block; }
+  .refeicao span { display: block; font-size: var(--t-14); color: var(--cor-texto-2); font-variant-numeric: var(--numeros); }
+  .recado { padding: var(--e-3); border-radius: var(--r-2); border: 1px solid color-mix(in oklab, var(--cor-info) 40%, transparent); background: color-mix(in oklab, var(--cor-info) 8%, transparent); font-size: var(--t-14); }
+</style>
+</head>
+<body>
+<p class="aviso-demo" role="note"><b>Demonstração.</b> Pratos e valores de exemplo. Aqui não há IA de verdade e nada é enviado.</p>
+
+<div class="palco">
+  <header class="contexto">
+    <a class="marca" href="../index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M55 14C55 8 50 7 48 11L38 36H10a14 14 0 0 0 28 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Concha</a>
+    <h1>Protótipo do app, com pratos de exemplo</h1>
+    <p>Isto mostra como a Concha deve funcionar: você registra um prato, corrige as porções em medida de casa e vê o resumo do dia. O app de verdade ainda não existe.</p>
+    <ol class="so-largo" aria-label="Como testar">
+      <li>Escolha um prato de exemplo.</li>
+      <li>Toque na medida de um item e mude a porção.</li>
+      <li>Confira o item tracejado, que é a dúvida da leitura.</li>
+      <li>Salve e veja o resumo do dia.</li>
+    </ol>
+    <p class="so-largo">Os valores em kcal são ilustrativos e não vêm de tabela nutricional. A Concha estima, não prescreve, e não substitui nutricionista nem médico. Para maiores de 18 anos.</p>
+    <p><a href="../index.html">Voltar para a página da Concha</a></p>
+  </header>
+
+  <main class="app" id="app" aria-live="off">
+    <div class="app__topo">
+      <h2 id="titulo">Hoje</h2>
+      <button class="chave" type="button" role="switch" aria-checked="false" id="chave">Esconder números<i aria-hidden="true"></i></button>
+    </div>
+    <div class="app__corpo" id="corpo"></div>
+    <div class="app__pe" id="pe"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  // Tudo aqui é dado de exemplo. Os valores de kcal são ilustrativos e não vêm de tabela nutricional.
+  const M = {
+    servir: ['col. de servir', 'col. de servir'],
+    concha: ['concha', 'conchas'],
+    unidade: ['unidade', 'unidades'],
+    pegador: ['pegador', 'pegadores'],
+    sopa: ['col. de sopa', 'col. de sopa'],
+    file: ['filé', 'filés'],
+    copo: ['copo americano', 'copos americanos'],
+    fatia: ['fatia', 'fatias'],
+    ponta: ['ponta de faca', 'pontas de faca'],
+  };
+  const PRATOS = [
+    { id: 'pf', nome: 'Prato feito', refeicao: 'Almoço', itens: [
+      { nome: 'Arroz branco', grupo: 'grão', m: 'servir', kcal: 102.5, q: 2, sw: '#e9dfc8' },
+      { nome: 'Feijão carioca', grupo: 'grão', m: 'concha', kcal: 105, q: 1, sw: '#7a4a32' },
+      { nome: 'Bife acebolado', grupo: 'proteína', m: 'unidade', kcal: 280, q: 1, sw: '#8a5a44', preparo: [['Grelhado', 230], ['Acebolado na frigideira', 280], ['Frito', 340]], prep: 1 },
+      { nome: 'Salada', grupo: 'verdura', m: 'pegador', kcal: 20, q: 1, sw: '#5c8f5a' },
+      { nome: 'Farofa', grupo: 'outro', m: 'sopa', kcal: 60, q: 2, sw: '#d9a441', duvida: ['Farofa', 'Cuscuz', 'Farinha de mandioca'] },
+    ] },
+    { id: 'marmita', nome: 'Marmita de frango', refeicao: 'Marmita', itens: [
+      { nome: 'Arroz branco', grupo: 'grão', m: 'servir', kcal: 102.5, q: 3, sw: '#e9dfc8' },
+      { nome: 'Feijão preto', grupo: 'grão', m: 'concha', kcal: 100, q: 1, sw: '#3a2a26' },
+      { nome: 'Frango', grupo: 'proteína', m: 'file', kcal: 190, q: 1, sw: '#d8b98a', preparo: [['Grelhado', 190], ['Refogado', 220], ['Empanado e frito', 300]], prep: 0 },
+      { nome: 'Abobrinha refogada', grupo: 'verdura', m: 'servir', kcal: 25, q: 2, sw: '#9cb36a', duvida: ['Abobrinha refogada', 'Chuchu refogado', 'Quiabo refogado'] },
+      { nome: 'Ovo cozido', grupo: 'proteína', m: 'unidade', kcal: 75, q: 1, sw: '#f1e3b0' },
+    ] },
+    { id: 'cafe', nome: 'Café da manhã', refeicao: 'Café da manhã', itens: [
+      { nome: 'Pão francês', grupo: 'grão', m: 'unidade', kcal: 135, q: 1, sw: '#d9b074' },
+      { nome: 'Manteiga', grupo: 'outro', m: 'ponta', kcal: 35, q: 1, sw: '#f0d67a', duvida: ['Manteiga', 'Requeijão', 'Margarina'] },
+      { nome: 'Café com leite', grupo: 'outro', m: 'copo', kcal: 70, q: 1, sw: '#b08a6a' },
+      { nome: 'Mamão', grupo: 'fruta', m: 'fatia', kcal: 45, q: 1, sw: '#e8894a' },
+    ] },
+  ];
+  const EXTRAS = {
+    'ovo frito': { nome: 'Ovo frito', grupo: 'proteína', m: 'unidade', kcal: 110, q: 1, sw: '#f3d98b' },
+    'banana': { nome: 'Banana', grupo: 'fruta', m: 'unidade', kcal: 90, q: 1, sw: '#e9d36a' },
+    'couve refogada': { nome: 'Couve refogada', grupo: 'verdura', m: 'servir', kcal: 30, q: 1, sw: '#3f7a4f' },
+    'queijo minas': { nome: 'Queijo minas', grupo: 'proteína', m: 'fatia', kcal: 70, q: 1, sw: '#f4efe0' },
+    'suco de laranja': { nome: 'Suco de laranja', grupo: 'fruta', m: 'copo', kcal: 85, q: 1, sw: '#f0a53a' },
+    'macarrão': { nome: 'Macarrão', grupo: 'grão', m: 'pegador', kcal: 110, q: 1, sw: '#ecd9a0' },
+  };
+  const REGUA = [0.5, 1, 1.5, 2, 3];
+
+  const $ = (s) => document.querySelector(s);
+  const app = $('#app'), corpo = $('#corpo'), pe = $('#pe'), titulo = $('#titulo');
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtQ = (q) => ({ 0.5: '½', 1.5: '1½' }[q] || String(q));
+  const medida = (it) => fmtQ(it.q) + ' ' + M[it.m][it.q > 1 ? 1 : 0];
+  const dez = (n) => Math.round(n / 10) * 10;
+  const kcalItem = (it) => (it.preparo ? it.preparo[it.prep][1] : it.kcal) * it.q;
+  const soma = (itens) => itens.reduce((s, it) => s + kcalItem(it), 0);
+  const faixa = (n) => '~' + dez(n * 0.89) + ' a ' + dez(n * 1.1) + ' kcal';
+  const lista = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+  function composicao(itens) {
+    const ordem = ['grão', 'proteína', 'verdura', 'fruta'];
+    const tem = ordem.filter((g) => itens.some((it) => it.grupo === g));
+    if (!tem.length) return 'Refeição registrada.';
+    const completo = ['grão', 'proteína', 'verdura'].every((g) => tem.includes(g));
+    return (completo ? 'Prato completo: ' : 'Tem ') + lista(tem) + '.';
+  }
+  function disco(itens) {
+    const total = itens.reduce((s, it) => s + it.q, 0) || 1;
+    let a = 0;
+    const partes = itens.map((it) => { const de = a; a += (it.q / total) * 360; return it.sw + ' ' + de.toFixed(1) + 'deg ' + a.toFixed(1) + 'deg'; });
+    return itens.length ? 'conic-gradient(' + partes.join(', ') + ')' : 'var(--cor-linha)';
+  }
+
+  const estado = { tela: 'home', prato: null, itens: [], aberto: -1, dia: [], recado: '', estreia: true };
+  let idFoco = null;
+
+  function ir(tela) { estado.tela = tela; estado.recado = ''; desenha(); titulo.focus?.(); window.scrollTo({ top: 0 }); }
+
+  function abrePrato(id) {
+    const p = PRATOS.find((x) => x.id === id);
+    estado.prato = p;
+    estado.itens = p.itens.map((it) => ({ ...it, duvida: it.duvida ? [...it.duvida] : null }));
+    estado.aberto = -1; estado.estreia = true;
+    ir('itens');
+  }
+
+  function telaHome() {
+    titulo.textContent = 'Hoje';
+    const temDia = estado.dia.length > 0;
+    let h = '';
+    if (!temDia) {
+      h += '<p class="saudacao">Oi. O que tem no prato hoje?</p>';
+      h += '<div class="azulejo"><p>No app, este botão abre a câmera. Aqui, escolha um prato de exemplo.</p></div>';
+    } else {
+      h += resumoHtml();
+    }
+    h += '<div><p class="rotulo" id="r-pratos">' + (temDia ? 'Registrar outra refeição de exemplo' : 'Pratos de exemplo') + '</p><div class="pratos" role="group" aria-labelledby="r-pratos" style="margin-top:8px">';
+    PRATOS.forEach((p) => {
+      h += '<button class="prato-op" type="button" data-prato="' + p.id + '"><span class="disco" aria-hidden="true" style="background:' + disco(p.itens) + '"></span><span><b>' + esc(p.nome) + '</b><small>' + esc(lista(p.itens.slice(0, 3).map((i) => i.nome.toLowerCase()))) + '</small></span><span>Registrar</span></button>';
+    });
+    h += '</div></div>';
+    if (estado.recado) h += '<p class="recado" role="status">' + esc(estado.recado) + '</p>';
+    corpo.innerHTML = h;
+    pe.innerHTML = '<button class="botao botao--2" type="button" id="nota">Escanear nota do mercado</button>' +
+      (temDia ? '<button class="botao botao--texto" type="button" id="zerar">Recomeçar a demonstração</button>' : '') +
+      '<p class="nota">A Concha estima, não prescreve. Não substitui nutricionista nem médico.</p>';
+  }
+
+  function resumoHtml() {
+    const n = estado.dia.length;
+    const todos = estado.dia.flatMap((r) => r.itens);
+    let h = '<div class="total" aria-live="polite"><span class="rotulo">Resumo de hoje, ' + n + (n > 1 ? ' refeições' : ' refeição') + '</span>';
+    h += '<strong class="num">' + faixa(soma(todos)) + '</strong>';
+    const g = ['grão', 'proteína', 'verdura', 'fruta'].map((x) => [x, estado.dia.filter((r) => r.itens.some((it) => it.grupo === x)).length]).filter((x) => x[1] > 0);
+    h += '<strong class="sem" style="font-size:var(--t-20)">' + (g.length ? 'Teve ' + lista(g.map((x) => x[0] + ' em ' + x[1])) + '.' : 'Dia registrado.') + '</strong>';
+    h += '<p class="nota num">Estimativa por foto. Pode variar bastante.</p></div>';
+    h += '<ul class="refeicoes" aria-label="Refeições de hoje">';
+    estado.dia.forEach((r, i) => {
+      h += '<li class="refeicao' + (i === n - 1 && estado.estreia ? ' entra' : '') + '"><span class="disco" aria-hidden="true" style="background:' + disco(r.itens) + '"></span><div><b>' + esc(r.refeicao) + '</b><span class="num">' + faixa(soma(r.itens)) + '</span><span class="sem">' + esc(composicao(r.itens)) + '</span><span>' + esc(lista(r.itens.map((it) => it.nome.toLowerCase()))) + '</span></div></li>';
+    });
+    h += '</ul>';
+    const ult = estado.dia[n - 1];
+    h += '<button class="botao botao--2" type="button" id="repetir">Repetir ' + esc(ult.refeicao.toLowerCase()) + ' em 1 toque</button>';
+    return h;
+  }
+
+  function telaItens() {
+    const p = estado.prato, its = estado.itens;
+    titulo.textContent = p.refeicao;
+    let h = '<div class="foto"><span class="disco disco--g" id="disco" role="img" aria-label="Ilustração do prato no lugar da foto" style="background:' + disco(its) + '"></span><p class="nota">Ilustração no lugar da foto</p></div>';
+    h += '<ul class="itens" aria-label="Itens do prato">';
+    its.forEach((it, i) => {
+      const ab = estado.aberto === i;
+      h += '<li class="item' + (estado.estreia ? ' entra' : '') + '" style="--i:' + i + '"' + (it.duvida ? ' data-duvida' : '') + '>';
+      h += '<button class="item__linha" type="button" data-abre="' + i + '" aria-expanded="' + ab + '" aria-controls="aj-' + i + '" style="--sw:' + it.sw + '"><i aria-hidden="true"></i><span><span class="item__nome">' + esc(it.duvida ? 'Acho que é ' + it.nome.toLowerCase() + '. Confere?' : it.nome) + '</span><span class="item__kcal num">~' + Math.round(kcalItem(it)) + ' kcal</span></span><span class="chip">' + esc(medida(it)) + '</span></button>';
+      h += '<div class="item__ajuste" id="aj-' + i + '"' + (ab ? '' : ' hidden') + '>';
+      if (it.duvida) {
+        h += '<div><p class="rotulo" id="d-' + i + '">O que é este item?</p><div class="regua" role="group" aria-labelledby="d-' + i + '" style="margin-top:8px">' + it.duvida.map((n) => '<button class="passo" type="button" data-confirma="' + i + '" data-nome="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>';
+      }
+      h += '<div><p class="rotulo" id="q-' + i + '">Quanto foi?</p><div class="regua" role="group" aria-labelledby="q-' + i + '" style="margin-top:8px">' + REGUA.map((q) => '<button class="passo" type="button" data-q="' + q + '" data-de="' + i + '" aria-pressed="' + (q === it.q) + '" aria-label="' + fmtQ(q) + ' ' + M[it.m][q > 1 ? 1 : 0] + '">' + fmtQ(q) + '</button>').join('') + '</div></div>';
+      if (it.preparo) {
+        h += '<div><p class="rotulo" id="p-' + i + '">Como foi feito?</p><div class="regua" role="group" aria-labelledby="p-' + i + '" style="margin-top:8px">' + it.preparo.map((pr, k) => '<button class="passo" type="button" data-prep="' + k + '" data-de="' + i + '" aria-pressed="' + (k === it.prep) + '">' + esc(pr[0]) + '</button>').join('') + '</div></div>';
+      }
+      h += '<button class="botao botao--texto" type="button" data-remove="' + i + '" style="justify-self:start">Remover ' + esc(it.nome.toLowerCase()) + '</button></div></li>';
+    });
+    h += '</ul>';
+    h += '<form class="adicionar" id="add" autocomplete="off"><label class="so-leitor" for="novo">Adicionar item por texto</label><input id="novo" name="novo" list="extras" placeholder="Ex.: ovo frito" enterkeyhint="done"><datalist id="extras">' + Object.values(EXTRAS).map((e) => '<option value="' + esc(e.nome) + '">').join('') + '</datalist><button class="botao botao--2" type="submit">Adicionar</button></form>';
+    if (estado.recado) h += '<p class="recado" role="status">' + esc(estado.recado) + '</p>';
+    corpo.innerHTML = h;
+    const pend = its.filter((it) => it.duvida).length;
+    pe.innerHTML = '<div class="total" aria-live="polite"><span class="rotulo">Estimativa do prato</span><strong class="num">' + (its.length ? faixa(soma(its)) : 'Sem itens') + '</strong><strong class="sem" style="font-size:var(--t-20)">' + esc(its.length ? composicao(its) : 'Sem itens') + '</strong><p class="nota">' + (pend ? 'Falta conferir ' + pend + (pend > 1 ? ' itens tracejados.' : ' item tracejado.') + ' ' : '') + 'Estimativa por foto. Pode variar bastante. Ajuste as porções.</p></div>' +
+      '<button class="botao" type="button" id="salvar"' + (its.length ? '' : ' disabled') + '>Salvar refeição</button><button class="botao botao--texto" type="button" id="voltar" style="justify-self:center">Voltar sem salvar</button>';
+    estado.estreia = false;
+    if (idFoco) { document.querySelector(idFoco)?.focus(); idFoco = null; }
+  }
+
+  function desenha() { (estado.tela === 'itens' ? telaItens : telaHome)(); }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset, its = estado.itens;
+    if (b.id === 'chave') { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); app.toggleAttribute('data-sem-numeros', on); return; }
+    if (d.prato) return abrePrato(d.prato);
+    if (d.abre !== undefined) { const i = +d.abre; estado.aberto = estado.aberto === i ? -1 : i; estado.recado = ''; idFoco = '[data-abre="' + i + '"]'; return desenha(); }
+    if (d.q !== undefined) { its[+d.de].q = +d.q; idFoco = '[data-de="' + d.de + '"][data-q="' + d.q + '"]'; return desenha(); }
+    if (d.prep !== undefined) { its[+d.de].prep = +d.prep; idFoco = '[data-de="' + d.de + '"][data-prep="' + d.prep + '"]'; return desenha(); }
+    if (d.confirma !== undefined) { const it = its[+d.confirma]; it.nome = d.nome; it.duvida = null; estado.recado = 'Anotado: ' + d.nome.toLowerCase() + '.'; idFoco = '[data-abre="' + d.confirma + '"]'; return desenha(); }
+    if (d.remove !== undefined) { const fora = its.splice(+d.remove, 1)[0]; estado.aberto = -1; estado.recado = fora.nome + ' saiu do prato.'; idFoco = '#novo'; return desenha(); }
+    if (b.id === 'salvar') { estado.dia.push({ refeicao: estado.prato.refeicao, itens: its.map((it) => ({ ...it })) }); estado.estreia = true; ir('home'); estado.recado = 'Refeição salva.'; desenha(); estado.estreia = false; return; }
+    if (b.id === 'voltar') return ir('home');
+    if (b.id === 'repetir') { const u = estado.dia[estado.dia.length - 1]; estado.dia.push({ refeicao: u.refeicao, itens: u.itens.map((it) => ({ ...it })) }); estado.estreia = true; estado.recado = u.refeicao + ' repetido em 1 toque.'; desenha(); estado.estreia = false; return; }
+    if (b.id === 'nota') { estado.recado = 'A leitura da nota do mercado ainda não está pronta. Ela vem depois do beta.'; return desenha(); }
+    if (b.id === 'zerar') { estado.dia = []; return ir('home'); }
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.id !== 'add') return;
+    e.preventDefault();
+    const txt = new FormData(e.target).get('novo').trim().toLowerCase();
+    if (!txt) return;
+    const achado = EXTRAS[txt];
+    if (achado) { estado.itens.push({ ...achado }); estado.recado = achado.nome + ' entrou no prato.'; }
+    else estado.recado = 'Esse item não está na lista de exemplo desta demonstração. Tente ovo frito, banana ou couve refogada.';
+    idFoco = '#novo';
+    desenha();
+  });
+
+  titulo.tabIndex = -1;
+  desenha();
+})();
+</script>
+</body>
+</html>

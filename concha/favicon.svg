@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Concha">
+  <title>Concha</title>
+  <!-- Concha de perfil em traço único: cabo com gancho, borda reta e cuba em semicírculo (lembra um prato). -->
+  <path d="M55 14 C55 8 50 7 48 11 L38 36 H10 A14 14 0 0 0 38 36"
+        fill="none" stroke="#3B2418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

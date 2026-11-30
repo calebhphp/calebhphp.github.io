@@ -1,0 +1,134 @@
+/* Concha: tokens de design. Fonte: marca.md (14/11/2026).
+   Contraste AA conferido para todos os pares de texto usados aqui. */
+
+:root {
+  /* Cores de base */
+  --feijao: #3B2418;
+  --arroz: #F4EEE3;
+  --papel: #FBF8F2;
+  --urucum: #C8553D;        /* só gráfico e texto de 24px ou mais */
+  --urucum-forte: #A8412B;  /* ação no claro (5,26:1 sobre arroz) */
+  --couve: #2F5D46;
+  --farofa: #D9A441;        /* nunca texto sobre claro */
+  --azulejo: #2E5E8C;
+  --casca: #6B5448;
+  --panela: #1E1612;
+  --fogao: #2A1F19;
+
+  /* Papéis (claro) */
+  --cor-fundo: var(--arroz);
+  --cor-cartao: var(--papel);
+  --cor-texto: var(--feijao);
+  --cor-texto-2: var(--casca);
+  --cor-linha: #DDD2C0;
+  --cor-acao: var(--urucum-forte);
+  --cor-acao-texto: var(--arroz);
+  --cor-acao-hover: #8F3622;
+  --cor-ok: var(--couve);
+  --cor-info: var(--azulejo);
+  --cor-duvida: var(--farofa);        /* borda tracejada de baixa confiança */
+  --cor-duvida-fundo: #F7E9C6;
+  --cor-destaque: var(--urucum);
+  --cor-foco: var(--azulejo);
+
+  /* Tipografia */
+  --fonte-titulo: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --fonte-texto: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --peso-texto: 400;
+  --peso-medio: 500;
+  --peso-titulo: 600;
+
+  --t-12: 0.75rem;   /* só legenda legal, com parcimônia */
+  --t-14: 0.875rem;  /* rótulo, chip (mínimo de interface) */
+  --t-16: 1rem;      /* texto */
+  --t-18: 1.125rem;
+  --t-20: 1.25rem;   /* mínimo para Fraunces */
+  --t-24: 1.5rem;
+  --t-28: 1.75rem;
+  --t-40: 2.5rem;
+  --t-56: 3.5rem;
+
+  --linha-texto: 1.5;
+  --linha-titulo: 1.15;
+  --numeros: tabular-nums;
+
+  /* Espaço (base 4) */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+  --e-8: 4rem;
+  --e-9: 6rem;
+
+  /* Raios */
+  --r-1: 6px;     /* chip, campo */
+  --r-2: 12px;    /* cartão */
+  --r-3: 20px;    /* folha, modal */
+  --r-pilula: 999px;
+
+  /* Toque, borda, sombra, movimento */
+  --toque-min: 44px;
+  --borda: 1px solid var(--cor-linha);
+  --borda-duvida: 2px dashed var(--cor-duvida);
+  --sombra-1: 0 1px 2px rgb(59 36 24 / 0.08);
+  --sombra-2: 0 8px 24px rgb(59 36 24 / 0.12);
+  --foco: 0 0 0 3px var(--cor-fundo), 0 0 0 5px var(--cor-foco);
+  --dur-rapida: 120ms;
+  --dur: 220ms;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* Escuro: pelo sistema, ou forçado com data-tema="escuro" */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --cor-fundo: var(--panela);
+    --cor-cartao: var(--fogao);
+    --cor-texto: var(--arroz);
+    --cor-texto-2: #B8A698;
+    --cor-linha: #43342B;
+    --cor-acao: #E8836B;
+    --cor-acao-texto: var(--panela);
+    --cor-acao-hover: #F09A84;
+    --cor-ok: #7FB896;
+    --cor-info: #8DB4DC;
+    --cor-duvida: var(--farofa);
+    --cor-duvida-fundo: #3A2E1C;
+    --cor-destaque: #E8836B;
+    --cor-foco: #8DB4DC;
+    --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --sombra-2: 0 8px 24px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+  }
+}
+
+:root[data-tema="escuro"] {
+  --cor-fundo: var(--panela);
+  --cor-cartao: var(--fogao);
+  --cor-texto: var(--arroz);
+  --cor-texto-2: #B8A698;
+  --cor-linha: #43342B;
+  --cor-acao: #E8836B;
+  --cor-acao-texto: var(--panela);
+  --cor-acao-hover: #F09A84;
+  --cor-ok: #7FB896;
+  --cor-info: #8DB4DC;
+  --cor-duvida: var(--farofa);
+  --cor-duvida-fundo: #3A2E1C;
+  --cor-destaque: #E8836B;
+  --cor-foco: #8DB4DC;
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --sombra-2: 0 8px 24px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-rapida: 0ms;
+    --dur: 0ms;
+  }
+}

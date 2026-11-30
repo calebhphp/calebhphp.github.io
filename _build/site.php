@@ -441,7 +441,7 @@ foreach (array_keys($LANGS) as $l) {
     $chat = implode('', array_map(fn ($m) => '<div class="msg '.$m[0].'">'.e($m[1]).'<time>'.e($m[2]).'</time></div>', $h['chat']));
     $lz = $u['launch'];
     $sn = $u['nextp'];
-    $snItems = implode('', array_map(fn ($i) => '<li class="soon-card reveal"><span class="soon-k">'.e($i[0]).'</span><h3>'.e($i[1]).'</h3><p>'.e($i[2]).'</p><span class="soon-tag">'.e($i[3]).'</span></li>', $sn['items']));
+    $snItems = implode('', array_map(fn ($i) => '<li class="soon-card reveal"><span class="soon-k">'.e($i[0]).'</span><h3>'.e($i[1]).'</h3><p>'.e($i[2]).'</p><span class="soon-tag">'.e($i[3]).'</span>'.(isset($i[4]) ? '<span style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">'.implode('', array_map(fn ($l) => '<a class="btn btn-ghost" href="'.e($l[0]).'">'.e($l[1]).'</a>', $i[4])).'</span>' : '').'</li>', $sn['items']));
     $snWa = e($sn['wa']);
     $lzItems = implode('', array_map(fn ($i) => '<li>'.e($i).'</li>', $lz['items']));
     $shotFiles = ['home-m', 'lancar', 'chat-m', 'fila', 'tom', 'retro-char'];
