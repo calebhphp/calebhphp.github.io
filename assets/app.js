@@ -58,6 +58,12 @@
   const lead = document.querySelector('[data-lead]');
   if (lead) {
     const status = lead.querySelector('.lead-status');
+    // Second way out: WhatsApp with the name and the business already typed in the form
+    const leadWa = lead.querySelector('[data-lead-wa]');
+    if (leadWa) leadWa.addEventListener('click', () => {
+      const nome = lead.elements.nome.value.trim(), negocio = lead.elements.negocio.value.trim();
+      leadWa.href = waLink(nome && negocio ? lead.dataset.wamsg.replace('{nome}', nome).replace('{biz}', negocio) : leadWa.dataset.wa);
+    });
     lead.addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(lead);
@@ -173,6 +179,29 @@
     };
     form.addEventListener('change', () => render(true));
     if (window.requestIdleCallback) requestIdleCallback(() => render(false), { timeout: 300 }); else setTimeout(() => render(false), 0);
+
+    // Build-your-own package: sums the public prices of the ticked services
+    const sim = document.querySelector('[data-sim]');
+    if (sim) {
+      const simOut = sim.querySelector('[data-sim-out]');
+      const packs = JSON.parse(sim.dataset.packs);
+      const draw = () => {
+        const picks = [...sim.querySelectorAll('input:checked')].map((x) => x.value).filter((k) => services[k]);
+        if (!picks.length) { simOut.innerHTML = `<p class="muted">${esc(sim.dataset.empty)}</p>`; return; }
+        const total = picks.reduce((s, k) => s + services[k].value, 0);
+        const monthly = picks.reduce((s, k) => s + (services[k].monthly || 0), 0);
+        const price = promoLive ? `<s>${money(total)}</s> ${money(Math.round(total * (100 - P.off) / 100))} <span class="off">${esc(P.diag_tag.replace('{off}', P.off))}</span>` : money(total);
+        // During the launch offer the discounted sum can be lower than the package price, so the package hint waits for the offer to end
+        const pack = promoLive ? null : packs.find((p) => p.all.every((k) => picks.includes(k)) && (!p.any.length || p.any.some((k) => picks.includes(k))));
+        const inPack = pack ? picks.filter((k) => pack.all.includes(k) || pack.any.includes(k)).length : 0;
+        let text = sim.dataset.wa.replace('{items}', picks.map((k) => services[k].name).join(' + ')).replace('{total}', money(total));
+        if (promoLive) text += `\n\n${P.wa_code.replace('{code}', P.code)}`;
+        simOut.innerHTML = `<div class="diag-total"><span>${esc(ui.invest)}: <b>${esc(ui.from)} ${price}</b></span>${monthly ? `<span>${esc(ui.monthly)}: <b>${esc(ui.from)} ${money(monthly)}</b></span>` : ''}</div>`
+          + (pack ? `<p class="sim-pack">${esc(sim.dataset.pack.replace('{name}', pack.name).replace('{n}', inPack).replace('{price}', pack.price))}</p>` : '')
+          + `<a class="btn btn-wa" href="${esc(waLink(text))}" target="_blank" rel="noopener">${esc(sim.dataset.cta)}</a><p class="muted sim-note">${esc(ui.note)}</p>`;
+      };
+      sim.addEventListener('change', draw);
+    }
   }
 
   // Projects: filter chips and arrow buttons on the carousel
@@ -207,6 +236,23 @@
     update();
     addEventListener('resize', update, { passive: true });
   }
+
+  // Live example: on wide screens it opens inside the phone frame, next to the contact button, instead of leaving the page
+  document.querySelectorAll('[data-live]').forEach((ph) => {
+    const go = ph.closest('.live').querySelector('[data-live-go]');
+    const open = (e) => {
+      if (!matchMedia('(min-width:861px)').matches || ph.querySelector('iframe')) return;
+      e.preventDefault();
+      const fr = document.createElement('iframe');
+      fr.src = ph.dataset.live;
+      fr.title = ph.dataset.title;
+      ph.replaceChildren(fr);
+      ph.classList.add('on');
+      go.hidden = true;
+    };
+    ph.addEventListener('click', open);
+    go.addEventListener('click', open);
+  });
 
   // Motion layer: all of it is optional and off for reduced motion
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -246,13 +292,21 @@
     const items = MK.items, cycle = el.hasAttribute('data-cycle');
     const cap = document.querySelector('[data-mock-cap]');
     const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></svg>';
-    let i = Math.max(0, items.findIndex((x) => x.k === el.dataset.mock)), timers = [], visible = true;
+    let i = Math.max(0, items.findIndex((x) => x.k === el.dataset.mock)), timers = [], visible = true, custom = '';
+    // With a name typed by the visitor, the mock shows that name and an address made from it
+    const view = (it) => {
+      if (!custom) return it;
+      const slug = custom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+      return { ...it, name: custom, url: slug ? slug + it.url.slice(it.url.indexOf('.')) : it.url };
+    };
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-    const draw = (it) => {
+    const tryForm = cycle ? document.querySelector('[data-mock-try]') : null;
+    const draw = (raw) => {
+      const it = view(raw);
       el.dataset.k = it.k;
       el.className = 'mock';
-      el.innerHTML = '<div class="mk-bar"><i></i><i></i><i></i><span>' + esc(it.url) + '</span></div><div class="mk-body"><div class="mk-nav" data-s="1"><b>' + esc(it.name) + '</b><span></span><span></span><span></span></div><h3 class="mk-h" data-s="2">' + esc(it.tag) + '</h3><ul class="mk-sv" data-s="3">' + it.s.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mk-cta" data-s="4"><span>' + WA + esc(it.cta) + '</span><small>' + esc(it.hours) + '</small></div></div><div class="mk-toast" data-s="5">' + esc(it.toast) + '</div>';
-      if (cap) cap.innerHTML = esc(MK.cap) + ' &middot; ' + esc(MK.see) + ' <b>' + esc(it.label) + '</b>';
+      el.innerHTML = '<div class="mk-bar"><i></i><i></i><i></i><span>' + esc(it.url) + '</span></div><div class="mk-body"><div class="mk-nav" data-s="1"><b>' + esc(it.name) + '</b><span></span><span></span><span></span></div><p class="mk-h" data-s="2">' + esc(it.tag) + '</p><ul class="mk-sv" data-s="3">' + it.s.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mk-cta" data-s="4"><span>' + WA + esc(it.cta) + '</span><small>' + esc(it.hours) + '</small></div></div><div class="mk-toast" data-s="5">' + esc(it.toast) + '</div>';
+      if (cap) cap.innerHTML = custom ? esc(tryForm.dataset.cap) : esc(MK.cap) + ' &middot; ' + esc(MK.see) + ' <b>' + esc(it.label) + '</b>';
     };
     const play = () => {
       draw(items[i]);
@@ -267,10 +321,29 @@
     };
     play();
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
+    if (tryForm) {
+      const inp = tryForm.querySelector('input'), send = tryForm.querySelector('[data-mock-send]'), kinds = tryForm.querySelector('[data-mock-kinds]');
+      kinds.innerHTML = items.map((x, n) => '<button type="button" class="fchip" data-n="' + n + '">' + esc(x.label) + '</button>').join('');
+      let picked = false; // the field of business only goes in the message when the visitor chose it
+      const show = () => {
+        draw(items[i]);
+        el.classList.add('s1', 's2', 's3', 's4', 's5');
+        kinds.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+        send.href = waLink(tryForm.dataset.tpl.replace('{who}', custom + (picked ? ' (' + items[i].label + ')' : '')));
+        send.target = '_blank'; send.rel = 'noopener';
+      };
+      inp.addEventListener('input', () => {
+        custom = inp.value.trim();
+        timers.forEach(clearTimeout); timers = [];
+        kinds.hidden = send.hidden = !custom;
+        el.classList.remove('out');
+        if (custom) show(); else play();
+      });
+      kinds.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; i = +b.dataset.n; picked = true; show(); });
+    }
     if (fine && !reduce) {
-      const wrap = el.parentElement;
-      wrap.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; el.style.transform = 'rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)'; }, { passive: true });
-      wrap.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; el.style.transform = 'rotateY(' + (x * 7).toFixed(2) + 'deg) rotateX(' + (-y * 7).toFixed(2) + 'deg)'; }, { passive: true });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
     }
   });
 
@@ -311,24 +384,24 @@
     }, { passive: true });
   }
 
-  // Headline: words rise in, one after the other (text is visible from the first paint)
-  const h1 = document.querySelector('.hero h1');
-  if (h1 && !reduce) {
-    let n = 0;
-    const wrap = (node) => {
-      [...node.childNodes].forEach((c) => {
-        if (c.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          c.textContent.split(/(\s+)/).forEach((p) => {
-            if (!p) return;
-            if (/^\s+$/.test(p)) { frag.append(p); return; }
-            const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', n++); s.textContent = p; frag.append(s);
-          });
-          c.replaceWith(frag);
-        } else if (c.nodeType === 1 && c.tagName !== 'BR') wrap(c);
+  // Scroll reveal: what is already on screen stays put; what is below the fold rises in once, in small batches
+  if (!reduce && 'IntersectionObserver' in window && Element.prototype.animate) {
+    const io = new IntersectionObserver((entries) => {
+      let n = 0;
+      entries.forEach((e) => {
+        const el = e.target;
+        if (!el.dataset.rv) {
+          el.dataset.rv = '1';
+          if (e.isIntersecting || e.boundingClientRect.top < innerHeight) io.unobserve(el); else el.classList.add('pre');
+          return;
+        }
+        if (!e.isIntersecting) return;
+        io.unobserve(el);
+        el.classList.remove('pre');
+        el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: Math.min(n++, 5) * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
       });
-    };
-    wrap(h1);
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal:not(.step)').forEach((el) => io.observe(el));
   }
 
   // Scroll progress line

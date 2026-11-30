@@ -154,12 +154,16 @@ function layout(string $l, string $key, array $o, string $body): string
     $gtmBody = '';
     if (! empty($site['gtm'])) {
         $g = e($site['gtm']);
-        $head .= "<script>window.dataLayer=window.dataLayer||[];(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{$g}');</script>";
+        // The container script is requested after the page has loaded, so it does not compete with fonts and first paint
+        $head .= "<script>window.dataLayer=window.dataLayer||[];dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});(function(w,d,i){function go(){var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j)}if(d.readyState==='complete')setTimeout(go,0);else w.addEventListener('load',function(){setTimeout(go,0)})})(window,document,'{$g}');</script>";
         $gtmBody = "<noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id={$g}\" title=\"Google Tag Manager\" height=\"0\" width=\"0\" style=\"display:none;visibility:hidden\"></iframe></noscript>";
     }
     if (! empty($site['ga4'])) {
         $id = e($site['ga4']);
-        $head .= "<script async src=\"https://www.googletagmanager.com/gtag/js?id={$id}\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{$id}');</script>";
+        // With GTM on the page its container already delivers this GA4 tag (page_view and whatsapp_click arrive with gtag.js blocked,
+        // checked on 2026-11-21), so gtag.js is only requested when there is no GTM. The gtag() calls stay: GTM reads them from dataLayer.
+        $gtagJs = empty($site['gtm']) ? "<script async src=\"https://www.googletagmanager.com/gtag/js?id={$id}\"></script>" : '';
+        $head .= $gtagJs."<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{$id}');</script>";
     }
     $alts = '';
     $switch = '';
@@ -220,7 +224,7 @@ function layout(string $l, string $key, array $o, string $body): string
     $siteJs = json_encode(['whatsapp' => $site['whatsapp'], 'lang' => $l, 'locale' => $u['locale'], 'currency' => $u['currency'], 'promo' => $promo ? ['off' => $site['promo_off'], 'end' => $site['promo_end'], 'code' => $site['promo_code'], 'left' => $promo['left']] + $promo : null], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $extra = $o['extra_js'] ?? '';
 
-    return <<<HTML
+    $html = <<<HTML
 <!DOCTYPE html>
 <html lang="{$u['hreflang']}">
 <head>
@@ -285,6 +289,9 @@ function layout(string $l, string $key, array $o, string $body): string
 </body>
 </html>
 HTML;
+
+    // WhatsApp links work before app.js loads, and without it: the address is written here, not only by the script
+    return preg_replace_callback('/<a\b([^>]*?)\sdata-wa="([^"]*)"/', fn ($m) => '<a'.$m[1].' href="https://wa.me/'.$site['whatsapp'].'?text='.rawurlencode(html_entity_decode($m[2], ENT_QUOTES, 'UTF-8')).'" target="_blank" rel="noopener" data-wa="'.$m[2].'"', $html);
 }
 
 function write(string $path, string $html): void
@@ -321,10 +328,10 @@ function productBlock(string $l, string $kind, string $slug): string
 
     return '';
 }
-function demoBlock(string $l, string $slug): string
+function demoBlock(string $l, string $slug, ?string $demo = null): string
 {
     global $NICHE_DEMO, $UI;
-    $d = $NICHE_DEMO[$slug] ?? null;
+    $d = $demo ?? $NICHE_DEMO[$slug] ?? null;
     if (! $d) {
         return '';
     }
@@ -332,7 +339,11 @@ function demoBlock(string $l, string $slug): string
         if ($ds === $d) {
             $t = $UI[$l]['niche'];
 
-            return '<section style="padding-top:0"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($t['demo_eyebrow']).'</span><h2>'.e($t['demo_h2']).'</h2><p>'.e($t['demo_p']).'</p></div><div class="demos"><a class="demo reveal" href="/exemplos/'.$ds.'/"><div class="demo-body"><span class="tag">'.e($tag).'</span><h3>'.e($title).'</h3><p>'.e($desc).'</p><span class="go">'.e($UI[$l]['demo_go']).'</span></div></a></div></div></section>';
+            // A phone frame with a real screen of the example. On wide screens app.js loads the example inside the frame on click;
+            // on a phone the visitor is already holding one, so it just opens the example.
+            return '<section style="padding-top:0"><div class="wrap live"><div class="section-head reveal"><span class="eyebrow">'.e($t['demo_eyebrow']).'</span><h2>'.e($t['demo_h2']).'</h2><p>'.e($t['demo_p']).'</p>'
+                .'<h3>'.e($title).'</h3><p>'.e($desc).'</p><div class="ctas"><button type="button" class="btn btn-primary live-go" data-live-go>'.e($UI[$l]['live_go']).'</button><a class="btn btn-ghost" href="/exemplos/'.$ds.'/">'.e($UI[$l]['demo_go']).'</a></div></div>'
+                .'<div class="live-phone reveal" data-live="/exemplos/'.$ds.'/" data-title="'.e($title).'"><a href="/exemplos/'.$ds.'/" aria-label="'.e($UI[$l]['demo_go'].' '.$title).'"><img src="/assets/img/ex-'.$ds.'.webp" alt="" width="600" height="800" loading="lazy" decoding="async"></a></div></div></section>';
         }
     }
 
@@ -392,6 +403,21 @@ foreach (array_keys($LANGS) as $l) {
         $items = implode('', array_map(fn ($i) => '<li>'.e($i).'</li>', $p['items']));
         $packs .= '<article class="pack'.($p['featured'] ? ' featured' : '').' reveal"><h3>'.e($p['name']).'</h3><p class="for">'.e($p['for']).'</p><div class="price"><b>'.e($p['price']).'</b><span>'.e($p['note']).'</span></div>'.($p['save'] ? '<span class="save">'.e($p['save']).'</span>' : '').'<ul>'.$items.'</ul><a class="btn '.($p['featured'] ? 'btn-wa' : 'btn-ghost').'" data-wa="'.e($s['pack_msg'].' '.$p['name'].'.').'">'.e($s['pack_cta'].' '.$p['name']).'</a></article>';
     }
+    // Build-your-own simulator under the packages: a plain sum of the public prices, plus a hint when the picks already form a package
+    $simChips = '';
+    foreach ($services as $slug => $one) {
+        if (priceValue($one['price']) && $slug !== 'manutencao-e-suporte') {
+            $simChips .= '<label class="chip"><input type="checkbox" name="sim" value="'.$slug.'"><span>'.e($one['name']).'<b>'.e($one['price']).'</b></span></label>';
+        }
+    }
+    $simPacks = [];
+    foreach ([1 => [['site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], ['agendamento-online', 'cardapio-digital']], 0 => [['landing-page', 'google-meu-negocio', 'cartao-digital'], []]] as $pi => [$all, $any]) {
+        $simPacks[] = ['name' => $d['packages'][$pi]['name'], 'price' => $d['packages'][$pi]['price'], 'all' => $all, 'any' => $any];
+    }
+    $simHtml = '<form class="sim reveal" data-sim data-packs="'.e(json_encode($simPacks, JSON_UNESCAPED_UNICODE)).'" data-empty="'.e($s['sim_empty']).'" data-cta="'.e($s['sim_cta']).'" data-pack="'.e($s['sim_pack']).'" data-wa="'.e($s['sim_wa']).'" onsubmit="return false">'
+        .'<div class="sim-head"><h3>'.e($s['sim_h3']).'</h3><p>'.e($s['sim_p']).'</p></div>'
+        .'<fieldset class="chips"><legend class="sr-only">'.e($s['sim_legend']).'</legend>'.$simChips.'</fieldset>'
+        .'<div class="sim-out" data-sim-out aria-live="polite"><p class="muted">'.e($s['sim_empty']).'</p></div></form>';
     // Work: real products first, then live examples with fictional businesses. Each card shows a real screen of the page it opens.
     $demoCard = fn (string $href, string $img, string $tag, bool $real, string $title, string $desc, string $cat = '') => '<li class="demo-item" data-cat="'.$cat.'"><a class="demo" href="'.$href.'"><figure class="demo-shot"><img src="/assets/img/'.$img.'.webp" alt="" width="600" height="800" loading="lazy" decoding="async"></figure><div class="demo-body"><span class="tag'.($real ? ' real' : '').'">'.e($tag).'</span><h3>'.e($title).'</h3><p>'.e($desc).'</p><span class="go">'.e($real && ! str_starts_with($href, '/exemplos/') ? $u['work_go'] : $u['demo_go']).'</span></div></a></li>';
     $demoHtml = '';
@@ -416,7 +442,7 @@ foreach (array_keys($LANGS) as $l) {
     $lz = $u['launch'];
     $sn = $u['nextp'];
     $snItems = implode('', array_map(fn ($i) => '<li class="soon-card reveal"><span class="soon-k">'.e($i[0]).'</span><h3>'.e($i[1]).'</h3><p>'.e($i[2]).'</p><span class="soon-tag">'.e($i[3]).'</span></li>', $sn['items']));
-    $snWa = e($sn['note']);
+    $snWa = e($sn['wa']);
     $lzItems = implode('', array_map(fn ($i) => '<li>'.e($i).'</li>', $lz['items']));
     $shotFiles = ['home-m', 'lancar', 'chat-m', 'fila', 'tom', 'retro-char'];
     $lzShots = '';
@@ -427,6 +453,11 @@ foreach (array_keys($LANGS) as $l) {
     $cv = $u['conv'];
     $mockItems = array_map(fn ($r) => array_combine(['k', 'label', 'url', 'name', 'tag', 's', 'cta', 'hours', 'toast'], $r), $u['mock']['items']);
     $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => $mockItems], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
+    // The visitor types the business name and the hero mock shows it; the button asks for the real preview on WhatsApp
+    $mt = $u['mock']['try'];
+    $mockTry = '<form class="mock-try" data-mock-try data-tpl="'.e($cv['prev_wa']).'" data-cap="'.e($mt['cap']).'" onsubmit="return false"><label for="mk-name">'.e($mt['label']).'</label>'
+        .'<div class="mock-try-row"><input id="mk-name" type="text" maxlength="28" placeholder="'.e($mt['ph']).'" autocomplete="organization" enterkeyhint="done"><a class="btn btn-wa" data-mock-send data-wa="'.e($h['cta_wa_msg']).'" hidden>'.$WA.e($mt['cta']).'</a></div>'
+        .'<div class="mock-kinds" role="group" aria-label="'.e($mt['kinds']).'" data-mock-kinds hidden></div></form>';
     $chipList = ['clinicas-e-consultorios', 'advogados-e-escritorios', 'restaurantes-e-delivery', 'saloes-e-barbearias', 'lojas-e-comercio', 'escolas-e-professores', 'pet-shops', 'oficinas-e-estetica-automotiva'];
     $chips = '';
     foreach ($chipList as $cs) {
@@ -450,18 +481,19 @@ foreach (array_keys($LANGS) as $l) {
         .'<label>'.e($cv['f_need']).'<textarea name="necessidade" rows="3"></textarea></label>'
         .'<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">'
         .'<input type="hidden" name="_subject" value="Pedido de prévia grátis (site)"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table">'
-        .'<button class="btn btn-wa" type="submit">'.e($cv['f_send']).'</button><p class="muted lead-note">'.e($cv['f_lgpd']).'</p><p class="lead-status" role="status" aria-live="polite"></p></form></div></section>';
+        .'<div class="lead-actions"><button class="btn btn-wa" type="submit">'.e($cv['f_send']).'</button><a class="btn btn-ghost" data-lead-wa data-wa="'.e($h['cta_wa_msg']).'">'.$WA.e($cv['f_wa2']).'</a></div><p class="muted lead-note">'.e($cv['f_lgpd']).'</p><p class="lead-status" role="status" aria-live="polite"></p></form></div></section>';
 
-    $body = <<<HTML
-<header class="hero">
-  <div class="codebg" aria-hidden="true"><pre>&lt;section class="hero" id="topo"&gt;
-  &lt;h1&gt;Clínica Vida&lt;/h1&gt;
-  &lt;p&gt;Atendimento com hora marcada.&lt;/p&gt;
-  &lt;a class="btn" href="https://wa.me/5511999990000"&gt;Agendar&lt;/a&gt;
-&lt;/section&gt;
+    // Decorative code texture behind the hero, drawn as a CSS mask from an inline SVG, so it is not page text:
+    // as real text it became the largest paint (LCP) and failed the contrast and font-size audits.
+    $code = <<<'CODE'
+<section class="hero" id="topo">
+  <h1>Clínica Vida</h1>
+  <p>Atendimento com hora marcada.</p>
+  <a class="btn" href="https://wa.me/5511999990000">Agendar</a>
+</section>
 
-const slots = await fetch("/api/horarios").then(r =&gt; r.json());
-slots.filter(s =&gt; s.livre).forEach(renderSlot);
+const slots = await fetch("/api/horarios").then(r => r.json());
+slots.filter(s => s.livre).forEach(renderSlot);
 
 @media (min-width: 860px) {
   .hero { display: grid; grid-template-columns: 1.1fr .9fr; }
@@ -474,53 +506,30 @@ function confirmar(cliente, horario) {
   return true;
 }
 
-&lt;form data-lead novalidate&gt;
-  &lt;input name="nome" required autocomplete="name"&gt;
-  &lt;input name="contato" required autocomplete="tel"&gt;
-  &lt;button type="submit"&gt;Quero a prévia&lt;/button&gt;
-&lt;/form&gt;
+<form data-lead novalidate>
+  <input name="nome" required autocomplete="name">
+  <input name="contato" required autocomplete="tel">
+  <button type="submit">Quero a prévia</button>
+</form>
 
-document.querySelectorAll("[data-wa]").forEach(a =&gt; {
+document.querySelectorAll("[data-wa]").forEach(a => {
   a.href = "https://wa.me/" + numero;
 });
 
 .card { border-radius: 22px; backdrop-filter: blur(18px); }
 .card:hover::after { opacity: .55; }
-
-&lt;section class="hero" id="topo"&gt;
-  &lt;h1&gt;Clínica Vida&lt;/h1&gt;
-  &lt;p&gt;Atendimento com hora marcada.&lt;/p&gt;
-  &lt;a class="btn" href="https://wa.me/5511999990000"&gt;Agendar&lt;/a&gt;
-&lt;/section&gt;
-
-const slots = await fetch("/api/horarios").then(r =&gt; r.json());
-slots.filter(s =&gt; s.livre).forEach(renderSlot);
-
-@media (min-width: 860px) {
-  .hero { display: grid; grid-template-columns: 1.1fr .9fr; }
-  .btn:hover { transform: translateY(-2px); }
-}
-
-function confirmar(cliente, horario) {
-  if (!horario.livre) return false;
-  enviarLembrete(cliente.telefone, horario.inicio);
-  return true;
-}
-
-&lt;form data-lead novalidate&gt;
-  &lt;input name="nome" required autocomplete="name"&gt;
-  &lt;input name="contato" required autocomplete="tel"&gt;
-  &lt;button type="submit"&gt;Quero a prévia&lt;/button&gt;
-&lt;/form&gt;
-
-document.querySelectorAll("[data-wa]").forEach(a =&gt; {
-  a.href = "https://wa.me/" + numero;
-});
-
-.card { border-radius: 22px; backdrop-filter: blur(18px); }
-.card:hover::after { opacity: .55; }</pre></div>
+CODE;
+    $svg = '';
+    foreach (explode("\n", str_replace("\r", '', $code)) as $n => $line) {
+        $svg .= $line === '' ? '' : '<text y="'.(16 + $n * 23).'">'.htmlspecialchars($line, ENT_XML1).'</text>';
+    }
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="'.(23 * (substr_count($code, "\n") + 3)).'" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" xml:space="preserve">'.$svg.'</svg>';
+    $codeBg = '<div class="codebg" aria-hidden="true" style="--code:url(\'data:image/svg+xml,'.rawurlencode($svg).'\')"></div>';
+    $body = <<<HTML
+<header class="hero">
+  {$codeBg}
   <div class="wrap grid">
-    <div>
+    <div class="enter">
       <span class="eyebrow">{$h['eyebrow']}</span>
       <h1>{$h['h1_pre']} <em>{$h['word']}</em>.<br>{$h['h1_post']}</h1>
       <p class="lede">{$h['lede']}</p>
@@ -531,7 +540,7 @@ document.querySelectorAll("[data-wa]").forEach(a =&gt; {
       <ul class="trust">{$trust}</ul>
       {$chips}
     </div>
-    <div class="mock-wrap"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p></div>
+    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p>{$mockTry}</div>
   </div>
 </header>
 
@@ -587,6 +596,7 @@ document.querySelectorAll("[data-wa]").forEach(a =&gt; {
   <div class="wrap">
     <div class="section-head reveal"><span class="eyebrow">{$s['packages_eyebrow']}</span><h2>{$s['packages_h2']}</h2><p>{$s['packages_p']}</p></div>
     <div class="packages">{$packs}</div>
+    {$simHtml}
   </div>
 </section>
 
@@ -680,10 +690,11 @@ HTML;
         $forBlock .= productBlock($l, 'services', $slug);
         $ex = $dg['services'][$slug]['example'] ?? '';
         $exLink = $ex ? '<a class="btn btn-ghost" href="/exemplos/'.$ex.'/">'.e($u['demo_go']).'</a>' : '<a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($sv['cta_diag']).'</a>';
-        $body = '<header class="page-hero"><div class="wrap"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / <a href="'.url($l, 'home').'#servicos">'.e($sv['services']).'</a> / '.e($x['name']).'</div>'
+        $body = '<header class="page-hero"><div class="wrap enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / <a href="'.url($l, 'home').'#servicos">'.e($sv['services']).'</a> / '.e($x['name']).'</div>'
             .'<span class="eyebrow">'.e($x['name']).'</span><h1>'.e($x['h1']).'</h1><p class="lede">'.e($x['intro']).'</p><div class="price-tag">'.$priceLine.'</div>'
-            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['cta_quote']).'</a>'.$exLink.'</div></div></header>'
+            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['cta_quote']).'</a>'.$exLink.'</div><ul class="trust">'.implode('', array_map(fn ($t) => '<li>'.e($t).'</li>', $u['home']['trust'])).'</ul></div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($sv['why_eyebrow']).'</span><h2>'.e($sv['why_h2']).'</h2></div><div class="benefits">'.$benefits.'</div></div></section>'
+            .($ex ? demoBlock($l, '', $ex) : '')
             .'<section style="padding-top:0"><div class="wrap split"><div class="reveal"><span class="eyebrow">'.e($sv['inc_eyebrow']).'</span><h2 style="margin:14px 0 24px">'.e($sv['inc_h2']).'</h2><ul class="includes">'.$includes.'</ul></div>'
             .'<div class="reveal"><span class="eyebrow">'.e($sv['faq_eyebrow']).'</span><h2 style="margin:14px 0 24px">'.e($sv['faq_h2']).'</h2>'.faqHtml($x['faq']).'</div></div></section>'
             .'<section class="dark final"><div class="wrap"><h2>'.e($sv['final_h2']).'</h2><div class="ctas"><a class="btn btn-wa" data-wa="'.e($msg).'">'.$WA.e($sv['final_cta']).'</a></div></div></section>'
@@ -736,9 +747,9 @@ HTML;
         $cv = $u['conv'];
         $prevImg = $l === 'pt' ? ($prevMap[$slug] ?? null) : null;
         $prevMsg = str_replace('{who}', $who, $cv['prev_wa']);
-        $prevFig = $prevImg ? '<div class="mock-wrap"><div class="mock" data-mock="'.$prevImg.'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
+        $prevFig = $prevImg ? '<div class="mock-wrap enter-late"><div class="mock" data-mock="'.$prevImg.'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
         $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => array_map(fn ($r) => array_combine(['k', 'label', 'url', 'name', 'tag', 's', 'cta', 'hours', 'toast'], $r), $u['mock']['items'])], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
-        $body = '<header class="page-hero"><div class="wrap'.($prevImg ? ' ph-grid' : '').'"><div><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / '.e($n['name']).'</div>'
+        $body = '<header class="page-hero"><div class="wrap'.($prevImg ? ' ph-grid' : '').'"><div class="enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / '.e($n['name']).'</div>'
             .'<span class="eyebrow">'.e($nc['for'].' '.$lower).'</span><h1>'.e($n['h1']).'</h1><p class="lede">'.e($n['intro']).'</p>'
             .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($prevMsg).'">'.$WA.e($cv['prev_cta']).'</a><a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($nc['cta2']).'</a></div><ul class="trust"><li>'.e($u['home']['trust'][0]).'</li><li>'.e($u['home']['trust'][1]).'</li></ul></div>'.$prevFig.'</div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($nc['pains_eyebrow']).'</span><h2>'.e($nc['pains_h2']).'</h2></div><div class="pains">'.$pains.'</div></div></section>'
@@ -765,9 +776,9 @@ HTML;
     $built = implode('', array_map(fn ($x) => '<a class="ab-built reveal" href="'.$x[3].'"><div><h3>'.e($x[1]).'</h3><p>'.e($x[2]).'</p><span class="go">'.e($x[4]).' →</span></div></a>', $ab['built']));
     $steps = implode('', array_map(fn ($x, $i) => '<li class="reveal"><span class="ab-n">'.($i + 1).'</span><h3>'.e($x[0]).'</h3><p>'.e($x[1]).'</p></li>', $ab['steps'], array_keys($ab['steps'])));
     $wa = e($u['nav']['wa_msg']);
-    $body = '<header class="page-hero ab-hero"><div class="wrap ab-hero-grid"><div><span class="eyebrow">'.e($ab['eyebrow']).'</span><h1>'.e($ab['h1']).'</h1><p class="lede">'.e($ab['lede']).'</p>'
+    $body = '<header class="page-hero ab-hero"><div class="wrap ab-hero-grid"><div class="enter"><span class="eyebrow">'.e($ab['eyebrow']).'</span><h1>'.e($ab['h1']).'</h1><p class="lede">'.e($ab['lede']).'</p>'
         .'<div class="ctas"><a class="btn btn-wa" data-wa="'.$wa.'">'.$WA.e($ab['cta']).'</a><a class="btn btn-ghost" href="'.$site['linkedin'].'" rel="me">'.e($ab['linkedin']).'</a></div></div>'
-        .'<aside class="ab-card" aria-label="'.e($site['name']).'"><div class="ab-photo">'.$photo.'</div><b>'.e($site['name']).'</b><span>'.e($ab['role']).'</span>'
+        .'<aside class="ab-card enter-late" aria-label="'.e($site['name']).'"><div class="ab-photo">'.$photo.'</div><b>'.e($site['name']).'</b><span>'.e($ab['role']).'</span>'
         .'<ul><li>'.e($ab['place']).'</li><li>'.e($ab['langs']).'</li></ul><p class="ab-status"><i></i>'.e($ab['status']).'</p></aside></div></header>'
         .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($ab['pledge_eyebrow']).'</span><h2>'.e($ab['pledge_h2']).'</h2></div><ul class="ab-pledges">'.$pledges.'</ul></div></section>'
         .'<section style="padding-top:0"><div class="wrap ab-story"><div class="reveal"><span class="eyebrow">'.e($ab['story_eyebrow']).'</span><h2>'.e($ab['story_h2']).'</h2></div><div class="reveal">'.$story.'</div></div></section>'
