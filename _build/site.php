@@ -252,6 +252,7 @@ function layout(string $l, string $key, array $o, string $body): string
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>{$INLINE_CSS}</style>
 {$ldTag}
 </head>
@@ -401,7 +402,7 @@ foreach (array_keys($LANGS) as $l) {
     $packs = '';
     foreach ($d['packages'] as $p) {
         $items = implode('', array_map(fn ($i) => '<li>'.e($i).'</li>', $p['items']));
-        $packs .= '<article class="pack'.($p['featured'] ? ' featured' : '').' reveal"><h3>'.e($p['name']).'</h3><p class="for">'.e($p['for']).'</p><div class="price"><b>'.e($p['price']).'</b><span>'.e($p['note']).'</span></div>'.($p['save'] ? '<span class="save">'.e($p['save']).'</span>' : '').'<ul>'.$items.'</ul><a class="btn '.($p['featured'] ? 'btn-wa' : 'btn-ghost').'" data-wa="'.e($s['pack_msg'].' '.$p['name'].'.').'">'.e($s['pack_cta'].' '.$p['name']).'</a></article>';
+        $packs .= '<article class="pack'.($p['featured'] ? ' featured' : '').' reveal"><h3>'.e($p['name']).'</h3><p class="for">'.e($p['for']).'</p><div class="price"><b>'.e($p['price']).'</b><span>'.e($p['note']).'</span></div>'.($p['save'] ? '<span class="save">'.e($p['save']).'</span>' : '').'<ul>'.$items.'</ul><a class="btn '.($p['featured'] ? 'btn-wa' : 'btn-ghost').'" data-wa="'.e(str_replace('{name}', $p['name'], $s['pack_msg'])).'">'.e(str_replace('{name}', $p['name'], $s['pack_cta'])).'</a></article>';
     }
     // Build-your-own simulator under the packages: a plain sum of the public prices, plus a hint when the picks already form a package
     $simChips = '';
@@ -455,7 +456,8 @@ foreach (array_keys($LANGS) as $l) {
     $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => $mockItems], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
     // The visitor types the business name and the hero mock shows it; the button asks for the real preview on WhatsApp
     $mt = $u['mock']['try'];
-    $mockTry = '<form class="mock-try" data-mock-try data-tpl="'.e($cv['prev_wa']).'" data-cap="'.e($mt['cap']).'" onsubmit="return false"><label for="mk-name">'.e($mt['label']).'</label>'
+    $mockAlt = e($u['mock']['cap']); // screen readers get one label instead of the made-up names that keep changing
+    $mockTry = '<form class="mock-try" data-mock-try data-tpl="'.e($mt['wa']).'" data-kind="'.e($mt['kind']).'" data-one="'.e(json_encode($mt['one'], JSON_UNESCAPED_UNICODE)).'" data-cap="'.e($mt['cap']).'" onsubmit="return false"><label for="mk-name">'.e($mt['label']).'</label>'
         .'<div class="mock-try-row"><input id="mk-name" type="text" maxlength="28" placeholder="'.e($mt['ph']).'" autocomplete="organization" enterkeyhint="done"><a class="btn btn-wa" data-mock-send data-wa="'.e($h['cta_wa_msg']).'" hidden>'.$WA.e($mt['cta']).'</a></div>'
         .'<div class="mock-kinds" role="group" aria-label="'.e($mt['kinds']).'" data-mock-kinds hidden></div></form>';
     $chipList = ['clinicas-e-consultorios', 'advogados-e-escritorios', 'restaurantes-e-delivery', 'saloes-e-barbearias', 'lojas-e-comercio', 'escolas-e-professores', 'pet-shops', 'oficinas-e-estetica-automotiva'];
@@ -540,7 +542,7 @@ CODE;
       <ul class="trust">{$trust}</ul>
       {$chips}
     </div>
-    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p>{$mockTry}</div>
+    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle role="img" aria-label="{$mockAlt}"></div><p class="mock-cap" data-mock-cap></p>{$mockTry}</div>
   </div>
 </header>
 
@@ -672,7 +674,7 @@ HTML;
         $benefits = implode('', array_map(fn ($b) => '<div class="benefit reveal"><h3>'.e($b[0]).'</h3><p>'.e($b[1]).'</p></div>', $x['benefits']));
         $includes = implode('', array_map(fn ($i) => '<li>'.e($i).'</li>', $x['includes']));
         $others = implode('', array_map(fn ($os) => serviceCard($l, $os, $services[$os]), array_slice(array_keys(array_diff_key($services, [$slug => 1])), 0, 3)));
-        $msg = str_replace('{name}', $x['name'], $sv['wa']);
+        $msg = str_replace('{obj}', $x['wa_obj'], $sv['wa']);
         $priceLine = priceValue($x['price'])
             ? '<span>'.e($sv['from']).'</span><b>'.e($x['price']).'</b><span>'.e($x['price_note']).' · '.e($sv['ready']).' '.e($x['deadline']).'</span>'
             : '<b>'.e($sv['quote_free']).'</b><span>'.e($x['price_note']).'</span>';
@@ -747,11 +749,14 @@ HTML;
         $cv = $u['conv'];
         $prevImg = $l === 'pt' ? ($prevMap[$slug] ?? null) : null;
         $prevMsg = str_replace('{who}', $who, $cv['prev_wa']);
-        $prevFig = $prevImg ? '<div class="mock-wrap enter-late"><div class="mock" data-mock="'.$prevImg.'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
+        // Price of the niche's main service next to the first button: who searches for it wants to know the cost
+        $main = $services[$n['services'][0]] ?? null;
+        $fromLi = $main && preg_match('/\d/', $main['price']) ? '<li>'.e($main['name'].' '.mb_strtolower($u['sections']['card_from']).' '.$main['price']).'</li>' : '';
+        $prevFig = $prevImg ? '<div class="mock-wrap enter-late"><div class="mock" data-mock="'.$prevImg.'" role="img" aria-label="'.e($cv['prev_label']).'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
         $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => array_map(fn ($r) => array_combine(['k', 'label', 'url', 'name', 'tag', 's', 'cta', 'hours', 'toast'], $r), $u['mock']['items'])], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
         $body = '<header class="page-hero"><div class="wrap'.($prevImg ? ' ph-grid' : '').'"><div class="enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / '.e($n['name']).'</div>'
             .'<span class="eyebrow">'.e($nc['for'].' '.$lower).'</span><h1>'.e($n['h1']).'</h1><p class="lede">'.e($n['intro']).'</p>'
-            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($prevMsg).'">'.$WA.e($cv['prev_cta']).'</a><a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($nc['cta2']).'</a></div><ul class="trust"><li>'.e($u['home']['trust'][0]).'</li><li>'.e($u['home']['trust'][1]).'</li></ul></div>'.$prevFig.'</div></header>'
+            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($prevMsg).'">'.$WA.e($cv['prev_cta']).'</a><a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($nc['cta2']).'</a></div><ul class="trust">'.$fromLi.'<li>'.e($u['home']['trust'][0]).'</li><li>'.e($u['home']['trust'][1]).'</li></ul></div>'.$prevFig.'</div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($nc['pains_eyebrow']).'</span><h2>'.e($nc['pains_h2']).'</h2></div><div class="pains">'.$pains.'</div></div></section>'
             .$extra
             .'<section style="padding-top:0"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($nc['sol_eyebrow']).'</span><h2>'.e(str_replace('{name}', $lower, $nc['sol_h2'])).'</h2></div><div class="services">'.$svc.'</div></div></section>'

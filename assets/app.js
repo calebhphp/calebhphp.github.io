@@ -3,6 +3,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const waLink = (text) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tidy = (s) => String(s).trim().replace(/[.\s]+$/, ''); // typed text that goes into a sentence of a WhatsApp message
 
   // WhatsApp links with a ready message
   const wire = (root = document) => root.querySelectorAll('[data-wa]').forEach((el) => {
@@ -60,9 +61,15 @@
     const status = lead.querySelector('.lead-status');
     // Second way out: WhatsApp with the name and the business already typed in the form
     const leadWa = lead.querySelector('[data-lead-wa]');
+    // A missing field takes its whole sentence out of the message; the typed text never ends in a second full stop
+    const leadText = (nome, negocio) => {
+      let t = lead.dataset.wamsg;
+      for (const [k, v] of [['{nome}', tidy(nome)], ['{biz}', tidy(negocio)]]) t = v ? t.replace(k, v) : t.replace(new RegExp('\\s*[^.!?]*' + k + '[^.!?]*[.!?]'), '');
+      return t;
+    };
     if (leadWa) leadWa.addEventListener('click', () => {
       const nome = lead.elements.nome.value.trim(), negocio = lead.elements.negocio.value.trim();
-      leadWa.href = waLink(nome && negocio ? lead.dataset.wamsg.replace('{nome}', nome).replace('{biz}', negocio) : leadWa.dataset.wa);
+      leadWa.href = waLink(nome || negocio ? leadText(nome, negocio) : leadWa.dataset.wa);
     });
     lead.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -82,7 +89,7 @@
         window.dataLayer.push({ event: 'generate_lead', page_path: location.pathname }); if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { page_path: location.pathname });
         lead.reset();
       } catch (err) {
-        const text = lead.dataset.wamsg.replace('{nome}', nome).replace('{biz}', negocio);
+        const text = leadText(nome, negocio);
         status.innerHTML = '';
         status.append(lead.dataset.err + ' ');
         const a = document.createElement('a');
@@ -164,7 +171,7 @@
       const update = () => {
         out.querySelectorAll('[data-q]').forEach((inp) => { answers[inp.dataset.q] = inp.value.trim(); });
         const filled = Object.entries(answers).filter(([q, a]) => a && questions.map((x) => fill(x, b)).includes(q));
-        let text = ui.wa.replace('{biz}', b.article).replace('{probs}', probs.map((p) => problems[p].label.toLowerCase()).join(', ')).replace('{plan}', plan.map((k) => services[k].name).join(' + '));
+        let text = ui.wa.replace('{biz}', b.label).replace('{probs}', probs.map((p) => problems[p].label).join('; ')).replace('{plan}', plan.map((k) => services[k].name).join(' + '));
         if (promoLive) text += `\n\n${P.wa_code.replace('{code}', P.code)}`;
         if (filled.length) text +=`\n\n${ui.brief_intro}\n${filled.map(([q, a]) => `• ${q} ${a}`).join('\n')}`;
         send.href = waLink(text);
@@ -233,7 +240,8 @@
       track.scrollLeft = 0;
       update();
     }));
-    update();
+    // First count only when the carousel gets close to the screen: reading scrollLeft at load forced a layout of the whole page
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); update(); } }, { rootMargin: '200px' }).observe(track);
     addEventListener('resize', update, { passive: true });
   }
 
@@ -325,11 +333,12 @@
       const inp = tryForm.querySelector('input'), send = tryForm.querySelector('[data-mock-send]'), kinds = tryForm.querySelector('[data-mock-kinds]');
       kinds.innerHTML = items.map((x, n) => '<button type="button" class="fchip" data-n="' + n + '">' + esc(x.label) + '</button>').join('');
       let picked = false; // the field of business only goes in the message when the visitor chose it
+      const one = JSON.parse(tryForm.dataset.one); // singular name of each field of business, for the message
       const show = () => {
         draw(items[i]);
         el.classList.add('s1', 's2', 's3', 's4', 's5');
         kinds.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
-        send.href = waLink(tryForm.dataset.tpl.replace('{who}', custom + (picked ? ' (' + items[i].label + ')' : '')));
+        send.href = waLink(tryForm.dataset.tpl.replace('{name}', tidy(custom)) + (picked ? tryForm.dataset.kind.replace('{k}', one[items[i].k] || items[i].label) : ''));
         send.target = '_blank'; send.rel = 'noopener';
       };
       inp.addEventListener('input', () => {
