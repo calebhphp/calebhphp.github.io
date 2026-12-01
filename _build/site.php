@@ -676,7 +676,7 @@ HTML;
         $others = implode('', array_map(fn ($os) => serviceCard($l, $os, $services[$os]), array_slice(array_keys(array_diff_key($services, [$slug => 1])), 0, 3)));
         $msg = str_replace('{obj}', $x['wa_obj'], $sv['wa']);
         $priceLine = priceValue($x['price'])
-            ? '<span>'.e($sv['from']).'</span><b>'.e($x['price']).'</b><span>'.e($x['price_note']).' · '.e($sv['ready']).' '.e($x['deadline']).'</span>'
+            ? '<span>'.e($sv['from']).'</span><b>'.e($x['price']).'</b><span>'.e($x['price_note']).' · '.e((preg_match('/\d/', $x['deadline']) ? $sv['ready'].' ' : '').$x['deadline']).'</span>'
             : '<b>'.e($sv['quote_free']).'</b><span>'.e($x['price_note']).'</span>';
         if (promoOn() && priceValue($x['price'])) {
             $priceLine .= '<span class="promo-pill">'.e(str_replace('{off}', (string) $site['promo_off'], $u['promo']['svc'])).'</span>';
