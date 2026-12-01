@@ -164,7 +164,7 @@
       const update = () => {
         out.querySelectorAll('[data-q]').forEach((inp) => { answers[inp.dataset.q] = inp.value.trim(); });
         const filled = Object.entries(answers).filter(([q, a]) => a && questions.map((x) => fill(x, b)).includes(q));
-        let text = ui.wa.replace('{biz}', b.article).replace('{probs}', probs.map((p) => problems[p].label.toLowerCase()).join(', ')).replace('{plan}', plan.map((k) => services[k].name).join(' + '));
+        let text = ui.wa.replace('{biz}', b.label).replace('{probs}', probs.map((p) => problems[p].label).join('; ')).replace('{plan}', plan.map((k) => services[k].name).join(' + '));
         if (promoLive) text += `\n\n${P.wa_code.replace('{code}', P.code)}`;
         if (filled.length) text +=`\n\n${ui.brief_intro}\n${filled.map(([q, a]) => `• ${q} ${a}`).join('\n')}`;
         send.href = waLink(text);
@@ -325,11 +325,12 @@
       const inp = tryForm.querySelector('input'), send = tryForm.querySelector('[data-mock-send]'), kinds = tryForm.querySelector('[data-mock-kinds]');
       kinds.innerHTML = items.map((x, n) => '<button type="button" class="fchip" data-n="' + n + '">' + esc(x.label) + '</button>').join('');
       let picked = false; // the field of business only goes in the message when the visitor chose it
+      const one = JSON.parse(tryForm.dataset.one); // singular name of each field of business, for the message
       const show = () => {
         draw(items[i]);
         el.classList.add('s1', 's2', 's3', 's4', 's5');
         kinds.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
-        send.href = waLink(tryForm.dataset.tpl.replace('{who}', custom + (picked ? ' (' + items[i].label + ')' : '')));
+        send.href = waLink(tryForm.dataset.tpl.replace('{name}', custom) + (picked ? tryForm.dataset.kind.replace('{k}', one[items[i].k] || items[i].label) : ''));
         send.target = '_blank'; send.rel = 'noopener';
       };
       inp.addEventListener('input', () => {

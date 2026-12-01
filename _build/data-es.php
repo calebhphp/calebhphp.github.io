@@ -19,6 +19,7 @@ return [
     'services' => [
         'landing-page' => [
             'name' => 'Landing page que vende',
+            'wa_obj' => 'una landing page',
             'short' => 'Una página pensada para convertir visitas en contactos, ideal para anuncios y campañas.',
             'price' => '490 €',
             'price_note' => 'pago único',
@@ -42,6 +43,7 @@ return [
         ],
         'site-profissional' => [
             'name' => 'Página web profesional',
+            'wa_obj' => 'una página web profesional',
             'short' => 'La dirección de tu negocio en internet: bonita, rápida y fácil de encontrar en Google.',
             'price' => '790 €',
             'price_note' => 'pago único',
@@ -65,6 +67,7 @@ return [
         ],
         'loja-virtual' => [
             'name' => 'Tienda online',
+            'wa_obj' => 'una tienda online',
             'short' => 'Vende online las 24 horas, con tarjeta, Bizum y gastos de envío calculados solos.',
             'price' => '1.290 €',
             'price_note' => 'pago único',
@@ -88,6 +91,7 @@ return [
         ],
         'cardapio-digital' => [
             'name' => 'Carta y catálogo digital',
+            'wa_obj' => 'una carta o catálogo digital',
             'short' => 'Tu carta o catálogo en el móvil del cliente, con pedido directo por WhatsApp.',
             'price' => '249 €',
             'price_note' => 'pago único',
@@ -111,6 +115,7 @@ return [
         ],
         'agendamento-online' => [
             'name' => 'Sistema de reservas online',
+            'wa_obj' => 'un sistema de reservas online',
             'short' => 'El cliente reserva solo, recibe un recordatorio y dejas de perder citas.',
             'price' => '390 €',
             'price_note' => '+ desde 29 €/mes',
@@ -134,6 +139,7 @@ return [
         ],
         'atendimento-whatsapp' => [
             'name' => 'Chatbot y atención por WhatsApp',
+            'wa_obj' => 'un chatbot de atención por WhatsApp',
             'short' => 'Responde, resuelve dudas y da citas al momento, incluso fuera de horario.',
             'price' => '590 €',
             'price_note' => '+ desde 99 €/mes',
@@ -157,6 +163,7 @@ return [
         ],
         'google-meu-negocio' => [
             'name' => 'Aparecer en Google y Maps',
+            'wa_obj' => 'aparecer en Google y Maps',
             'short' => 'Tu negocio más fácil de encontrar en las búsquedas y en Maps de tu zona, con reseñas y fotos.',
             'price' => '149 €',
             'price_note' => 'pago único',
@@ -180,6 +187,7 @@ return [
         ],
         'cartao-digital' => [
             'name' => 'Tarjeta de visita digital y NFC',
+            'wa_obj' => 'una tarjeta de visita digital',
             'short' => 'Tus datos, redes y WhatsApp en un enlace y en una tarjeta que se acerca al móvil.',
             'price' => '79 €',
             'price_note' => 'pago único · tarjeta NFC física opcional',
@@ -203,6 +211,7 @@ return [
         ],
         'painel-estoque' => [
             'name' => 'Panel de stock y ventas',
+            'wa_obj' => 'un panel de stock y ventas',
             'short' => 'Ve al momento qué se vende, qué se está acabando y cuánto entró este mes.',
             'price' => '790 €',
             'price_note' => 'pago único · alojamiento mensual aparte, presupuestado antes',
@@ -226,6 +235,7 @@ return [
         ],
         'ferramentas-ia' => [
             'name' => 'Herramientas con inteligencia artificial',
+            'wa_obj' => 'usar herramientas con inteligencia artificial',
             'short' => 'IA trabajando por ti: lee documentos, redacta presupuestos, ordena pedidos y responde emails.',
             'price' => '690 €',
             'price_note' => 'desde, según la tarea',
@@ -249,6 +259,7 @@ return [
         ],
         'analise-seguranca' => [
             'name' => 'Análisis de seguridad web',
+            'wa_obj' => 'un análisis de seguridad de mi web',
             'short' => 'Descubre los fallos de tu web o sistema antes de que lo haga alguien con malas intenciones.',
             'price' => '290 €',
             'price_note' => 'por web · informe en lenguaje sencillo',
@@ -272,6 +283,7 @@ return [
         ],
         'sistema-sob-medida' => [
             'name' => 'Software a medida',
+            'wa_obj' => 'un software a medida',
             'short' => 'Clientes, agenda, stock, finanzas y panel, según cómo funciona tu negocio.',
             'price' => '2.490 €',
             'price_note' => 'desde · presupuesto cerrado en 2 días',
@@ -295,6 +307,7 @@ return [
         ],
         'manutencao-e-suporte' => [
             'name' => 'Mantenimiento y soporte',
+            'wa_obj' => 'mantenimiento y soporte para mi web',
             'short' => 'Tu web siempre en línea, segura y al día, con alguien a quien llamar.',
             'price' => '49 €',
             'price_note' => 'al mes',
@@ -325,12 +338,12 @@ return [
     ],
 
     'niches' => [
-        'clinicas-e-consultorios' => ['name' => 'Clínicas y consultas', 'title' => 'Web y reservas online para clínicas y consultas', 'description' => 'Web profesional, reservas online y chatbot de WhatsApp para clínicas, dentistas, psicólogos y fisioterapeutas. Menos ausencias y más pacientes nuevos.', 'h1' => 'Más pacientes, menos ausencias, una recepción más tranquila', 'pains' => ['Pacientes que reservan y no se presentan', 'Recepción atrapada en el teléfono y el WhatsApp', 'Pacientes nuevos que no encuentran la clínica en Google'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'site-profissional', 'google-meu-negocio'], 'intro' => 'Una agenda llena empieza con el paciente encontrándote y termina con él llegando a su hora. Me encargo de todo el camino: la web que transmite confianza, el perfil en Google, las reservas online y el recordatorio por WhatsApp.'],
-        'restaurantes-e-delivery' => ['name' => 'Restaurantes y comida a domicilio', 'title' => 'Carta digital QR y web para restaurantes', 'description' => 'Carta digital QR con pedido directo por WhatsApp, sin comisión por pedido, más web y perfil en Google para restaurantes, bares, pizzerías y pastelerías.', 'h1' => 'Pedidos directos a tu WhatsApp, sin comisión', 'pains' => ['Comisiones altas de las apps de reparto', 'Pedidos desordenados por WhatsApp', 'Clientes nuevos que no te encuentran en Google'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp', 'site-profissional'], 'intro' => 'Cada pedido que llega por una app de reparto deja parte de tu beneficio por el camino. Con tu propia carta digital, el pedido llega ordenado a tu WhatsApp y el dinero se queda contigo.'],
-        'saloes-e-barbearias' => ['name' => 'Peluquerías y barberías', 'title' => 'Reservas online para peluquerías y barberías', 'description' => 'Sistema de reservas online 24 h con recordatorio por WhatsApp, web y perfil en Google para peluquerías, barberías, centros de uñas y centros de estética.', 'h1' => 'Agenda llena sin soltar las tijeras para responder WhatsApp', 'pains' => ['Responder mensajes en medio de un servicio', 'Clientes que olvidan su cita', 'Huecos en la agenda entre semana'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'google-meu-negocio', 'landing-page'], 'intro' => 'Estás atendiendo y el móvil no para. Con reservas online, el cliente elige su hora, recibe un recordatorio y tú solo revisas la agenda.'],
-        'pet-shops' => ['name' => 'Tiendas de animales y peluquería canina', 'title' => 'Reservas de peluquería canina y web para tiendas', 'description' => 'Reservas online de peluquería canina, chatbot de WhatsApp, catálogo de productos y web para tiendas de animales, peluquerías caninas y veterinarios.', 'h1' => 'Peluquería canina reservada sola, dueño avisado al momento', 'pains' => ['Todas las citas de peluquería por WhatsApp', 'Dueños preguntando "¿ya está listo?"', 'Poca gente nueva encontrando la tienda'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'cardapio-digital', 'google-meu-negocio'], 'intro' => 'El dueño quiere reservar rápido y saber cuándo recoger a su mascota. Con reservas online y avisos automáticos, el equipo deja de responder los mismos mensajes y se centra en los animales.'],
-        'lojas-e-comercio' => ['name' => 'Tiendas y comercio', 'title' => 'Tienda online y catálogo digital para comercios', 'description' => 'Tienda online con tarjeta y Bizum, catálogo con pedido por WhatsApp y perfil en Google para tiendas de ropa, regalos, cosmética y comercio de barrio.', 'h1' => 'Vende también a quien no pasa por tu puerta', 'pains' => ['Vender solo a quien pasa por delante', 'Responder precio a precio por mensaje directo', 'Perder ventas fuera de horario'], 'services' => ['loja-virtual', 'cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Tus productos pueden venderse las 24 horas. Una tienda online o un catálogo con pedido por WhatsApp lleva tu escaparate al móvil de toda la ciudad.'],
-        'prestadores-de-servico' => ['name' => 'Autónomos y profesionales', 'title' => 'Diseño web para autónomos y profesionales', 'description' => 'Web, landing page y perfil en Google para abogados, gestores, arquitectos, entrenadores personales, electricistas, servicios de limpieza y otros autónomos.', 'h1' => 'Más presupuestos pedidos, menos tiempo explicando', 'pains' => ['Depender solo del boca a boca', 'Explicar lo mismo a cada cliente', 'No transmitir la confianza que mereces'], 'services' => ['landing-page', 'site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'El boca a boca es estupendo, pero no paga las facturas todos los meses. Una web bien hecha y un perfil fuerte en Google traen clientes que todavía no te conocen y llegan ya confiando en ti.'],
+        'clinicas-e-consultorios' => ['name' => 'Clínicas y consultas', 'who' => 'una clínica o consulta', 'title' => 'Web y reservas online para clínicas y consultas', 'description' => 'Web profesional, reservas online y chatbot de WhatsApp para clínicas, dentistas, psicólogos y fisioterapeutas. Menos ausencias y más pacientes nuevos.', 'h1' => 'Más pacientes, menos ausencias, una recepción más tranquila', 'pains' => ['Pacientes que reservan y no se presentan', 'Recepción atrapada en el teléfono y el WhatsApp', 'Pacientes nuevos que no encuentran la clínica en Google'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'site-profissional', 'google-meu-negocio'], 'intro' => 'Una agenda llena empieza con el paciente encontrándote y termina con él llegando a su hora. Me encargo de todo el camino: la web que transmite confianza, el perfil en Google, las reservas online y el recordatorio por WhatsApp.'],
+        'restaurantes-e-delivery' => ['name' => 'Restaurantes y comida a domicilio', 'who' => 'un restaurante', 'title' => 'Carta digital QR y web para restaurantes', 'description' => 'Carta digital QR con pedido directo por WhatsApp, sin comisión por pedido, más web y perfil en Google para restaurantes, bares, pizzerías y pastelerías.', 'h1' => 'Pedidos directos a tu WhatsApp, sin comisión', 'pains' => ['Comisiones altas de las apps de reparto', 'Pedidos desordenados por WhatsApp', 'Clientes nuevos que no te encuentran en Google'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp', 'site-profissional'], 'intro' => 'Cada pedido que llega por una app de reparto deja parte de tu beneficio por el camino. Con tu propia carta digital, el pedido llega ordenado a tu WhatsApp y el dinero se queda contigo.'],
+        'saloes-e-barbearias' => ['name' => 'Peluquerías y barberías', 'who' => 'una peluquería o barbería', 'title' => 'Reservas online para peluquerías y barberías', 'description' => 'Sistema de reservas online 24 h con recordatorio por WhatsApp, web y perfil en Google para peluquerías, barberías, centros de uñas y centros de estética.', 'h1' => 'Agenda llena sin soltar las tijeras para responder WhatsApp', 'pains' => ['Responder mensajes en medio de un servicio', 'Clientes que olvidan su cita', 'Huecos en la agenda entre semana'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'google-meu-negocio', 'landing-page'], 'intro' => 'Estás atendiendo y el móvil no para. Con reservas online, el cliente elige su hora, recibe un recordatorio y tú solo revisas la agenda.'],
+        'pet-shops' => ['name' => 'Tiendas de animales y peluquería canina', 'who' => 'una tienda de animales o peluquería canina', 'title' => 'Reservas de peluquería canina y web para tiendas', 'description' => 'Reservas online de peluquería canina, chatbot de WhatsApp, catálogo de productos y web para tiendas de animales, peluquerías caninas y veterinarios.', 'h1' => 'Peluquería canina reservada sola, dueño avisado al momento', 'pains' => ['Todas las citas de peluquería por WhatsApp', 'Dueños preguntando "¿ya está listo?"', 'Poca gente nueva encontrando la tienda'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'cardapio-digital', 'google-meu-negocio'], 'intro' => 'El dueño quiere reservar rápido y saber cuándo recoger a su mascota. Con reservas online y avisos automáticos, el equipo deja de responder los mismos mensajes y se centra en los animales.'],
+        'lojas-e-comercio' => ['name' => 'Tiendas y comercio', 'who' => 'una tienda', 'title' => 'Tienda online y catálogo digital para comercios', 'description' => 'Tienda online con tarjeta y Bizum, catálogo con pedido por WhatsApp y perfil en Google para tiendas de ropa, regalos, cosmética y comercio de barrio.', 'h1' => 'Vende también a quien no pasa por tu puerta', 'pains' => ['Vender solo a quien pasa por delante', 'Responder precio a precio por mensaje directo', 'Perder ventas fuera de horario'], 'services' => ['loja-virtual', 'cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Tus productos pueden venderse las 24 horas. Una tienda online o un catálogo con pedido por WhatsApp lleva tu escaparate al móvil de toda la ciudad.'],
+        'prestadores-de-servico' => ['name' => 'Autónomos y profesionales', 'who' => 'un negocio de servicios', 'title' => 'Diseño web para autónomos y profesionales', 'description' => 'Web, landing page y perfil en Google para abogados, gestores, arquitectos, entrenadores personales, electricistas, servicios de limpieza y otros autónomos.', 'h1' => 'Más presupuestos pedidos, menos tiempo explicando', 'pains' => ['Depender solo del boca a boca', 'Explicar lo mismo a cada cliente', 'No transmitir la confianza que mereces'], 'services' => ['landing-page', 'site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'El boca a boca es estupendo, pero no paga las facturas todos los meses. Una web bien hecha y un perfil fuerte en Google traen clientes que todavía no te conocen y llegan ya confiando en ti.'],
         'cafeterias-e-padarias' => ['name' => 'Cafeterías y panaderías', 'title' => 'Carta digital QR para cafeterías y panaderías', 'description' => 'Carta digital con código QR y pedido directo por WhatsApp, sin comisión por pedido, más perfil en Google Maps para cafeterías, panaderías y pastelerías.', 'h1' => 'Tu carta en el mostrador y en el móvil, con el pedido listo en tu WhatsApp', 'pains' => ['Pedidos de mostrador y de reparto apuntados a mano', 'Una carta de papel desactualizada cada vez que cambia un precio', 'Quien pasa por la calle no encuentra tu cafetería en Google Maps'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'cartao-digital', 'atendimento-whatsapp'], 'intro' => 'Una buena cafetería vive de clientes que vuelven y de gente nueva que descubre el sitio. Una carta digital siempre al día, con el pedido listo en tu WhatsApp, y un perfil sólido en Google Maps traen las dos cosas, sin pagar comisión por pedido.', 'who' => 'una cafetería o panadería', 'faq' => [
             ['¿Cuánto cuesta una carta digital para una cafetería?', '249 €, pago único, lista en unos 3 días y sin comisión por pedido.'],
             ['¿Cómo abre el cliente la carta en el mostrador?', 'El código QR viene listo para imprimir. El cliente apunta con el móvil y la carta se abre en el navegador, sin descargar ninguna aplicación.'],

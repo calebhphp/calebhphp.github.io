@@ -31,6 +31,7 @@ return [
     'services' => [
         'landing-page' => [
             'name' => 'Landing page que vende',
+            'wa_obj' => 'uma landing page',
             'short' => 'Uma página feita para transformar visita em contato, perfeita para anúncios e campanhas.',
             'price' => 'R$ 997',
             'price_note' => 'pagamento único',
@@ -54,6 +55,7 @@ return [
         ],
         'site-profissional' => [
             'name' => 'Site profissional',
+            'wa_obj' => 'um site profissional',
             'short' => 'O endereço do seu negócio na internet, bonito, rápido e fácil de achar no Google.',
             'price' => 'R$ 1.497',
             'price_note' => 'pagamento único',
@@ -77,6 +79,7 @@ return [
         ],
         'loja-virtual' => [
             'name' => 'Loja virtual',
+            'wa_obj' => 'uma loja virtual',
             'short' => 'Venda online 24 horas, com Pix, cartão e frete calculado sozinho.',
             'price' => 'R$ 2.497',
             'price_note' => 'pagamento único',
@@ -100,6 +103,7 @@ return [
         ],
         'cardapio-digital' => [
             'name' => 'Cardápio e catálogo digital',
+            'wa_obj' => 'um cardápio ou catálogo digital',
             'short' => 'Seu cardápio ou catálogo no celular do cliente, com pedido direto no WhatsApp.',
             'price' => 'R$ 497',
             'price_note' => 'pagamento único',
@@ -123,6 +127,7 @@ return [
         ],
         'agendamento-online' => [
             'name' => 'Agendamento online',
+            'wa_obj' => 'agendamento online',
             'short' => 'O cliente marca sozinho, recebe lembrete e você para de perder horário.',
             'price' => 'R$ 697',
             'price_note' => '+ a partir de R$ 59/mês',
@@ -146,6 +151,7 @@ return [
         ],
         'atendimento-whatsapp' => [
             'name' => 'Chatbot e atendimento no WhatsApp',
+            'wa_obj' => 'um chatbot de atendimento no WhatsApp',
             'short' => 'Responde, tira dúvidas e marca horários na hora, até fora do expediente.',
             'price' => 'R$ 997',
             'price_note' => '+ a partir de R$ 249/mês',
@@ -169,6 +175,7 @@ return [
         ],
         'google-meu-negocio' => [
             'name' => 'Aparecer no Google e no Maps',
+            'wa_obj' => 'aparecer no Google e no Maps',
             'short' => 'Seu negócio mais fácil de achar nas buscas e no Maps da sua região, com avaliações e fotos.',
             'price' => 'R$ 297',
             'price_note' => 'pagamento único',
@@ -192,6 +199,7 @@ return [
         ],
         'cartao-digital' => [
             'name' => 'Cartão de visita digital e NFC',
+            'wa_obj' => 'um cartão de visita digital',
             'short' => 'Seus contatos, redes e WhatsApp num link e num cartão que se encosta no celular.',
             'price' => 'R$ 197',
             'price_note' => 'pagamento único · cartão NFC físico opcional',
@@ -215,6 +223,7 @@ return [
         ],
         'painel-estoque' => [
             'name' => 'Painel de estoque e vendas',
+            'wa_obj' => 'um painel de estoque e vendas',
             'short' => 'Veja na hora o que vende, o que está acabando e quanto entrou no mês.',
             'price' => 'R$ 1.497',
             'price_note' => 'pagamento único · + hospedagem a partir de R$ 49/mês',
@@ -238,6 +247,7 @@ return [
         ],
         'ferramentas-ia' => [
             'name' => 'Ferramentas com inteligência artificial',
+            'wa_obj' => 'ferramentas com inteligência artificial',
             'short' => 'IA trabalhando por você: lê documentos, escreve propostas, organiza pedidos e responde e-mails.',
             'price' => 'R$ 1.200',
             'price_note' => 'a partir de, conforme a tarefa',
@@ -261,6 +271,7 @@ return [
         ],
         'analise-seguranca' => [
             'name' => 'Análise de segurança do site',
+            'wa_obj' => 'uma análise de segurança do meu site',
             'short' => 'Descubra as brechas do seu site ou sistema antes que alguém mal-intencionado descubra.',
             'price' => 'R$ 497',
             'price_note' => 'por site · relatório em linguagem simples',
@@ -284,6 +295,7 @@ return [
         ],
         'sistema-sob-medida' => [
             'name' => 'Sistema sob medida',
+            'wa_obj' => 'um sistema sob medida',
             'short' => 'Cadastro, agenda, estoque, financeiro e painel, do jeito que o seu negócio funciona.',
             'price' => 'Orçamento',
             'price_note' => 'em até 2 dias',
@@ -307,6 +319,7 @@ return [
         ],
         'manutencao-e-suporte' => [
             'name' => 'Manutenção e suporte',
+            'wa_obj' => 'manutenção e suporte para o meu site',
             'short' => 'Seu site sempre no ar, seguro e atualizado, com alguém para chamar.',
             'price' => 'R$ 99',
             'price_note' => 'por mês',
@@ -339,12 +352,12 @@ return [
 
     // Niche pages at /para/<slug>/ (and the occupational health page at /clinicas/)
     'niches' => [
-        'clinicas-e-consultorios' => ['name' => 'Clínicas e consultórios', 'title' => 'Site e agendamento online para clínicas em São Paulo', 'description' => 'Site, agendamento online e WhatsApp automático para clínicas, consultórios, psicólogos e fisioterapeutas em São Paulo e no Brasil. Menos faltas.', 'h1' => 'Mais pacientes, menos faltas, recepção mais leve', 'pains' => ['Paciente que marca e não aparece', 'Recepção presa no telefone e no WhatsApp', 'Pacientes novos que não acham a clínica no Google'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'site-profissional', 'google-meu-negocio'], 'intro' => 'Agenda cheia começa com o paciente te achando e termina com ele aparecendo no horário. Eu cuido do caminho todo: o site que passa confiança, o perfil no Google, o agendamento online e o lembrete no WhatsApp.', 'faq' => [['Quanto custa um site com agendamento online para clínica?', 'O site profissional custa R$ 1.497, pagamento único. O agendamento online custa R$ 697 mais mensalidade a partir de R$ 59. O preço fecha antes de começar, depois de uma conversa grátis de 15 minutos.'], ['O agendamento online ajuda a reduzir faltas?', 'O paciente recebe lembrete no WhatsApp antes da consulta, o que ajuda a reduzir as faltas.'], ['Você atende clínicas de São Paulo?', 'Sim. Moro em São Paulo e atendo clínicas da cidade e de todo o Brasil, por WhatsApp ou videochamada.']]],
-        'restaurantes-e-delivery' => ['name' => 'Restaurantes e delivery', 'title' => 'Cardápio digital para restaurantes, sem comissão por pedido', 'description' => 'Cardápio digital com pedido direto no WhatsApp, sem taxa por pedido, site e perfil no Google para restaurantes, lanchonetes, pizzarias e docerias.', 'h1' => 'Pedidos direto no seu WhatsApp, sem comissão', 'pains' => ['Comissão alta dos aplicativos de entrega', 'Pedido bagunçado no WhatsApp', 'Cliente novo que não te acha no Google'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp', 'site-profissional'], 'intro' => 'Cada pedido que vem por aplicativo deixa uma parte do seu lucro pelo caminho. Com cardápio digital próprio, o pedido chega organizado no seu WhatsApp e o dinheiro fica com você.', 'faq' => [['Quanto custa um cardápio digital com pedido no WhatsApp?', 'R$ 497, pagamento único, pronto em cerca de 3 dias e sem comissão por pedido.'], ['Preciso sair do aplicativo de entrega que já uso?', 'Não. O cardápio próprio recebe os pedidos de quem já conhece o seu restaurante, sem comissão sobre eles. Você decide como combinar com os aplicativos.']]],
-        'saloes-e-barbearias' => ['name' => 'Salões e barbearias', 'title' => 'Agendamento online para salão de beleza e barbearia', 'description' => 'Agendamento online 24 horas com lembrete no WhatsApp, site e perfil no Google para salões de beleza, barbearias, esmalterias e estúdios de estética.', 'h1' => 'Agenda cheia sem largar a tesoura para responder WhatsApp', 'pains' => ['Responder mensagem no meio do atendimento', 'Cliente que esquece o horário', 'Buracos na agenda durante a semana'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'google-meu-negocio', 'landing-page'], 'intro' => 'Você está atendendo e o celular não para. Com agendamento online, o cliente escolhe o horário sozinho, recebe lembrete e você só confere a agenda.', 'faq' => [['Quanto custa o agendamento online para salão?', 'R$ 697 para montar, mais mensalidade a partir de R$ 59, que cobre servidor, lembretes de WhatsApp e suporte. Sem fidelidade.'], ['Dá para cobrar sinal para garantir o horário?', 'Sim. Dá para pedir um sinal por Pix na hora de marcar.'], ['Funciona com mais de um profissional?', 'Sim. Cada um tem a sua agenda e os seus serviços.']]],
-        'pet-shops' => ['name' => 'Pet shops e banho e tosa', 'title' => 'Agendamento de banho e tosa e site para pet shops', 'description' => 'Agendamento online de banho e tosa, atendimento automático no WhatsApp, catálogo de produtos e site para pet shops e clínicas veterinárias.', 'h1' => 'Banho e tosa marcado sozinho, tutor avisado na hora', 'pains' => ['Marcação de banho e tosa toda pelo WhatsApp', 'Tutor perguntando "já está pronto?"', 'Pouca gente nova achando o pet shop'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'cardapio-digital', 'google-meu-negocio'], 'intro' => 'O tutor quer marcar rápido e saber quando buscar. Com agendamento online e avisos automáticos, a equipe para de responder as mesmas mensagens e foca no bicho.', 'faq' => [['Dá para marcar banho e tosa pelo site?', 'Sim. O tutor escolhe o serviço e o horário e recebe lembrete no WhatsApp.'], ['Quanto custa o agendamento online para pet shop?', 'R$ 697 para montar, mais mensalidade a partir de R$ 59. Sem fidelidade.']]],
-        'lojas-e-comercio' => ['name' => 'Lojas e comércio', 'title' => 'Loja virtual e catálogo digital para lojas e comércios', 'description' => 'Loja virtual com Pix e cartão, catálogo com pedido no WhatsApp e perfil no Google para lojas de roupa, presentes, cosméticos e comércio local.', 'h1' => 'Venda também para quem não passa na sua porta', 'pains' => ['Vender só para quem passa na frente', 'Responder preço por preço no direct', 'Perder venda fora do horário'], 'services' => ['loja-virtual', 'cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Seus produtos podem vender 24 horas. Uma loja virtual ou um catálogo com pedido no WhatsApp leva sua vitrine para o celular de toda a cidade.', 'faq' => [['Qual a diferença entre loja virtual e catálogo no WhatsApp?', 'A loja virtual (R$ 2.497) tem carrinho, Pix, cartão e frete. O catálogo com pedido no WhatsApp (R$ 497) é mais simples: o cliente monta o pedido e ele chega pronto na sua conversa.'], ['O cliente precisa baixar aplicativo?', 'Não. O catálogo abre direto no navegador do celular.']]],
-        'prestadores-de-servico' => ['name' => 'Prestadores de serviço', 'title' => 'Site para prestadores de serviço e profissionais liberais', 'description' => 'Site, landing page e perfil no Google para advogados, contadores, arquitetos, personal trainers, eletricistas, diaristas e outros prestadores de serviço.', 'h1' => 'Mais orçamentos pedidos, menos tempo explicando', 'pains' => ['Depender só de indicação', 'Explicar a mesma coisa para cada cliente', 'Não passar a confiança que você merece'], 'services' => ['landing-page', 'site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Indicação é ótima, mas não paga as contas todo mês. Um site bem feito e um perfil forte no Google trazem clientes que ainda não te conhecem e já chegam confiando.', 'faq' => [['Preciso de site ou de landing page?', 'A landing page (R$ 997) tem um objetivo só e serve para anúncios. O site profissional (R$ 1.497) apresenta o negócio inteiro, com várias páginas.'], ['O perfil no Google ajuda a receber pedidos de orçamento?', 'Um perfil completo no Google ajuda quem procura o seu serviço na região a te encontrar e a chamar no WhatsApp. Ninguém garante a posição.']]],
+        'clinicas-e-consultorios' => ['name' => 'Clínicas e consultórios', 'who' => 'uma clínica ou consultório', 'title' => 'Site e agendamento online para clínicas em São Paulo', 'description' => 'Site, agendamento online e WhatsApp automático para clínicas, consultórios, psicólogos e fisioterapeutas em São Paulo e no Brasil. Menos faltas.', 'h1' => 'Mais pacientes, menos faltas, recepção mais leve', 'pains' => ['Paciente que marca e não aparece', 'Recepção presa no telefone e no WhatsApp', 'Pacientes novos que não acham a clínica no Google'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'site-profissional', 'google-meu-negocio'], 'intro' => 'Agenda cheia começa com o paciente te achando e termina com ele aparecendo no horário. Eu cuido do caminho todo: o site que passa confiança, o perfil no Google, o agendamento online e o lembrete no WhatsApp.', 'faq' => [['Quanto custa um site com agendamento online para clínica?', 'O site profissional custa R$ 1.497, pagamento único. O agendamento online custa R$ 697 mais mensalidade a partir de R$ 59. O preço fecha antes de começar, depois de uma conversa grátis de 15 minutos.'], ['O agendamento online ajuda a reduzir faltas?', 'O paciente recebe lembrete no WhatsApp antes da consulta, o que ajuda a reduzir as faltas.'], ['Você atende clínicas de São Paulo?', 'Sim. Moro em São Paulo e atendo clínicas da cidade e de todo o Brasil, por WhatsApp ou videochamada.']]],
+        'restaurantes-e-delivery' => ['name' => 'Restaurantes e delivery', 'who' => 'um restaurante', 'title' => 'Cardápio digital para restaurantes, sem comissão por pedido', 'description' => 'Cardápio digital com pedido direto no WhatsApp, sem taxa por pedido, site e perfil no Google para restaurantes, lanchonetes, pizzarias e docerias.', 'h1' => 'Pedidos direto no seu WhatsApp, sem comissão', 'pains' => ['Comissão alta dos aplicativos de entrega', 'Pedido bagunçado no WhatsApp', 'Cliente novo que não te acha no Google'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp', 'site-profissional'], 'intro' => 'Cada pedido que vem por aplicativo deixa uma parte do seu lucro pelo caminho. Com cardápio digital próprio, o pedido chega organizado no seu WhatsApp e o dinheiro fica com você.', 'faq' => [['Quanto custa um cardápio digital com pedido no WhatsApp?', 'R$ 497, pagamento único, pronto em cerca de 3 dias e sem comissão por pedido.'], ['Preciso sair do aplicativo de entrega que já uso?', 'Não. O cardápio próprio recebe os pedidos de quem já conhece o seu restaurante, sem comissão sobre eles. Você decide como combinar com os aplicativos.']]],
+        'saloes-e-barbearias' => ['name' => 'Salões e barbearias', 'who' => 'um salão ou barbearia', 'title' => 'Agendamento online para salão de beleza e barbearia', 'description' => 'Agendamento online 24 horas com lembrete no WhatsApp, site e perfil no Google para salões de beleza, barbearias, esmalterias e estúdios de estética.', 'h1' => 'Agenda cheia sem largar a tesoura para responder WhatsApp', 'pains' => ['Responder mensagem no meio do atendimento', 'Cliente que esquece o horário', 'Buracos na agenda durante a semana'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'google-meu-negocio', 'landing-page'], 'intro' => 'Você está atendendo e o celular não para. Com agendamento online, o cliente escolhe o horário sozinho, recebe lembrete e você só confere a agenda.', 'faq' => [['Quanto custa o agendamento online para salão?', 'R$ 697 para montar, mais mensalidade a partir de R$ 59, que cobre servidor, lembretes de WhatsApp e suporte. Sem fidelidade.'], ['Dá para cobrar sinal para garantir o horário?', 'Sim. Dá para pedir um sinal por Pix na hora de marcar.'], ['Funciona com mais de um profissional?', 'Sim. Cada um tem a sua agenda e os seus serviços.']]],
+        'pet-shops' => ['name' => 'Pet shops e banho e tosa', 'who' => 'um pet shop', 'title' => 'Agendamento de banho e tosa e site para pet shops', 'description' => 'Agendamento online de banho e tosa, atendimento automático no WhatsApp, catálogo de produtos e site para pet shops e clínicas veterinárias.', 'h1' => 'Banho e tosa marcado sozinho, tutor avisado na hora', 'pains' => ['Marcação de banho e tosa toda pelo WhatsApp', 'Tutor perguntando "já está pronto?"', 'Pouca gente nova achando o pet shop'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'cardapio-digital', 'google-meu-negocio'], 'intro' => 'O tutor quer marcar rápido e saber quando buscar. Com agendamento online e avisos automáticos, a equipe para de responder as mesmas mensagens e foca no bicho.', 'faq' => [['Dá para marcar banho e tosa pelo site?', 'Sim. O tutor escolhe o serviço e o horário e recebe lembrete no WhatsApp.'], ['Quanto custa o agendamento online para pet shop?', 'R$ 697 para montar, mais mensalidade a partir de R$ 59. Sem fidelidade.']]],
+        'lojas-e-comercio' => ['name' => 'Lojas e comércio', 'who' => 'uma loja', 'title' => 'Loja virtual e catálogo digital para lojas e comércios', 'description' => 'Loja virtual com Pix e cartão, catálogo com pedido no WhatsApp e perfil no Google para lojas de roupa, presentes, cosméticos e comércio local.', 'h1' => 'Venda também para quem não passa na sua porta', 'pains' => ['Vender só para quem passa na frente', 'Responder preço por preço no direct', 'Perder venda fora do horário'], 'services' => ['loja-virtual', 'cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Seus produtos podem vender 24 horas. Uma loja virtual ou um catálogo com pedido no WhatsApp leva sua vitrine para o celular de toda a cidade.', 'faq' => [['Qual a diferença entre loja virtual e catálogo no WhatsApp?', 'A loja virtual (R$ 2.497) tem carrinho, Pix, cartão e frete. O catálogo com pedido no WhatsApp (R$ 497) é mais simples: o cliente monta o pedido e ele chega pronto na sua conversa.'], ['O cliente precisa baixar aplicativo?', 'Não. O catálogo abre direto no navegador do celular.']]],
+        'prestadores-de-servico' => ['name' => 'Prestadores de serviço', 'who' => 'um negócio de prestação de serviço', 'title' => 'Site para prestadores de serviço e profissionais liberais', 'description' => 'Site, landing page e perfil no Google para advogados, contadores, arquitetos, personal trainers, eletricistas, diaristas e outros prestadores de serviço.', 'h1' => 'Mais orçamentos pedidos, menos tempo explicando', 'pains' => ['Depender só de indicação', 'Explicar a mesma coisa para cada cliente', 'Não passar a confiança que você merece'], 'services' => ['landing-page', 'site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Indicação é ótima, mas não paga as contas todo mês. Um site bem feito e um perfil forte no Google trazem clientes que ainda não te conhecem e já chegam confiando.', 'faq' => [['Preciso de site ou de landing page?', 'A landing page (R$ 997) tem um objetivo só e serve para anúncios. O site profissional (R$ 1.497) apresenta o negócio inteiro, com várias páginas.'], ['O perfil no Google ajuda a receber pedidos de orçamento?', 'Um perfil completo no Google ajuda quem procura o seu serviço na região a te encontrar e a chamar no WhatsApp. Ninguém garante a posição.']]],
         'cafeterias-e-padarias' => ['name' => 'Cafeterias e padarias', 'title' => 'Cardápio digital para cafeteria e padaria em São Paulo', 'description' => 'Cardápio digital com QR Code e pedido direto no WhatsApp, sem comissão, mais perfil no Google Maps para cafeterias, padarias e docerias em São Paulo.', 'h1' => 'Seu cardápio no balcão e no celular, com o pedido pronto no WhatsApp', 'pains' => ['Pedido de balcão e de delivery anotado na mão', 'Cardápio de papel desatualizado toda vez que o preço muda', 'Quem passa na rua não encontra a sua cafeteria no Google Maps'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'cartao-digital', 'atendimento-whatsapp'], 'intro' => 'Cafeteria boa vive de gente que volta e de gente nova que descobre o lugar. Um cardápio digital sempre atualizado, com pedido pronto no WhatsApp, e um perfil forte no Google Maps trazem as duas coisas, sem pagar comissão por pedido.', 'who' => 'uma cafeteria ou padaria', 'faq' => [
             ['Quanto custa um cardápio digital para cafeteria?', 'R$ 497, pagamento único, pronto em cerca de 3 dias e sem comissão por pedido.'],
             ['Como o cliente abre o cardápio no balcão?', 'O QR Code vem pronto para imprimir. O cliente aponta o celular e o cardápio abre no navegador, sem baixar aplicativo.'],

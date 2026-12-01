@@ -19,6 +19,7 @@ return [
     'services' => [
         'landing-page' => [
             'name' => 'Landing page that sells',
+            'wa_obj' => 'a landing page',
             'short' => 'One page built to turn visitors into leads. Perfect for ads and campaigns.',
             'price' => 'US$ 490',
             'price_note' => 'one-time payment',
@@ -42,6 +43,7 @@ return [
         ],
         'site-profissional' => [
             'name' => 'Business website',
+            'wa_obj' => 'a business website',
             'short' => 'Your business online: good-looking, fast and easy to find on Google.',
             'price' => 'US$ 790',
             'price_note' => 'one-time payment',
@@ -65,6 +67,7 @@ return [
         ],
         'loja-virtual' => [
             'name' => 'Online store',
+            'wa_obj' => 'an online store',
             'short' => 'Sell online 24/7, with card, Apple Pay, Google Pay and automatic shipping rates.',
             'price' => 'US$ 1,290',
             'price_note' => 'one-time payment',
@@ -88,6 +91,7 @@ return [
         ],
         'cardapio-digital' => [
             'name' => 'Digital menu and catalog',
+            'wa_obj' => 'a digital menu or catalog',
             'short' => 'Your menu or catalog on your customer\'s phone, with orders sent straight to you.',
             'price' => 'US$ 249',
             'price_note' => 'one-time payment',
@@ -111,6 +115,7 @@ return [
         ],
         'agendamento-online' => [
             'name' => 'Online booking',
+            'wa_obj' => 'online booking',
             'short' => 'Clients book on their own, get reminders, and you stop losing appointments.',
             'price' => 'US$ 390',
             'price_note' => '+ from US$ 29/month',
@@ -134,6 +139,7 @@ return [
         ],
         'atendimento-whatsapp' => [
             'name' => 'AI chatbot for WhatsApp and website',
+            'wa_obj' => 'an AI chatbot for WhatsApp',
             'short' => 'Answers questions and books appointments instantly, even after hours.',
             'price' => 'US$ 590',
             'price_note' => '+ from US$ 99/month',
@@ -157,6 +163,7 @@ return [
         ],
         'google-meu-negocio' => [
             'name' => 'Show up on Google and Maps',
+            'wa_obj' => 'showing up on Google and Maps',
             'short' => 'Your business easier to find in local searches and on Maps, with reviews and photos.',
             'price' => 'US$ 149',
             'price_note' => 'one-time payment',
@@ -180,6 +187,7 @@ return [
         ],
         'cartao-digital' => [
             'name' => 'Digital and NFC business card',
+            'wa_obj' => 'a digital business card',
             'short' => 'Your contacts, socials and links in one link and a card you tap on a phone.',
             'price' => 'US$ 79',
             'price_note' => 'one-time payment · physical NFC card optional',
@@ -203,6 +211,7 @@ return [
         ],
         'painel-estoque' => [
             'name' => 'Inventory and sales dashboard',
+            'wa_obj' => 'an inventory and sales dashboard',
             'short' => 'See at a glance what sells, what is running low and how much came in this month.',
             'price' => 'US$ 790',
             'price_note' => 'one-time payment · hosting billed monthly, quoted upfront',
@@ -226,6 +235,7 @@ return [
         ],
         'ferramentas-ia' => [
             'name' => 'AI tools for your business',
+            'wa_obj' => 'AI tools for my business',
             'short' => 'AI doing the busywork: reads documents, drafts quotes, sorts orders and answers emails.',
             'price' => 'US$ 690',
             'price_note' => 'starting price, depends on the task',
@@ -249,6 +259,7 @@ return [
         ],
         'analise-seguranca' => [
             'name' => 'Website security check',
+            'wa_obj' => 'a security check of my website',
             'short' => 'Find the weak spots in your website or system before someone with bad intentions does.',
             'price' => 'US$ 290',
             'price_note' => 'per website · plain-English report',
@@ -272,6 +283,7 @@ return [
         ],
         'sistema-sob-medida' => [
             'name' => 'Custom business software',
+            'wa_obj' => 'custom business software',
             'short' => 'Customers, scheduling, inventory, finances and dashboards, built around how you work.',
             'price' => 'US$ 2,490',
             'price_note' => 'starting price · fixed quote within 2 days',
@@ -295,6 +307,7 @@ return [
         ],
         'manutencao-e-suporte' => [
             'name' => 'Maintenance and support',
+            'wa_obj' => 'maintenance and support for my website',
             'short' => 'Your website always up, secure and current, with someone to call.',
             'price' => 'US$ 49',
             'price_note' => 'per month',
@@ -325,12 +338,12 @@ return [
     ],
 
     'niches' => [
-        'clinicas-e-consultorios' => ['name' => 'Clinics and practices', 'title' => 'Website and Online Booking for Clinics and Practices', 'description' => 'Website, online booking and AI chat for clinics, dentists, therapists and physical therapists. Fewer no-shows, more new patients, a lighter front desk.', 'h1' => 'More patients, fewer no-shows, a lighter front desk', 'pains' => ['Patients who book and do not show up', 'Front desk stuck on the phone and messages', 'New patients who cannot find you on Google'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'site-profissional', 'google-meu-negocio'], 'intro' => 'A full schedule starts with patients finding you and ends with them showing up on time. I take care of the whole path: a website that builds trust, your Google profile, online booking and automatic reminders.'],
-        'restaurantes-e-delivery' => ['name' => 'Restaurants and takeout', 'title' => 'QR Code Digital Menu and Website for Restaurants', 'description' => 'Digital menu with QR code and direct online ordering, with no commission per order, plus a website and Google profile for restaurants, cafes and bakeries.', 'h1' => 'Orders come straight to you, with no commission', 'pains' => ['High commissions on delivery apps', 'Messy orders over messages', 'New customers who cannot find you on Google'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp', 'site-profissional'], 'intro' => 'Every order through a delivery app leaves part of your profit behind. With your own digital menu, orders reach you organized and the money stays with you.'],
-        'saloes-e-barbearias' => ['name' => 'Salons and barbershops', 'title' => 'Online Booking System for Salons and Barbershops', 'description' => 'Online booking for salons, barbershops, nail studios and spas, open 24/7 with automatic reminders by text or WhatsApp. Plus a website and Google profile.', 'h1' => 'A full book without putting down the scissors to reply', 'pains' => ['Replying to messages in the middle of a client', 'Clients who forget their appointment', 'Gaps in the schedule during the week'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'google-meu-negocio', 'landing-page'], 'intro' => 'You are with a client and your phone will not stop. With online booking, clients pick their own time, get a reminder, and you just check your schedule.'],
-        'pet-shops' => ['name' => 'Pet groomers and pet stores', 'title' => 'Online Booking for Dog Groomers and Pet Stores', 'description' => 'Online booking for dog grooming, an AI chat that answers pet owners, a product catalog and a website for pet stores, groomers and veterinary clinics.', 'h1' => 'Grooming booked on its own, owners notified right away', 'pains' => ['Every grooming appointment booked by message', 'Owners asking "is my dog ready yet?"', 'Few new customers finding your store'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'cardapio-digital', 'google-meu-negocio'], 'intro' => 'Pet owners want to book fast and know when to pick up. With online booking and automatic updates, your team stops answering the same messages and focuses on the animals.'],
-        'lojas-e-comercio' => ['name' => 'Shops and retail', 'title' => 'Online Store and Digital Catalog for Local Shops', 'description' => 'Online store with card, Apple Pay and Google Pay, a catalog with ordering by message and a Google profile for clothing, gift, beauty and local shops.', 'h1' => 'Sell to people who never walk past your door', 'pains' => ['Selling only to people who walk by', 'Answering price questions one DM at a time', 'Losing sales after hours'], 'services' => ['loja-virtual', 'cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Your products can sell 24 hours a day. An online store or a catalog with ordering by message puts your shop window on every phone in town.'],
-        'prestadores-de-servico' => ['name' => 'Service providers', 'title' => 'Website Design for Service Businesses and Contractors', 'description' => 'Website, landing page and Google profile for lawyers, accountants, architects, personal trainers, electricians, cleaners and other service businesses.', 'h1' => 'More quote requests, less time explaining', 'pains' => ['Relying only on referrals', 'Explaining the same thing to every customer', 'Not looking as trustworthy as you are'], 'services' => ['landing-page', 'site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Referrals are great, but they do not pay the bills every month. A well-built website and a strong Google profile bring in customers who do not know you yet and arrive already trusting you.'],
+        'clinicas-e-consultorios' => ['name' => 'Clinics and practices', 'who' => 'a clinic or practice', 'title' => 'Website and Online Booking for Clinics and Practices', 'description' => 'Website, online booking and AI chat for clinics, dentists, therapists and physical therapists. Fewer no-shows, more new patients, a lighter front desk.', 'h1' => 'More patients, fewer no-shows, a lighter front desk', 'pains' => ['Patients who book and do not show up', 'Front desk stuck on the phone and messages', 'New patients who cannot find you on Google'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'site-profissional', 'google-meu-negocio'], 'intro' => 'A full schedule starts with patients finding you and ends with them showing up on time. I take care of the whole path: a website that builds trust, your Google profile, online booking and automatic reminders.'],
+        'restaurantes-e-delivery' => ['name' => 'Restaurants and takeout', 'who' => 'a restaurant', 'title' => 'QR Code Digital Menu and Website for Restaurants', 'description' => 'Digital menu with QR code and direct online ordering, with no commission per order, plus a website and Google profile for restaurants, cafes and bakeries.', 'h1' => 'Orders come straight to you, with no commission', 'pains' => ['High commissions on delivery apps', 'Messy orders over messages', 'New customers who cannot find you on Google'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp', 'site-profissional'], 'intro' => 'Every order through a delivery app leaves part of your profit behind. With your own digital menu, orders reach you organized and the money stays with you.'],
+        'saloes-e-barbearias' => ['name' => 'Salons and barbershops', 'who' => 'a salon or barbershop', 'title' => 'Online Booking System for Salons and Barbershops', 'description' => 'Online booking for salons, barbershops, nail studios and spas, open 24/7 with automatic reminders by text or WhatsApp. Plus a website and Google profile.', 'h1' => 'A full book without putting down the scissors to reply', 'pains' => ['Replying to messages in the middle of a client', 'Clients who forget their appointment', 'Gaps in the schedule during the week'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'google-meu-negocio', 'landing-page'], 'intro' => 'You are with a client and your phone will not stop. With online booking, clients pick their own time, get a reminder, and you just check your schedule.'],
+        'pet-shops' => ['name' => 'Pet groomers and pet stores', 'who' => 'a pet grooming business or pet store', 'title' => 'Online Booking for Dog Groomers and Pet Stores', 'description' => 'Online booking for dog grooming, an AI chat that answers pet owners, a product catalog and a website for pet stores, groomers and veterinary clinics.', 'h1' => 'Grooming booked on its own, owners notified right away', 'pains' => ['Every grooming appointment booked by message', 'Owners asking "is my dog ready yet?"', 'Few new customers finding your store'], 'services' => ['agendamento-online', 'atendimento-whatsapp', 'cardapio-digital', 'google-meu-negocio'], 'intro' => 'Pet owners want to book fast and know when to pick up. With online booking and automatic updates, your team stops answering the same messages and focuses on the animals.'],
+        'lojas-e-comercio' => ['name' => 'Shops and retail', 'who' => 'a shop', 'title' => 'Online Store and Digital Catalog for Local Shops', 'description' => 'Online store with card, Apple Pay and Google Pay, a catalog with ordering by message and a Google profile for clothing, gift, beauty and local shops.', 'h1' => 'Sell to people who never walk past your door', 'pains' => ['Selling only to people who walk by', 'Answering price questions one DM at a time', 'Losing sales after hours'], 'services' => ['loja-virtual', 'cardapio-digital', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Your products can sell 24 hours a day. An online store or a catalog with ordering by message puts your shop window on every phone in town.'],
+        'prestadores-de-servico' => ['name' => 'Service providers', 'who' => 'a service business', 'title' => 'Website Design for Service Businesses and Contractors', 'description' => 'Website, landing page and Google profile for lawyers, accountants, architects, personal trainers, electricians, cleaners and other service businesses.', 'h1' => 'More quote requests, less time explaining', 'pains' => ['Relying only on referrals', 'Explaining the same thing to every customer', 'Not looking as trustworthy as you are'], 'services' => ['landing-page', 'site-profissional', 'google-meu-negocio', 'atendimento-whatsapp'], 'intro' => 'Referrals are great, but they do not pay the bills every month. A well-built website and a strong Google profile bring in customers who do not know you yet and arrive already trusting you.'],
         'cafeterias-e-padarias' => ['name' => 'Cafes and bakeries', 'title' => 'Digital Menu for Cafes and Bakeries | QR Code Ordering', 'description' => 'QR code digital menu with direct ordering by message and no commission, plus a Google Maps profile for cafes, bakeries and dessert shops.', 'h1' => 'Your menu on the counter and on the phone, with the order ready in your chat', 'pains' => ['Counter and delivery orders written down by hand', 'A paper menu that is out of date every time a price changes', 'Passers-by cannot find your cafe on Google Maps'], 'services' => ['cardapio-digital', 'google-meu-negocio', 'cartao-digital', 'atendimento-whatsapp'], 'intro' => 'A good cafe lives on regulars and on new people discovering the place. A digital menu that is always up to date, with the order arriving ready in your chat, plus a strong Google Maps profile, brings both, with no commission per order.', 'who' => 'a cafe or bakery', 'faq' => [
             ['How much does a digital menu for a cafe cost?', 'US$ 249, one-time payment, ready in about 3 days, with no commission per order.'],
             ['How do customers open the menu at the counter?', 'A QR code comes ready to print. Customers point their phone at it and the menu opens in the browser, with no app to download.'],
