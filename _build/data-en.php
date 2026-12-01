@@ -25,7 +25,7 @@ return [
             'price_note' => 'one-time payment',
             'deadline' => '3 business days',
             'title' => 'Landing Page Design for Small Business | Free Preview in 24h',
-            'description' => 'Custom landing page design for small businesses: fast on mobile, clear copy and one-tap contact. Built for Google and Facebook ads. Free preview in 24 business hours.',
+            'description' => 'Landing pages for small businesses: fast on mobile, clear copy and one-tap contact. Built for Google and Facebook ads. Free preview in 24 business hours.',
             'h1' => 'A landing page that turns visitors into customers',
             'intro' => 'You pay for an ad, someone clicks, and they land on a slow or confusing page. They leave and go to a competitor. A well-built landing page shows what you offer in seconds and takes people straight to a call, a message or a booking.',
             'benefits' => [
