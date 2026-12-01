@@ -20,7 +20,7 @@ return [
         'landing-page' => [
             'name' => 'Landing page that sells',
             'wa_obj' => 'a landing page',
-            'short' => 'One page built to turn visitors into leads. Perfect for ads and campaigns.',
+            'short' => 'One page, built so the person who clicked your ad sends you a message.',
             'price' => 'US$ 490',
             'price_note' => 'one-time payment',
             'deadline' => '3 business days',
@@ -236,7 +236,7 @@ return [
         'ferramentas-ia' => [
             'name' => 'AI tools for your business',
             'wa_obj' => 'AI tools for my business',
-            'short' => 'AI doing the busywork: reads documents, drafts quotes, sorts orders and answers emails.',
+            'short' => 'Reads documents, drafts quotes, sorts orders and answers emails for you.',
             'price' => 'US$ 690',
             'price_note' => 'starting price, depends on the task',
             'deadline' => '1 to 3 weeks',
