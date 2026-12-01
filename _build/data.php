@@ -32,7 +32,7 @@ return [
         'landing-page' => [
             'name' => 'Landing page que vende',
             'wa_obj' => 'uma landing page',
-            'short' => 'Uma página só, feita para quem clicou no anúncio chamar no WhatsApp.',
+            'short' => 'Uma página feita para transformar visita em contato, perfeita para anúncios e campanhas.',
             'price' => 'R$ 997',
             'price_note' => 'pagamento único',
             'deadline' => '3 dias úteis',
@@ -66,7 +66,7 @@ return [
             'intro' => 'Hoje o cliente pesquisa antes de comprar. Se ele não te acha no Google, ou acha um site antigo que não abre no celular, a venda vai para outro. Um site profissional faz o seu negócio parecer tão bom quanto ele é.',
             'benefits' => [
                 ['Aparece no Google', 'Estrutura feita para o Google entender o que você faz e onde você atende.'],
-                ['Bonito em qualquer tela', 'Pensado primeiro para o celular, e funciona igual no computador.'],
+                ['Bonito em qualquer tela', 'Pensado primeiro para o celular, perfeito também no computador.'],
                 ['Fácil de atualizar', 'Precisa trocar um preço ou uma foto? Você me manda e eu atualizo, ou eu te ensino.'],
                 ['Seu, de verdade', 'O domínio e o site ficam no seu nome. Sem mensalidade obrigatória.'],
             ],
@@ -235,7 +235,7 @@ return [
             'benefits' => [
                 ['Alerta de estoque baixo', 'Aviso automático quando um produto chega no mínimo, inclusive no WhatsApp.'],
                 ['O que mais vende', 'Ranking de produtos e categorias, por semana e por mês.'],
-                ['Faturamento no celular', 'Quanto entrou, ticket médio e comparação com o mês anterior.'],
+                ['Faturamento na palma da mão', 'Quanto entrou, ticket médio e comparação com o mês anterior.'],
                 ['Importa da sua planilha', 'Começo com os dados que você já tem no Excel ou no sistema atual.'],
             ],
             'includes' => ['Cadastro de produtos, entradas e saídas', 'Alertas de estoque mínimo', 'Gráficos de vendas e faturamento', 'Acesso com senha para a equipe', 'Importação da sua planilha atual'],
@@ -248,7 +248,7 @@ return [
         'ferramentas-ia' => [
             'name' => 'Ferramentas com inteligência artificial',
             'wa_obj' => 'ferramentas com inteligência artificial',
-            'short' => 'Lê documentos, escreve propostas, organiza pedidos e responde e-mails por você.',
+            'short' => 'IA trabalhando por você: lê documentos, escreve propostas, organiza pedidos e responde e-mails.',
             'price' => 'R$ 1.200',
             'price_note' => 'a partir de, conforme a tarefa',
             'deadline' => '1 a 3 semanas',
