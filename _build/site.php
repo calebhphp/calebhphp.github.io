@@ -747,11 +747,14 @@ HTML;
         $cv = $u['conv'];
         $prevImg = $l === 'pt' ? ($prevMap[$slug] ?? null) : null;
         $prevMsg = str_replace('{who}', $who, $cv['prev_wa']);
+        // Price of the niche's main service next to the first button: who searches for it wants to know the cost
+        $main = $services[$n['services'][0]] ?? null;
+        $fromLi = $main && preg_match('/\d/', $main['price']) ? '<li>'.e($main['name'].' '.mb_strtolower($u['sections']['card_from']).' '.$main['price']).'</li>' : '';
         $prevFig = $prevImg ? '<div class="mock-wrap enter-late"><div class="mock" data-mock="'.$prevImg.'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
         $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => array_map(fn ($r) => array_combine(['k', 'label', 'url', 'name', 'tag', 's', 'cta', 'hours', 'toast'], $r), $u['mock']['items'])], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
         $body = '<header class="page-hero"><div class="wrap'.($prevImg ? ' ph-grid' : '').'"><div class="enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / '.e($n['name']).'</div>'
             .'<span class="eyebrow">'.e($nc['for'].' '.$lower).'</span><h1>'.e($n['h1']).'</h1><p class="lede">'.e($n['intro']).'</p>'
-            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($prevMsg).'">'.$WA.e($cv['prev_cta']).'</a><a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($nc['cta2']).'</a></div><ul class="trust"><li>'.e($u['home']['trust'][0]).'</li><li>'.e($u['home']['trust'][1]).'</li></ul></div>'.$prevFig.'</div></header>'
+            .'<div class="ctas"><a class="btn btn-wa" data-wa="'.e($prevMsg).'">'.$WA.e($cv['prev_cta']).'</a><a class="btn btn-ghost" href="'.url($l, 'home').'#diagnostico">'.e($nc['cta2']).'</a></div><ul class="trust">'.$fromLi.'<li>'.e($u['home']['trust'][0]).'</li><li>'.e($u['home']['trust'][1]).'</li></ul></div>'.$prevFig.'</div></header>'
             .'<section><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($nc['pains_eyebrow']).'</span><h2>'.e($nc['pains_h2']).'</h2></div><div class="pains">'.$pains.'</div></div></section>'
             .$extra
             .'<section style="padding-top:0"><div class="wrap"><div class="section-head reveal"><span class="eyebrow">'.e($nc['sol_eyebrow']).'</span><h2>'.e(str_replace('{name}', $lower, $nc['sol_h2'])).'</h2></div><div class="services">'.$svc.'</div></div></section>'
