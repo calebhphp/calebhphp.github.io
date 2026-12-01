@@ -456,6 +456,7 @@ foreach (array_keys($LANGS) as $l) {
     $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => $mockItems], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
     // The visitor types the business name and the hero mock shows it; the button asks for the real preview on WhatsApp
     $mt = $u['mock']['try'];
+    $mockAlt = e($u['mock']['cap']); // screen readers get one label instead of the made-up names that keep changing
     $mockTry = '<form class="mock-try" data-mock-try data-tpl="'.e($mt['wa']).'" data-kind="'.e($mt['kind']).'" data-one="'.e(json_encode($mt['one'], JSON_UNESCAPED_UNICODE)).'" data-cap="'.e($mt['cap']).'" onsubmit="return false"><label for="mk-name">'.e($mt['label']).'</label>'
         .'<div class="mock-try-row"><input id="mk-name" type="text" maxlength="28" placeholder="'.e($mt['ph']).'" autocomplete="organization" enterkeyhint="done"><a class="btn btn-wa" data-mock-send data-wa="'.e($h['cta_wa_msg']).'" hidden>'.$WA.e($mt['cta']).'</a></div>'
         .'<div class="mock-kinds" role="group" aria-label="'.e($mt['kinds']).'" data-mock-kinds hidden></div></form>';
@@ -541,7 +542,7 @@ CODE;
       <ul class="trust">{$trust}</ul>
       {$chips}
     </div>
-    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle></div><p class="mock-cap" data-mock-cap></p>{$mockTry}</div>
+    <div class="mock-wrap enter-late"><div class="mock" data-mock="saude" data-cycle role="img" aria-label="{$mockAlt}"></div><p class="mock-cap" data-mock-cap></p>{$mockTry}</div>
   </div>
 </header>
 
@@ -751,7 +752,7 @@ HTML;
         // Price of the niche's main service next to the first button: who searches for it wants to know the cost
         $main = $services[$n['services'][0]] ?? null;
         $fromLi = $main && preg_match('/\d/', $main['price']) ? '<li>'.e($main['name'].' '.mb_strtolower($u['sections']['card_from']).' '.$main['price']).'</li>' : '';
-        $prevFig = $prevImg ? '<div class="mock-wrap enter-late"><div class="mock" data-mock="'.$prevImg.'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
+        $prevFig = $prevImg ? '<div class="mock-wrap enter-late"><div class="mock" data-mock="'.$prevImg.'" role="img" aria-label="'.e($cv['prev_label']).'"></div><p class="mock-cap">'.e($cv['prev_label']).'</p></div>' : '';
         $mockJs = 'window.MOCK='.json_encode(['cap' => $u['mock']['cap'], 'see' => $u['mock']['see'], 'items' => array_map(fn ($r) => array_combine(['k', 'label', 'url', 'name', 'tag', 's', 'cta', 'hours', 'toast'], $r), $u['mock']['items'])], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP).';';
         $body = '<header class="page-hero"><div class="wrap'.($prevImg ? ' ph-grid' : '').'"><div class="enter"><div class="crumbs"><a href="'.url($l, 'home').'">'.e($sv['home']).'</a> / '.e($n['name']).'</div>'
             .'<span class="eyebrow">'.e($nc['for'].' '.$lower).'</span><h1>'.e($n['h1']).'</h1><p class="lede">'.e($n['intro']).'</p>'
