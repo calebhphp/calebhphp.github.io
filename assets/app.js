@@ -240,7 +240,8 @@
       track.scrollLeft = 0;
       update();
     }));
-    update();
+    // First count only when the carousel gets close to the screen: reading scrollLeft at load forced a layout of the whole page
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); update(); } }, { rootMargin: '200px' }).observe(track);
     addEventListener('resize', update, { passive: true });
   }
 
