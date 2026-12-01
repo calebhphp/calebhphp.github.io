@@ -20,7 +20,7 @@ return [
         'landing-page' => [
             'name' => 'Landing page que vende',
             'wa_obj' => 'una landing page',
-            'short' => 'Una sola página, hecha para que quien hizo clic en el anuncio te escriba por WhatsApp.',
+            'short' => 'Una página pensada para convertir visitas en contactos, ideal para anuncios y campañas.',
             'price' => '490 €',
             'price_note' => 'pago único',
             'deadline' => '3 días hábiles',
@@ -236,7 +236,7 @@ return [
         'ferramentas-ia' => [
             'name' => 'Herramientas con inteligencia artificial',
             'wa_obj' => 'usar herramientas con inteligencia artificial',
-            'short' => 'Lee documentos, redacta presupuestos, ordena pedidos y responde emails por ti.',
+            'short' => 'IA trabajando por ti: lee documentos, redacta presupuestos, ordena pedidos y responde emails.',
             'price' => '690 €',
             'price_note' => 'desde, según la tarea',
             'deadline' => '1 a 3 semanas',
