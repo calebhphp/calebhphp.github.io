@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Concha: receitas da semana, protótipo</title>
+<meta name="description" content="Protótipo da Concha no navegador. Responda 7 perguntas e veja 7 receitas de exemplo para a semana, com custo estimado, porções ajustadas e lista de compras. Sem envio de dados.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f4eee3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=DM+Sans:opsz,wght@9..40,400..600&display=swap" rel="stylesheet">
+<!-- tokens.css é cópia de app-nutricao/tokens.css (fonte: marca.md). Ao mudar um, mude o outro. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cor-fundo); color: var(--cor-texto); font: var(--peso-texto) var(--t-16)/var(--linha-texto) var(--fonte-texto); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  :focus-visible { outline: none; box-shadow: var(--foco); border-radius: var(--r-1); }
+  [hidden] { display: none !important; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .num-t { font-variant-numeric: var(--numeros); }
+
+  .aviso-demo { background: var(--cor-duvida-fundo); border-bottom: var(--borda-duvida); padding: var(--e-2) var(--e-4); font-size: var(--t-14); text-align: center; }
+  .aviso-demo b { font-weight: var(--peso-medio); }
+
+  /* Barra do topo: marca, progresso e custo por refeição */
+  .topo { position: sticky; top: 0; z-index: 5; background: color-mix(in oklab, var(--cor-fundo) 92%, transparent); backdrop-filter: blur(8px); border-bottom: var(--borda); }
+  .topo__in { max-width: 1040px; margin: 0 auto; padding: var(--e-2) var(--e-4); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--e-4); }
+  .marca { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--toque-min); font: var(--peso-titulo) var(--t-20)/1 var(--fonte-titulo); color: var(--cor-texto); text-decoration: none; }
+  .marca svg { width: 26px; height: 26px; }
+  .barra { height: 6px; border-radius: var(--r-pilula); background: color-mix(in oklab, var(--cor-texto) 10%, transparent); overflow: hidden; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--cor-acao); border-radius: inherit; transition: width var(--dur) var(--curva); }
+  .preco { text-align: right; font-size: var(--t-14); line-height: 1.25; }
+  .preco b { display: block; font: var(--peso-medio) var(--t-18, 1.125rem)/1.2 var(--fonte-texto); font-variant-numeric: var(--numeros); }
+  .preco b.muda { animation: pulsa var(--dur) var(--curva); }
+  @keyframes pulsa { 40% { color: var(--cor-acao); } }
+  @media (max-width: 520px) { .topo__in { grid-template-columns: auto 1fr; } .barra { grid-column: 1 / -1; grid-row: 2; } .marca span { display: none; } }
+
+  .tela { max-width: 1040px; margin: 0 auto; padding: var(--e-6) var(--e-4) var(--e-8); }
+  .estreita { max-width: 600px; margin: 0 auto; display: grid; gap: var(--e-5); }
+  .contador { font-size: var(--t-14); font-weight: var(--peso-medio); color: var(--cor-texto-2); font-variant-numeric: var(--numeros); }
+  h1 { font: var(--peso-titulo) var(--t-28)/var(--linha-titulo) var(--fonte-titulo); font-variation-settings: "SOFT" 30; letter-spacing: -0.015em; text-wrap: balance; }
+  @media (min-width: 900px) { h1 { font-size: var(--t-40); } }
+  .ajuda { color: var(--cor-texto-2); max-width: 52ch; }
+  .nota { font-size: var(--t-14); color: var(--cor-texto-2); }
+  .rotulo { font-size: var(--t-14); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
+
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 48px; padding: 0 var(--e-5); border-radius: var(--r-2); border: 1px solid var(--cor-acao); background: var(--cor-acao); color: var(--cor-acao-texto); font-weight: var(--peso-medio); text-decoration: none; transition: background var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva); }
+  .botao:hover { background: var(--cor-acao-hover); border-color: var(--cor-acao-hover); }
+  .botao:active { transform: scale(0.98); }
+  .botao:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .botao--2 { background: transparent; color: var(--cor-texto); border-color: var(--cor-linha); }
+  .botao--2:hover { background: color-mix(in oklab, var(--cor-texto) 6%, transparent); border-color: var(--cor-texto); }
+  .botao--texto { background: none; border-color: transparent; color: var(--cor-acao); padding: 0 var(--e-2); min-height: var(--toque-min); }
+  .botao--texto:hover { background: none; border-color: transparent; color: var(--cor-acao-hover); text-decoration: underline; text-underline-offset: 3px; }
+  .acoes { display: flex; gap: var(--e-3); align-items: center; justify-content: space-between; padding-top: var(--e-2); }
+  .acoes .botao:last-child { flex: 0 1 220px; }
+  @media (max-width: 599px) { .acoes { position: sticky; bottom: 0; background: var(--cor-fundo); padding: var(--e-3) 0 calc(var(--e-3) + env(safe-area-inset-bottom)); border-top: var(--borda); } }
+
+  /* Contadores de pessoas */
+  .pessoas { display: grid; gap: var(--e-3); }
+  .pessoa { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); padding: var(--e-4); border: var(--borda); border-radius: var(--r-2); background: var(--cor-cartao); }
+  .pessoa b { display: block; font-weight: var(--peso-medio); }
+  .pessoa small { display: block; font-size: var(--t-14); color: var(--cor-texto-2); }
+  .passos-n { display: flex; align-items: center; gap: var(--e-2); }
+  .passos-n output { min-width: 2ch; text-align: center; font: var(--peso-medio) var(--t-24)/1 var(--fonte-texto); font-variant-numeric: var(--numeros); }
+  .redondo { width: 48px; height: 48px; border-radius: 50%; border: var(--borda); background: var(--cor-cartao); font-size: var(--t-24); line-height: 1; display: grid; place-items: center; }
+  .redondo:hover:not(:disabled) { border-color: var(--cor-texto); }
+  .redondo:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* Orçamento */
+  .orc { display: grid; gap: var(--e-3); padding: var(--e-5) var(--e-4); border: var(--borda); border-radius: var(--r-2); background: var(--cor-cartao); }
+  .orc strong { font: var(--peso-medio) var(--t-40)/1 var(--fonte-texto); font-variant-numeric: var(--numeros); letter-spacing: -0.02em; }
+  .orc input[type=range] { width: 100%; height: 44px; accent-color: var(--cor-acao); }
+  .orc__ref { display: flex; justify-content: space-between; font-size: var(--t-14); color: var(--cor-texto-2); font-variant-numeric: var(--numeros); }
+  .selo { justify-self: start; display: inline-flex; align-items: center; gap: var(--e-2); min-height: 32px; padding: 0 var(--e-3); border-radius: var(--r-pilula); font-size: var(--t-14); font-weight: var(--peso-medio); background: color-mix(in oklab, var(--cor-ok) 16%, transparent); color: var(--cor-texto); }
+  .selo--alerta { background: var(--cor-duvida-fundo); }
+
+  /* Escolhas */
+  .opcoes { display: grid; gap: var(--e-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .op { display: grid; grid-template-columns: minmax(0, 1fr) 24px; align-items: center; gap: var(--e-3); min-height: 64px; padding: var(--e-3) var(--e-4); text-align: left; background: var(--cor-cartao); border: var(--borda); border-radius: var(--r-2); transition: border-color var(--dur-rapida) var(--curva), background var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva); }
+  .op:hover { border-color: var(--cor-texto); }
+  .op:active { transform: scale(0.99); }
+  .op b { display: block; font-weight: var(--peso-medio); }
+  .op small { display: block; font-size: var(--t-14); color: var(--cor-texto-2); }
+  .op::after { content: ""; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--cor-linha); justify-self: end; transition: background var(--dur-rapida) var(--curva), border-color var(--dur-rapida) var(--curva); }
+  .op--multi::after { border-radius: 6px; }
+  .op[aria-pressed="true"], .op[aria-checked="true"] { border-color: var(--cor-texto); background: color-mix(in oklab, var(--cor-texto) 5%, var(--cor-cartao)); }
+  .op[aria-pressed="true"]::after, .op[aria-checked="true"]::after { border-color: var(--cor-acao); background: var(--cor-acao) radial-gradient(circle, var(--cor-acao-texto) 0 3px, transparent 4px); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .chip { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--toque-min); padding: 0 var(--e-4); border-radius: var(--r-pilula); border: var(--borda); background: var(--cor-cartao); font-weight: var(--peso-medio); transition: background var(--dur-rapida) var(--curva), color var(--dur-rapida) var(--curva); }
+  .chip:hover { border-color: var(--cor-texto); }
+  .chip[aria-pressed="true"] { background: var(--cor-texto); color: var(--cor-fundo); border-color: var(--cor-texto); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .grupo-t { margin-top: var(--e-2); }
+
+  /* Cozinha: aparelhos */
+  .cozinha { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-2); padding: var(--e-3); border-radius: var(--r-3); border: var(--borda);
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--cor-info) 7%, var(--cor-cartao)) 0 50%, color-mix(in oklab, var(--cor-texto) 6%, var(--cor-cartao)) 50% 100%); }
+  @media (max-width: 459px) { .cozinha { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .apar { display: grid; justify-items: center; gap: var(--e-1); padding: var(--e-3) var(--e-2); min-height: 112px; border-radius: var(--r-2); border: 2px solid transparent; background: var(--cor-cartao); text-align: center; font-size: var(--t-14); font-weight: var(--peso-medio); transition: border-color var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva); }
+  .apar svg { width: 52px; height: 52px; color: var(--cor-texto-2); transition: color var(--dur-rapida) var(--curva); }
+  .apar:hover { border-color: var(--cor-linha); }
+  .apar:active { transform: scale(0.97); }
+  .apar[aria-pressed="true"] { border-color: var(--cor-acao); }
+  .apar[aria-pressed="true"] svg { color: var(--cor-acao); }
+
+  /* Preparando */
+  .preparo { max-width: 520px; margin: 0 auto; display: grid; gap: var(--e-5); text-align: left; }
+  .checks { display: grid; gap: var(--e-3); }
+  .checks li { display: grid; grid-template-columns: 28px 1fr; gap: var(--e-3); align-items: center; color: var(--cor-texto-2); transition: color var(--dur) var(--curva); }
+  .checks li i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--cor-linha); display: grid; place-items: center; }
+  .checks li[data-s="rodando"] { color: var(--cor-texto); }
+  .checks li[data-s="rodando"] i { border-color: var(--cor-acao); border-top-color: transparent; animation: gira .8s linear infinite; }
+  .checks li[data-s="ok"] { color: var(--cor-texto); }
+  .checks li[data-s="ok"] i { border-color: var(--cor-ok); background: var(--cor-ok); }
+  .checks li[data-s="ok"] i::after { content: ""; width: 10px; height: 6px; border: solid var(--cor-cartao); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .olhando { display: grid; grid-template-columns: 64px 1fr; gap: var(--e-3); align-items: center; padding: var(--e-3); border: var(--borda); border-radius: var(--r-2); background: var(--cor-cartao); }
+  .olhando small { display: block; font-size: var(--t-14); color: var(--cor-texto-2); font-variant-numeric: var(--numeros); }
+  .olhando b { font-weight: var(--peso-medio); }
+  @media (prefers-reduced-motion: reduce) { .checks li[data-s="rodando"] i { animation: none; } }
+
+  /* Disco: ilustração do prato no lugar da foto */
+  .disco { width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--cor-cartao); outline: 1px solid var(--cor-linha); flex: none; }
+  .disco--g { width: 120px; height: 120px; border-width: 7px; }
+
+  /* Semana */
+  .semana-topo { display: grid; gap: var(--e-3); margin-bottom: var(--e-5); }
+  @media (min-width: 900px) { .semana-topo { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+  .resumo { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-5); align-items: baseline; }
+  .resumo strong { font: var(--peso-medio) var(--t-28)/1.1 var(--fonte-texto); font-variant-numeric: var(--numeros); letter-spacing: -0.01em; }
+  .barra-acoes { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+  .dias { display: grid; gap: var(--e-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .dia { display: grid; gap: var(--e-3); align-content: start; padding: var(--e-4); border: var(--borda); border-radius: var(--r-2); background: var(--cor-cartao); transition: border-color var(--dur-rapida) var(--curva); }
+  .dia[data-travada] { border-color: var(--cor-texto); box-shadow: inset 0 0 0 1px var(--cor-texto); }
+  .dia__cab { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--e-3); align-items: center; }
+  .dia__nome { font-size: var(--t-14); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
+  .dia h3 { font: var(--peso-titulo) var(--t-20)/1.2 var(--fonte-titulo); text-wrap: balance; }
+  .dia h3 button { background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; text-decoration: underline; text-decoration-color: var(--cor-linha); text-underline-offset: 4px; }
+  .dia h3 button:hover { text-decoration-color: currentColor; }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--e-1) var(--e-3); font-size: var(--t-14); color: var(--cor-texto-2); font-variant-numeric: var(--numeros); }
+  .meta b { color: var(--cor-texto); font-weight: var(--peso-medio); }
+  .dia__bot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-1); border-top: var(--borda); padding-top: var(--e-2); }
+  .ic { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--toque-min); border-radius: var(--r-1); border: 0; background: none; font-size: var(--t-14); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
+  .ic svg { width: 18px; height: 18px; flex: none; }
+  .ic:hover { color: var(--cor-texto); background: color-mix(in oklab, var(--cor-texto) 5%, transparent); }
+  .ic[aria-pressed="true"] { color: var(--cor-acao); }
+  .ic[aria-pressed="true"] .cheio { fill: currentColor; }
+  .entra { animation: entra var(--dur) var(--curva) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .entra, .preco b.muda { animation: none; } }
+  .recado { padding: var(--e-3); border-radius: var(--r-2); border: 1px solid color-mix(in oklab, var(--cor-info) 40%, transparent); background: color-mix(in oklab, var(--cor-info) 8%, transparent); font-size: var(--t-14); margin-bottom: var(--e-4); }
+  .rodape { margin-top: var(--e-6); padding-top: var(--e-4); border-top: var(--borda); display: grid; gap: var(--e-2); }
+
+  /* Receita */
+  .receita { display: grid; gap: var(--e-6); }
+  @media (min-width: 900px) { .receita { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } .receita__ing { position: sticky; top: 84px; } }
+  .receita__cab { display: grid; gap: var(--e-4); }
+  .receita__cab .disco { margin: 0; }
+  .bloco { padding: var(--e-4); border: var(--borda); border-radius: var(--r-2); background: var(--cor-cartao); display: grid; gap: var(--e-3); }
+  .bloco h2 { font: var(--peso-titulo) var(--t-20)/1.2 var(--fonte-titulo); }
+  .ings li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: var(--e-3); align-items: baseline; padding: var(--e-2) 0; border-bottom: 1px dashed var(--cor-linha); }
+  .ings li:last-child { border-bottom: 0; }
+  .ings i { width: 10px; height: 10px; border-radius: 50%; background: var(--sw); transform: translateY(1px); }
+  .ings span:last-child { font-variant-numeric: var(--numeros); font-weight: var(--peso-medio); white-space: nowrap; }
+  .modos { display: grid; gap: var(--e-3); counter-reset: p; }
+  .modos li { counter-increment: p; display: grid; grid-template-columns: 32px 1fr; gap: var(--e-3); }
+  .modos li::before { content: counter(p); width: 32px; height: 32px; border-radius: 50%; border: var(--borda); display: grid; place-items: center; font-size: var(--t-14); font-weight: var(--peso-medio); font-variant-numeric: var(--numeros); }
+  .macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); }
+  .macros div { padding: var(--e-2) var(--e-3); border-radius: var(--r-1); background: color-mix(in oklab, var(--cor-texto) 5%, transparent); }
+  .macros b { display: block; font-variant-numeric: var(--numeros); font-weight: var(--peso-medio); }
+  .macros span { font-size: var(--t-14); color: var(--cor-texto-2); }
+
+  /* Modo cozinha */
+  .modo-cozinha { position: fixed; inset: 0; z-index: 20; background: var(--cor-fundo); display: grid; grid-template-rows: auto 1fr auto; padding: var(--e-4) var(--e-4) calc(var(--e-4) + env(safe-area-inset-bottom)); }
+  .modo-cozinha__topo { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); max-width: 760px; width: 100%; margin: 0 auto; }
+  .modo-cozinha__txt { align-self: center; max-width: 760px; width: 100%; margin: 0 auto; display: grid; gap: var(--e-4); }
+  .modo-cozinha__txt p { font: var(--peso-titulo) clamp(1.5rem, 4.6vw, 2.5rem)/1.3 var(--fonte-titulo); text-wrap: pretty; }
+  .modo-cozinha__pe { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); max-width: 760px; width: 100%; margin: 0 auto; }
+
+  /* Lista de compras */
+  .lista { display: grid; gap: var(--e-4); }
+  @media (min-width: 900px) { .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  .compra { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--e-3); align-items: center; width: 100%; min-height: 48px; padding: var(--e-1) 0; background: none; border: 0; border-bottom: 1px dashed var(--cor-linha); text-align: left; }
+  .compra i { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--cor-linha); display: grid; place-items: center; }
+  .compra[aria-checked="true"] i { background: var(--cor-ok); border-color: var(--cor-ok); }
+  .compra[aria-checked="true"] i::after { content: ""; width: 10px; height: 6px; border: solid var(--cor-cartao); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+  .compra[aria-checked="true"] span:not(:last-child) { text-decoration: line-through; color: var(--cor-texto-2); }
+  .compra span:last-child { font-size: var(--t-14); color: var(--cor-texto-2); font-variant-numeric: var(--numeros); text-align: right; }
+  .compra small { display: block; font-size: var(--t-14); color: var(--cor-texto-2); }
+
+  @media print {
+    .topo, .aviso-demo, .nao-imprime, .dia__bot, .barra-acoes { display: none !important; }
+    body { background: #fff; color: #000; }
+    .bloco { border-color: #999; }
+    .receita { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<p class="aviso-demo" role="note"><b>Demonstração.</b> Receitas, preços e valores de exemplo. Nada é enviado.</p>
+
+<header class="topo">
+  <div class="topo__in">
+    <a class="marca" href="index.html" aria-label="Concha, voltar ao protótipo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M55 14C55 8 50 7 48 11L38 36H10a14 14 0 0 0 28 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Concha</span></a>
+    <div class="barra" id="barra" role="progressbar" aria-label="Progresso das perguntas" aria-valuemin="0" aria-valuemax="7" aria-valuenow="1"><i></i></div>
+    <p class="preco" aria-live="polite"><span id="preco-r">Refeição por pessoa</span><b id="preco">R$ 0,00</b></p>
+  </div>
+</header>
+
+<main class="tela" id="tela" tabindex="-1"></main>
+<div class="modo-cozinha" id="cozinha" role="dialog" aria-modal="true" aria-labelledby="cz-t" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+  /* Dados de exemplo.
+     Ingrediente: [nome, kcal, proteína, carboidrato, gordura (por 100 g do cru, valores aproximados), preço de exemplo em R$ por kg,
+     seção da lista, grupo, marcas para filtro, cor da ilustração]. Os preços não são de nenhum mercado. */
+  const ING = {
+    arroz: ['Arroz branco', 358, 7.2, 78.8, 0.3, 6, 'merc', 'grão', [], '#ece3cf'],
+    feijao: ['Feijão carioca', 329, 20, 61.2, 1.3, 8, 'merc', 'grão', [], '#7a4a32'],
+    feijaop: ['Feijão preto', 324, 21.3, 58.8, 1.2, 9, 'merc', 'grão', [], '#3a2a26'],
+    lentilha: ['Lentilha', 339, 23.2, 62, 0.8, 16, 'merc', 'proteína', [], '#9a6a3a'],
+    grao: ['Grão-de-bico', 355, 21.2, 57.9, 5.4, 18, 'merc', 'proteína', [], '#d9b56a'],
+    macarrao: ['Macarrão', 371, 10, 77.9, 1.3, 10, 'merc', 'grão', ['gluten'], '#ecd9a0'],
+    trigo: ['Farinha de trigo', 360, 9.8, 75.1, 1.4, 6, 'merc', 'grão', ['gluten'], '#f3ecd9'],
+    farinha: ['Farinha de mandioca', 365, 1.6, 87.9, 0.3, 10, 'merc', 'grão', [], '#e6cf8f'],
+    fuba: ['Fubá', 353, 7.2, 78.9, 1.9, 6, 'merc', 'grão', [], '#f0cf4a'],
+    milho: ['Milho em lata', 98, 3.2, 17.1, 2.4, 16, 'merc', 'grão', [], '#f0cf4a'],
+    patinho: ['Patinho (bife ou moído)', 133, 21.7, 0, 4.5, 42, 'carne', 'proteína', ['bovina'], '#8a4a3a'],
+    frango: ['Peito de frango', 119, 21.5, 0, 3, 22, 'carne', 'proteína', ['frango'], '#e2c49a'],
+    sobrecoxa: ['Sobrecoxa sem pele', 162, 17.6, 0, 9.6, 16, 'carne', 'proteína', ['frango'], '#c99a6a'],
+    lombo: ['Lombo de porco', 176, 22.6, 0, 8.8, 28, 'carne', 'proteína', ['porco'], '#c98a6a'],
+    linguica: ['Linguiça toscana', 296, 16, 0, 25, 24, 'carne', 'proteína', ['porco'], '#a8553a'],
+    tilapia: ['Filé de tilápia', 96, 20.1, 0, 1.7, 48, 'carne', 'proteína', ['peixe'], '#e9e2d3'],
+    sardinha: ['Sardinha em lata', 285, 15.9, 0, 24, 48, 'merc', 'proteína', ['peixe'], '#8d97a0'],
+    atum: ['Atum em lata', 117, 26, 0, 1, 60, 'merc', 'proteína', ['peixe'], '#b9a99a'],
+    ovo: ['Ovo', 143, 13, 1.6, 8.9, 15, 'frios', 'proteína', ['ovo'], '#f1e3b0'],
+    tofu: ['Tofu', 76, 8, 1.9, 4.8, 40, 'frios', 'proteína', ['tofu'], '#efe8d8'],
+    mucarela: ['Muçarela', 330, 22.6, 3, 25.2, 48, 'frios', 'proteína', ['lactose'], '#f4efe0'],
+    parmesao: ['Parmesão', 453, 35.6, 1.7, 33.5, 110, 'frios', 'proteína', ['lactose', 'queijoforte'], '#f0dc9c'],
+    leite: ['Leite', 61, 3.2, 4.6, 3.3, 5.5, 'frios', 'outro', ['lactose'], '#f7f3ea'],
+    creme: ['Creme de leite', 221, 1.5, 4.5, 22.5, 24, 'frios', 'outro', ['lactose'], '#f6efdf'],
+    coco: ['Leite de coco', 170, 1.5, 2.5, 17, 30, 'merc', 'outro', [], '#f2ede2'],
+    batata: ['Batata', 64, 1.8, 14.7, 0.1, 6, 'horti', 'grão', [], '#e3c48a'],
+    mandioca: ['Mandioca', 151, 1.1, 36.2, 0.3, 7, 'horti', 'grão', [], '#f0e2b8'],
+    batatadoce: ['Batata-doce', 118, 1.3, 28.2, 0.1, 6, 'horti', 'grão', [], '#c86a3e'],
+    abobora: ['Abóbora cabotiá', 39, 1.7, 8.4, 0.5, 5, 'horti', 'verdura', [], '#e89a3a'],
+    cenoura: ['Cenoura', 34, 1.3, 7.7, 0.2, 6, 'horti', 'verdura', [], '#e8894a'],
+    abobrinha: ['Abobrinha', 19, 1.1, 4.3, 0.1, 7, 'horti', 'verdura', [], '#9cb36a'],
+    berinjela: ['Berinjela', 20, 1.2, 4.4, 0.1, 8, 'horti', 'verdura', ['berinjela'], '#5a3a5e'],
+    brocolis: ['Brócolis', 25, 3.6, 4, 0.3, 16, 'horti', 'verdura', ['brocolis'], '#3f7a4f'],
+    repolho: ['Repolho', 17, 0.9, 3.9, 0.1, 5, 'horti', 'verdura', [], '#b9d39a'],
+    couve: ['Couve', 27, 2.9, 4.3, 0.5, 14, 'horti', 'verdura', [], '#2f6a3f'],
+    quiabo: ['Quiabo', 30, 1.9, 6.4, 0.3, 12, 'horti', 'verdura', ['quiabo'], '#6f9a4a'],
+    tomate: ['Tomate', 15, 1.1, 3.1, 0.2, 8, 'horti', 'verdura', [], '#d8553a'],
+    alface: ['Alface', 11, 1.3, 1.7, 0.2, 15, 'horti', 'verdura', [], '#7fb069'],
+    pimentao: ['Pimentão', 21, 1.1, 4.9, 0.2, 12, 'horti', 'verdura', ['pimentao'], '#4f8f3a'],
+    cogumelo: ['Cogumelo', 25, 2.4, 3.5, 0.3, 40, 'horti', 'verdura', ['cogumelo'], '#b8a68a'],
+    cebola: ['Cebola', 39, 1.7, 8.9, 0.1, 6, 'horti', 'outro', [], '#e6d3b3'],
+    alho: ['Alho', 113, 7, 23.9, 0.2, 30, 'horti', 'outro', [], '#efe6d0'],
+    cheiro: ['Cheiro-verde', 33, 3, 5, 0.6, 30, 'horti', 'outro', [], '#4f9a4a'],
+    coentro: ['Coentro', 25, 2.1, 3.7, 0.5, 40, 'horti', 'outro', ['coentro'], '#4f9a4a'],
+    azeitona: ['Azeitona', 137, 1, 4.1, 14.2, 40, 'merc', 'outro', ['azeitona'], '#5a5a2a'],
+    molho: ['Molho de tomate', 38, 1.4, 7.7, 0.2, 12, 'merc', 'outro', [], '#c8452e'],
+    oleo: ['Óleo', 884, 0, 0, 100, 9, 'merc', 'outro', [], '#f2d06a'],
+    azeite: ['Azeite', 884, 0, 0, 100, 45, 'merc', 'outro', [], '#c9b23a'],
+  };
+  const SECOES = { horti: 'Hortifrúti', carne: 'Carnes, aves e peixes', frios: 'Frios, leite e ovos', merc: 'Mercearia' };
+
+  /* Receita: gramas do cru por porção de adulto. eq: aparelhos; cada grupo precisa de pelo menos um da cozinha. */
+  const RECEITAS = [
+    { id: 'bife', nome: 'Bife acebolado com arroz e feijão', min: 40, eq: [['fogao']], v: ['casa'], ing: [['arroz', 70], ['feijao', 40], ['patinho', 120], ['cebola', 60], ['alho', 4], ['oleo', 10], ['tomate', 60], ['alface', 20]],
+      passos: ['Cozinhe o feijão já demolhado até ficar macio. Tempere com alho e sal.', 'Refogue o arroz no óleo com alho, junte água quente e cozinhe em fogo baixo.', 'Tempere os bifes com sal. Grelhe em frigideira bem quente, 2 a 3 minutos de cada lado.', 'Na mesma frigideira, doure a cebola em rodelas e cubra os bifes.', 'Sirva com salada de tomate e alface.'] },
+    { id: 'frango', nome: 'Frango grelhado com arroz, feijão e salada', min: 35, eq: [['fogao']], v: ['casa', 'marmita'], ing: [['arroz', 70], ['feijao', 40], ['frango', 140], ['tomate', 60], ['alface', 20], ['oleo', 8], ['alho', 4]],
+      passos: ['Cozinhe o feijão e o arroz.', 'Abra o peito de frango em filés finos e tempere com alho e sal.', 'Grelhe em frigideira untada, 4 minutos de cada lado, até não ficar rosado por dentro.', 'Monte o prato com a salada.'] },
+    { id: 'escondidinho', nome: 'Escondidinho de mandioca com carne moída', min: 60, eq: [['fogao'], ['forno', 'airfryer']], v: ['casa', 'marmita'], ing: [['mandioca', 200], ['patinho', 110], ['cebola', 40], ['alho', 4], ['leite', 40], ['mucarela', 25], ['oleo', 6]],
+      passos: ['Cozinhe a mandioca até desmanchar e amasse com o leite quente e sal.', 'Refogue cebola e alho no óleo, junte a carne moída e cozinhe até secar.', 'Em um refratário, faça uma camada de carne e cubra com o purê.', 'Espalhe a muçarela e leve ao forno até dourar, uns 15 minutos.'] },
+    { id: 'strogonoff', nome: 'Strogonoff de frango com arroz', min: 35, eq: [['fogao']], v: ['casa'], ing: [['frango', 130], ['cebola', 40], ['molho', 40], ['creme', 40], ['cogumelo', 30], ['arroz', 70], ['oleo', 8]],
+      passos: ['Cozinhe o arroz.', 'Corte o frango em cubos e doure no óleo com a cebola.', 'Junte o cogumelo fatiado e o molho de tomate. Cozinhe 10 minutos.', 'Desligue o fogo e misture o creme de leite.'] },
+    { id: 'tilapia', nome: 'Tilápia assada com batata e brócolis', min: 35, eq: [['forno', 'airfryer']], v: [], ing: [['tilapia', 150], ['batata', 150], ['brocolis', 100], ['azeite', 8], ['alho', 4], ['cebola', 30]],
+      passos: ['Corte a batata em rodelas finas e asse com metade do azeite por 15 minutos.', 'Tempere a tilápia com alho, sal e cebola em rodelas.', 'Junte o peixe e o brócolis à assadeira, regue com o resto do azeite.', 'Asse mais 12 a 15 minutos, até o peixe soltar em lascas.'] },
+    { id: 'moqueca', nome: 'Moqueca de peixe com arroz', min: 40, eq: [['fogao']], v: ['casa'], ing: [['tilapia', 150], ['tomate', 80], ['cebola', 50], ['pimentao', 40], ['coco', 50], ['coentro', 5], ['azeite', 6], ['arroz', 60]],
+      passos: ['Cozinhe o arroz.', 'Tempere o peixe com sal.', 'Na panela, faça camadas de cebola, tomate, pimentão e peixe. Regue com azeite.', 'Tampe e cozinhe 15 minutos em fogo médio. Junte o leite de coco e cozinhe mais 5.', 'Finalize com coentro picado.'] },
+    { id: 'omelete', nome: 'Omelete de forno com legumes e salada', min: 35, eq: [['forno', 'airfryer']], v: [], ing: [['ovo', 150], ['leite', 30], ['abobrinha', 60], ['tomate', 50], ['cebola', 30], ['mucarela', 20], ['oleo', 3], ['alface', 30]],
+      passos: ['Bata os ovos com o leite e o sal.', 'Junte a abobrinha ralada, o tomate e a cebola picados.', 'Despeje em forma untada, cubra com a muçarela e asse por 20 minutos.', 'Sirva com a alface.'] },
+    { id: 'sardinha', nome: 'Macarrão com sardinha e tomate', min: 20, eq: [['fogao']], v: [], ing: [['macarrao', 90], ['sardinha', 60], ['tomate', 100], ['cebola', 40], ['alho', 4]],
+      passos: ['Cozinhe o macarrão em água com sal.', 'Refogue cebola e alho no óleo da própria lata.', 'Junte o tomate picado e cozinhe até desmanchar.', 'Acrescente a sardinha em pedaços e misture ao macarrão.'] },
+    { id: 'feijoada', nome: 'Feijão preto com linguiça e couve', min: 70, eq: [['pressao', 'multicooker'], ['fogao']], v: ['casa', 'marmita'], ing: [['feijaop', 60], ['linguica', 60], ['couve', 50], ['arroz', 60], ['cebola', 30], ['alho', 4], ['oleo', 5], ['farinha', 15]],
+      passos: ['Cozinhe o feijão demolhado na pressão por 30 minutos.', 'Doure a linguiça em rodelas, junte cebola e alho e misture ao feijão. Cozinhe 15 minutos.', 'Cozinhe o arroz.', 'Refogue a couve fatiada fina por 2 minutos.', 'Sirva com farinha.'] },
+    { id: 'lombo', nome: 'Lombo assado com mandioca', min: 80, eq: [['forno']], v: ['casa'], ing: [['lombo', 150], ['mandioca', 180], ['cebola', 40], ['alho', 5], ['azeite', 8], ['tomate', 50]],
+      passos: ['Tempere o lombo com alho, sal e cebola. Deixe pegar gosto por 30 minutos.', 'Cozinhe a mandioca até ficar macia, sem desmanchar.', 'Asse o lombo coberto por 30 minutos e descoberto por mais 20.', 'Nos últimos 15 minutos, junte a mandioca e o tomate e regue com azeite.'] },
+    { id: 'lentilha', nome: 'Lentilha com arroz e cebola dourada', min: 40, eq: [['fogao', 'multicooker']], v: ['marmita'], ing: [['lentilha', 50], ['arroz', 50], ['cebola', 90], ['azeite', 10], ['alho', 4]],
+      passos: ['Cozinhe a lentilha em água por 15 minutos, sem deixar desmanchar.', 'Junte o arroz, o alho e o sal, complete com água e cozinhe até secar.', 'Enquanto isso, doure a cebola em tiras no azeite, em fogo baixo, até ficar escura.', 'Sirva com a cebola por cima.'] },
+    { id: 'graodebico', nome: 'Grão-de-bico com abóbora e couve', min: 50, eq: [['pressao', 'multicooker']], v: ['casa', 'marmita'], ing: [['grao', 60], ['abobora', 150], ['couve', 40], ['cebola', 40], ['alho', 4], ['azeite', 8], ['tomate', 50]],
+      passos: ['Cozinhe o grão-de-bico demolhado na pressão por 25 minutos.', 'Refogue cebola, alho e tomate no azeite.', 'Junte a abóbora em cubos e um pouco de água. Cozinhe até amaciar.', 'Misture o grão-de-bico e, no fim, a couve fatiada.'] },
+    { id: 'tofu', nome: 'Tofu dourado com arroz e brócolis', min: 30, eq: [['airfryer', 'forno'], ['fogao', 'arrozeira']], v: [], ing: [['tofu', 150], ['arroz', 70], ['brocolis', 100], ['alho', 4], ['oleo', 8]],
+      passos: ['Cozinhe o arroz.', 'Seque bem o tofu, corte em cubos e misture com óleo e sal.', 'Asse por 15 minutos, mexendo na metade, até dourar.', 'Cozinhe o brócolis no vapor por 5 minutos e sirva junto.'] },
+    { id: 'berinjela', nome: 'Berinjela recheada com carne moída', min: 50, eq: [['fogao'], ['forno', 'airfryer']], v: [], ing: [['berinjela', 250], ['patinho', 100], ['tomate', 60], ['cebola', 40], ['mucarela', 25], ['alho', 4], ['azeite', 6]],
+      passos: ['Corte a berinjela ao meio e tire parte da polpa com uma colher.', 'Refogue cebola, alho, a polpa picada e a carne moída. Junte o tomate.', 'Recheie as metades, cubra com muçarela.', 'Asse por 25 minutos.'] },
+    { id: 'cogumelo', nome: 'Arroz com cogumelos e abobrinha', min: 30, eq: [['fogao', 'multicooker']], v: [], ing: [['arroz', 80], ['cogumelo', 80], ['abobrinha', 100], ['cebola', 40], ['alho', 4], ['azeite', 10], ['cheiro', 5]],
+      passos: ['Doure o cogumelo fatiado no azeite e reserve.', 'Na mesma panela, refogue cebola, alho e o arroz.', 'Junte água quente e cozinhe. Na metade, acrescente a abobrinha em cubos.', 'Misture o cogumelo e o cheiro-verde no fim.'] },
+    { id: 'pfovo', nome: 'Ovo, arroz, feijão e salada', min: 25, eq: [['fogao']], v: ['casa'], ing: [['arroz', 70], ['feijao', 40], ['ovo', 100], ['tomate', 60], ['alface', 20], ['oleo', 6]],
+      passos: ['Esquente o feijão e o arroz já cozidos (ou cozinhe na hora).', 'Frite ou cozinhe os ovos como preferir.', 'Monte o prato com a salada.'] },
+    { id: 'sobrecoxa', nome: 'Sobrecoxa assada com batata-doce e salada', min: 40, eq: [['airfryer', 'forno']], v: ['marmita'], ing: [['sobrecoxa', 160], ['batatadoce', 180], ['alho', 4], ['azeite', 5], ['repolho', 60], ['cenoura', 40]],
+      passos: ['Tempere a sobrecoxa com alho e sal.', 'Corte a batata-doce em palitos e misture com o azeite.', 'Asse os dois por 25 a 30 minutos, virando na metade.', 'Rale repolho e cenoura para a salada.'] },
+    { id: 'batataatum', nome: 'Batata recheada com atum', min: 15, eq: [['microondas']], v: [], ing: [['batata', 250], ['atum', 70], ['tomate', 50], ['cebola', 20], ['cheiro', 5], ['azeite', 5]],
+      passos: ['Fure a batata com um garfo e leve ao micro-ondas por 8 a 10 minutos, virando na metade.', 'Misture atum, tomate, cebola e cheiro-verde.', 'Abra a batata, recheie e regue com azeite.'] },
+    { id: 'panqueca', nome: 'Panqueca de carne moída', min: 45, eq: [['liquidificador'], ['fogao']], v: ['casa'], ing: [['trigo', 50], ['leite', 100], ['ovo', 25], ['patinho', 100], ['molho', 60], ['cebola', 30], ['oleo', 6], ['mucarela', 20]],
+      passos: ['Bata no liquidificador a farinha, o leite, o ovo e uma pitada de sal.', 'Faça discos finos em frigideira untada.', 'Refogue a carne com cebola e metade do molho.', 'Recheie, enrole e cubra com o resto do molho e a muçarela.'] },
+    { id: 'sopa', nome: 'Sopa de legumes com frango', min: 40, eq: [['fogao', 'pressao', 'multicooker']], v: ['casa', 'marmita'], ing: [['frango', 100], ['batata', 120], ['cenoura', 80], ['abobrinha', 80], ['cebola', 40], ['alho', 4], ['macarrao', 20], ['azeite', 5]],
+      passos: ['Refogue cebola e alho no azeite. Junte o frango em cubos.', 'Acrescente batata e cenoura e cubra com água.', 'Cozinhe 15 minutos. Junte abobrinha e macarrão e cozinhe mais 8.', 'Acerte o sal.'] },
+    { id: 'repolho', nome: 'Carne moída com repolho e arroz', min: 30, eq: [['fogao']], v: ['marmita'], ing: [['patinho', 110], ['repolho', 150], ['cenoura', 50], ['cebola', 30], ['alho', 4], ['oleo', 6], ['arroz', 60]],
+      passos: ['Cozinhe o arroz.', 'Refogue cebola e alho, junte a carne moída e cozinhe até secar.', 'Acrescente o repolho fatiado e a cenoura ralada.', 'Cozinhe 5 minutos, até o repolho murchar.'] },
+    { id: 'sugo', nome: 'Macarrão ao sugo com azeitona', min: 25, eq: [['fogao']], v: [], ing: [['macarrao', 100], ['tomate', 150], ['azeitona', 20], ['parmesao', 15], ['alho', 4], ['azeite', 8]],
+      passos: ['Cozinhe o macarrão.', 'Doure o alho no azeite e junte o tomate picado. Cozinhe até virar molho.', 'Acrescente a azeitona e misture ao macarrão.', 'Sirva com parmesão ralado.'] },
+    { id: 'quiabo', nome: 'Frango com quiabo e angu', min: 45, eq: [['fogao']], v: ['casa'], ing: [['sobrecoxa', 140], ['quiabo', 100], ['cebola', 30], ['alho', 4], ['oleo', 6], ['fuba', 50], ['tomate', 50]],
+      passos: ['Doure a sobrecoxa no óleo. Junte cebola, alho e tomate e cozinhe com um pouco de água.', 'Corte o quiabo em rodelas e junte nos últimos 10 minutos.', 'Para o angu, dissolva o fubá em água fria e cozinhe mexendo até engrossar.'] },
+    { id: 'arrozovo', nome: 'Arroz com cenoura, milho e ovo', min: 30, eq: [['arrozeira', 'fogao', 'multicooker']], v: [], ing: [['arroz', 80], ['cenoura', 60], ['milho', 40], ['ovo', 50], ['cheiro', 5], ['oleo', 6]],
+      passos: ['Refogue o arroz no óleo e junte a cenoura ralada.', 'Cozinhe com água e sal (na panela ou na panela elétrica de arroz).', 'Quando secar, abra um espaço, quebre o ovo e mexa até firmar.', 'Misture o milho e o cheiro-verde.'] },
+  ];
+
+  const DIETAS = [
+    ['tudo', 'Como de tudo', 'Carne, peixe, ovo e leite'],
+    ['flexi', 'Pouca carne', 'Carne em até 3 dias da semana'],
+    ['vegetariano', 'Vegetariano', 'Sem carne nem peixe'],
+    ['vegano', 'Vegano', 'Nada de origem animal'],
+    ['pesce', 'Peixe sim, carne não', 'Pescetariano'],
+    ['semporco', 'Sem porco', 'O resto pode'],
+  ];
+  const RESTR = [['lactose', 'Sem lactose'], ['gluten', 'Sem glúten']];
+  const DETESTO = [['coentro', 'Coentro'], ['cogumelo', 'Cogumelo'], ['azeitona', 'Azeitona'], ['peixe', 'Peixe'], ['frutosdomar', 'Frutos do mar'], ['berinjela', 'Berinjela'], ['brocolis', 'Brócolis'], ['queijoforte', 'Queijo forte'], ['bovina', 'Carne de boi'], ['tofu', 'Tofu'], ['quiabo', 'Quiabo'], ['pimentao', 'Pimentão']];
+  const VONTADES = [
+    ['casa', 'Comida de casa', 'Arroz, feijão e o de sempre'],
+    ['rapido', 'Rápida', 'Até 30 minutos'],
+    ['poucos', 'Poucos ingredientes', 'Até 6 itens'],
+    ['marmita', 'Rende marmita', 'Faz no domingo, come na semana'],
+    ['carne', 'Com carne ou frango', ''],
+    ['peixe', 'Com peixe', ''],
+    ['semcarne', 'Sem carne', 'Ovo, grão e legume'],
+    ['leve', 'Mais leve', 'Abaixo de ~550 kcal por porção'],
+  ];
+  const APAR = [
+    ['fogao', 'Fogão', '<rect x="8" y="10" width="48" height="46" rx="4"/><circle cx="21" cy="22" r="6"/><circle cx="43" cy="22" r="6"/><rect x="15" y="35" width="34" height="15" rx="2"/>'],
+    ['forno', 'Forno', '<rect x="8" y="12" width="48" height="42" rx="4"/><rect x="15" y="24" width="34" height="22" rx="2"/><path d="M16 18h6M28 18h6"/>'],
+    ['microondas', 'Micro-ondas', '<rect x="5" y="16" width="54" height="34" rx="4"/><rect x="11" y="22" width="32" height="22" rx="2"/><path d="M50 24v0M50 31v0M50 38v0" stroke-width="5" stroke-linecap="round"/>'],
+    ['airfryer', 'Air fryer', '<path d="M16 54h32l4-34c0-8-8-12-20-12s-20 4-20 12z"/><path d="M15 34h34"/><path d="M28 42h8"/>'],
+    ['pressao', 'Panela de pressão', '<path d="M10 30h44v16a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8z"/><path d="M8 30h48M32 22v8M28 22h8M54 34h6"/>'],
+    ['multicooker', 'Panela elétrica', '<rect x="10" y="22" width="44" height="32" rx="10"/><path d="M14 22c2-8 10-12 18-12s16 4 18 12"/><rect x="25" y="38" width="14" height="8" rx="2"/>'],
+    ['liquidificador', 'Liquidificador', '<path d="M20 8h24l-4 32H24z"/><rect x="18" y="42" width="28" height="14" rx="3"/><path d="M44 14h6v14h-8"/>'],
+    ['arrozeira', 'Panela de arroz', '<path d="M12 28h40v18a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z"/><path d="M10 28c0-8 10-12 22-12s22 4 22 12M32 12v4"/><circle cx="32" cy="42" r="3"/>'],
+  ];
+  const VER = [['macros', 'Calorias e macros', 'Faixa de kcal, proteína, carboidrato e gordura'], ['kcal', 'Só as calorias', 'Faixa de kcal por porção'], ['sem', 'Sem números', 'O prato vira grão, proteína e verdura']];
+  const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+  const ICONE = {
+    trava: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="cheio" x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    fav: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path class="cheio" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    troca: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',
+  };
+
+  /* Contas */
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const dez = (n) => Math.round(n / 10) * 10;
+  const faixa = (n) => '~' + dez(n * 0.89) + ' a ' + dez(n * 1.1) + ' kcal';
+  const lista = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+  const tagsDe = (r) => new Set(r.ing.flatMap(([k]) => ING[k][8]));
+  const ehCarne = (t) => t.has('bovina') || t.has('porco') || t.has('frango');
+  for (const r of RECEITAS) {
+    r.t = tagsDe(r);
+    r.kcal = r.p = r.c = r.g = r.custo = 0;
+    for (const [k, gr] of r.ing) { const d = ING[k]; r.kcal += d[1] * gr / 100; r.p += d[2] * gr / 100; r.c += d[3] * gr / 100; r.g += d[4] * gr / 100; r.custo += d[5] * gr / 1000; }
+    const v = new Set(r.v);
+    if (r.min <= 30) v.add('rapido');
+    if (r.ing.length <= 6) v.add('poucos');
+    if (r.kcal < 550) v.add('leve');
+    if (ehCarne(r.t)) v.add('carne');
+    if (r.t.has('peixe')) v.add('peixe');
+    if (!ehCarne(r.t) && !r.t.has('peixe')) v.add('semcarne');
+    r.vs = v;
+  }
+  function composicao(r) {
+    const tem = ['grão', 'proteína', 'verdura'].filter((g) => r.ing.some(([k, gr]) => ING[k][7] === g && gr >= 20));
+    return (tem.length === 3 ? 'Prato completo: ' : 'Tem ') + lista(tem) + '.';
+  }
+  function disco(r) {
+    const its = r.ing.filter(([, g]) => g >= 15).sort((a, b) => b[1] - a[1]);
+    const tot = its.reduce((s, [, g]) => s + Math.sqrt(g), 0);
+    let a = 0;
+    return 'conic-gradient(' + its.map(([k, g]) => { const de = a; a += Math.sqrt(g) / tot * 360; return ING[k][9] + ' ' + de.toFixed(1) + 'deg ' + a.toFixed(1) + 'deg'; }).join(', ') + ')';
+  }
+
+  /* Estado */
+  const E = { passo: 0, adultos: 2, criancas: 0, orc: null, dieta: 'tudo', restr: [], detesto: [], vontade: [], decide: false, apar: ['fogao'], ver: 'kcal',
+    tela: 'quiz', semana: [], travadas: new Set(), favs: new Set(), receita: null, recado: '', marcados: new Set(), cz: 0 };
+  const porcoes = () => E.adultos + E.criancas * 0.5;
+  const fmtPorcoes = (n) => String(n).replace('.', ',');
+
+  function combina(r) {
+    const t = r.t, d = E.dieta;
+    if (d === 'vegetariano' && (ehCarne(t) || t.has('peixe'))) return false;
+    if (d === 'vegano' && (ehCarne(t) || t.has('peixe') || t.has('ovo') || t.has('lactose'))) return false;
+    if (d === 'pesce' && ehCarne(t)) return false;
+    if (d === 'semporco' && t.has('porco')) return false;
+    if (E.restr.some((x) => t.has(x))) return false;
+    if (E.detesto.some((x) => t.has(x))) return false;
+    if (E.tela === 'quiz' && E.passo < 5) return true;
+    return r.eq.every((gr) => gr.some((a) => E.apar.includes(a)));
+  }
+  const candidatas = () => RECEITAS.filter(combina);
+  const base = () => { const c = candidatas(); return c.length ? c : RECEITAS; };
+  function nota(r, alvo) {
+    let s = E.decide ? 0 : E.vontade.filter((v) => r.vs.has(v)).length * 3;
+    if (E.favs.has(r.id)) s += 2;
+    if (alvo && r.custo > alvo) s -= (r.custo - alvo) * 1.2;
+    return s + Math.random() * 2;
+  }
+  const alvoPorPorcao = () => E.orc / (7 * porcoes());
+  const custoSemana = () => E.semana.reduce((s, id) => s + rec(id).custo, 0) * porcoes();
+  const rec = (id) => RECEITAS.find((r) => r.id === id);
+  const carnesNa = (ids) => ids.filter((id) => id && ehCarne(rec(id).t)).length;
+
+  function montaSemana() {
+    const cand = candidatas();
+    if (!cand.length) { E.semana = []; return; }
+    const alvo = alvoPorPorcao();
+    const ord = cand.map((r) => [r, nota(r, alvo)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+    const nova = DIAS.map((_, i) => E.travadas.has(i) ? E.semana[i] : null);
+    let fila = ord.filter((r) => !nova.includes(r.id));
+    for (let i = 0; i < 7; i++) {
+      if (nova[i]) continue;
+      if (!fila.length) fila = ord.slice();
+      let k = fila.findIndex((r) => !(E.dieta === 'flexi' && ehCarne(r.t) && carnesNa(nova) >= 3));
+      if (k < 0) k = 0;
+      nova[i] = fila.splice(k, 1)[0].id;
+    }
+    E.semana = nova;
+    ajustaOrcamento(cand);
+    if (cand.length < 7) E.recado = 'Só ' + cand.length + (cand.length > 1 ? ' receitas de exemplo combinam' : ' receita de exemplo combina') + ' com as suas respostas, então algumas se repetem.';
+  }
+  function ajustaOrcamento(cand) {
+    for (let volta = 0; volta < 14 && custoSemana() > E.orc; volta++) {
+      const livres = E.semana.map((id, i) => [i, rec(id).custo]).filter(([i]) => !E.travadas.has(i)).sort((a, b) => b[1] - a[1]);
+      if (!livres.length) return;
+      const [i, c] = livres[0];
+      const outras = E.semana.filter((_, k) => k !== i);
+      const fora = cand.filter((r) => r.custo < c && !E.semana.includes(r.id) && !(E.dieta === 'flexi' && ehCarne(r.t) && carnesNa(outras) >= 3)).sort((a, b) => a.custo - b.custo);
+      if (!fora.length) return;
+      E.semana[i] = fora[0].id;
+    }
+  }
+  function troca(i) {
+    const cand = candidatas(), atual = E.semana[i];
+    const outras = E.semana.filter((_, k) => k !== i);
+    let op = cand.filter((r) => r.id !== atual && !E.semana.includes(r.id));
+    if (E.dieta === 'flexi' && carnesNa(outras) >= 3) op = op.filter((r) => !ehCarne(r.t));
+    if (!op.length) { E.recado = 'Não há outra receita de exemplo que combine com as suas respostas.'; return; }
+    const alvo = alvoPorPorcao();
+    const top = op.map((r) => [r, nota(r, alvo)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const nova = top[Math.floor(Math.random() * top.length)][0];
+    E.semana[i] = nova.id;
+    E.recado = DIAS[i] + ': ' + rec(atual).nome.toLowerCase() + ' saiu, ' + nova.nome.toLowerCase() + ' entrou. Lista e total já mudaram.';
+  }
+
+  /* Telas */
+  const tela = document.getElementById('tela'), cz = document.getElementById('cozinha');
+  const precoEl = document.getElementById('preco'), precoR = document.getElementById('preco-r'), barra = document.getElementById('barra');
+  let precoAntes = '';
+  function topo() {
+    let rot, val;
+    if (E.tela === 'quiz') {
+      const c = candidatas();
+      rot = 'Refeição por pessoa';
+      val = c.length ? '~' + brl(c.reduce((s, r) => s + r.custo, 0) / c.length) : 'Nenhuma receita';
+    } else {
+      rot = 'Semana, ' + fmtPorcoes(porcoes()) + (porcoes() === 1 ? ' porção' : ' porções');
+      val = E.semana.length ? '~' + brl(custoSemana()) : '';
+    }
+    precoR.textContent = rot;
+    if (val !== precoAntes) { precoEl.textContent = val; precoEl.classList.remove('muda'); void precoEl.offsetWidth; precoEl.classList.add('muda'); precoAntes = val; }
+    const n = E.tela === 'quiz' ? E.passo + 1 : 7;
+    barra.setAttribute('aria-valuenow', n);
+    barra.firstElementChild.style.width = (n / 7 * 100) + '%';
+    barra.hidden = E.tela !== 'quiz' && E.tela !== 'preparo';
+  }
+
+  const op = (grupo, val, tit, sub, sel, multi) => '<button class="op' + (multi ? ' op--multi' : '') + '" type="button" ' + (multi ? 'aria-pressed' : 'role="radio" aria-checked') + '="' + sel + '" data-' + grupo + '="' + val + '"><span><b>' + esc(tit) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
+
+  const seloOrc = (folga, mais) => E.orc < mais ? 'Abaixo da semana mais barata possível, ~' + brl(mais)
+    : folga >= 0 ? 'Folga de ~' + brl(folga) + ' sobre a média das receitas de exemplo'
+    : '~' + brl(-folga) + ' abaixo da média: entram as receitas mais baratas';
+  const PERGUNTAS = [
+    { t: 'Você cozinha para quantas pessoas?', a: 'Criança conta meia porção. As quantidades das receitas e da lista seguem esse número.', h: () =>
+      '<div class="pessoas">' + [['adultos', 'Adultos', '13 anos ou mais'], ['criancas', 'Crianças', 'Até 12 anos, meia porção']].map(([k, n, s]) =>
+        '<div class="pessoa"><span><b id="l-' + k + '">' + n + '</b><small>' + s + '</small></span><span class="passos-n" role="group" aria-labelledby="l-' + k + '"><button class="redondo" type="button" data-conta="' + k + '" data-d="-1" aria-label="Menos ' + n.toLowerCase() + '"' + (E[k] <= (k === 'adultos' ? 1 : 0) ? ' disabled' : '') + '>−</button><output aria-live="polite">' + E[k] + '</output><button class="redondo" type="button" data-conta="' + k + '" data-d="1" aria-label="Mais ' + n.toLowerCase() + '"' + (E[k] >= 8 ? ' disabled' : '') + '>+</button></span></div>').join('') +
+      '</div><p class="nota">' + fmtPorcoes(porcoes()) + (porcoes() === 1 ? ' porção' : ' porções') + ' por refeição.</p>', ok: () => true },
+    { t: 'Quanto quer gastar na semana?', a: 'Para 7 refeições principais, almoço ou jantar.', h: () => {
+      const c = base(), media = c.reduce((s, r) => s + r.custo, 0) / c.length * porcoes() * 7, mais = c.reduce((m, r) => Math.min(m, r.custo), Infinity) * porcoes() * 7;
+      const por = E.orc / (7 * porcoes()), folga = E.orc - media;
+      return '<div class="orc"><label class="rotulo" for="orc">Orçamento da semana</label><strong class="num-t" id="orc-v">' + brl(E.orc) + '</strong>' +
+        '<input type="range" id="orc" min="30" max="800" step="10" value="' + E.orc + '" aria-valuetext="' + brl(E.orc) + '">' +
+        '<div class="orc__ref"><span>R$ 30</span><span>R$ 800</span></div>' +
+        '<p class="nota" id="orc-por">Dá ~' + brl(por) + ' por pessoa em cada refeição.</p>' +
+        '<p class="selo' + (folga < 0 ? ' selo--alerta' : '') + '" id="orc-selo">' + seloOrc(folga, mais) + '</p>' +
+        '<p class="nota">Média das receitas de exemplo para ' + fmtPorcoes(porcoes()) + (porcoes() === 1 ? ' porção' : ' porções') + ': ~' + brl(media) + ' na semana. Preços de exemplo, não são de nenhum mercado.</p></div>';
+    }, ok: () => true },
+    { t: 'Como você come?', a: 'Escolha uma. As restrições abaixo valem junto.', h: () =>
+      '<div class="opcoes" role="radiogroup" aria-label="Tipo de alimentação">' + DIETAS.map(([v, t, s]) => op('dieta', v, t, s, E.dieta === v)).join('') + '</div>' +
+      '<p class="rotulo grupo-t" id="r-restr">Restrições</p><div class="chips" role="group" aria-labelledby="r-restr">' + RESTR.map(([v, t]) => '<button class="op op--multi" type="button" style="min-height:48px" aria-pressed="' + E.restr.includes(v) + '" data-restr="' + v + '"><span><b>' + t + '</b></span></button>').join('') + '</div>' +
+      '<p class="nota">Filtro de exemplo. Em alergia ou intolerância, confira sempre o rótulo de cada produto.</p>', ok: () => true },
+    { t: 'Tem algo que você não come de jeito nenhum?', a: 'Toque para tirar. Nenhuma receita com isso vai aparecer.', h: () =>
+      '<div class="chips" role="group" aria-label="Alimentos para tirar">' + DETESTO.map(([v, t]) => '<button class="chip" type="button" aria-pressed="' + E.detesto.includes(v) + '" data-detesto="' + v + '">' + t + '</button>').join('') + '</div>', ok: () => true },
+    { t: 'Do que você está a fim esta semana?', a: 'Pode marcar mais de um. As receitas com o que você marcou vêm primeiro.', h: () =>
+      '<div class="opcoes" role="group" aria-label="Preferências da semana">' + VONTADES.map(([v, t, s]) => op('vontade', v, t, s, !E.decide && E.vontade.includes(v), true)).join('') + '</div>' +
+      '<button class="op op--multi" type="button" aria-pressed="' + E.decide + '" data-decide="1" style="max-width:340px"><span><b>Tanto faz</b><small>Deixe a Concha variar</small></span></button>', ok: () => true },
+    { t: 'O que tem na sua cozinha?', a: 'Toque nos aparelhos que você usa. Só aparecem receitas que dá para fazer com eles.', h: () =>
+      '<div class="cozinha" role="group" aria-label="Aparelhos da cozinha">' + APAR.map(([v, t, svg]) => '<button class="apar" type="button" aria-pressed="' + E.apar.includes(v) + '" data-apar="' + v + '"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">' + svg + '</svg>' + t + '</button>').join('') + '</div>' +
+      '<p class="nota" aria-live="polite">' + (() => { const n = candidatas().length; return n ? n + (n > 1 ? ' receitas de exemplo combinam' : ' receita de exemplo combina') + ' com as suas respostas.' : 'Nenhuma receita de exemplo dá para fazer com esses aparelhos.'; })() + '</p>', ok: () => candidatas().length > 0 },
+    { t: 'Como quer ver os números?', a: 'Dá para mudar depois. O custo em reais aparece sempre.', h: () =>
+      '<div class="opcoes" role="radiogroup" aria-label="Como ver os números">' + VER.map(([v, t, s]) => op('ver', v, t, s, E.ver === v)).join('') + '</div>', ok: () => true },
+  ];
+
+  function telaQuiz() {
+    const p = PERGUNTAS[E.passo];
+    if (E.passo === 1 && E.orc === null) { const c = base(); E.orc = Math.min(800, Math.max(30, dez(c.reduce((s, r) => s + r.custo, 0) / c.length * porcoes() * 7))); }
+    const ok = p.ok();
+    tela.innerHTML = '<div class="estreita"><p class="contador">Pergunta ' + (E.passo + 1) + ' de ' + PERGUNTAS.length + '</p><h1 id="h">' + esc(p.t) + '</h1><p class="ajuda">' + esc(p.a) + '</p>' + p.h() +
+      '<div class="acoes">' + (E.passo ? '<button class="botao botao--texto" type="button" data-ir="-1">Voltar</button>' : '<a class="botao botao--texto" href="index.html">Sair</a>') +
+      '<button class="botao" type="button" data-ir="1"' + (ok ? '' : ' disabled') + '>' + (E.passo === PERGUNTAS.length - 1 ? 'Montar minha semana' : 'Continuar') + '</button></div></div>';
+  }
+
+  let timer = null;
+  function telaPreparo() {
+    const etapas = ['Lendo suas respostas', 'Escolhendo 7 receitas', 'Somando os preços de exemplo', 'Juntando a lista de compras'];
+    const cand = candidatas();
+    tela.innerHTML = '<div class="preparo"><h1 id="h">Montando sua semana</h1><ul class="checks">' + etapas.map((t, i) => '<li data-s="' + (i ? 'espera' : 'rodando') + '"><i aria-hidden="true"></i><span>' + t + '</span></li>').join('') + '</ul>' +
+      '<div class="olhando" aria-hidden="true"><span class="disco" id="ol-d"></span><span><small id="ol-n"></small><b id="ol-t"></b></span></div><p class="nota" role="status" id="ol-fim"></p></div>';
+    montaSemana();
+    const lis = tela.querySelectorAll('.checks li');
+    const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const passo = reduz ? 250 : 750;
+    let k = 0, j = 0;
+    const olha = () => { const r = RECEITAS[j % RECEITAS.length]; document.getElementById('ol-d').style.background = disco(r); document.getElementById('ol-n').textContent = 'Receita ' + (j % RECEITAS.length + 1) + ' de ' + RECEITAS.length; document.getElementById('ol-t').textContent = r.nome; j++; };
+    olha();
+    const giro = setInterval(olha, reduz ? 400 : 140);
+    const anda = () => {
+      lis[k].dataset.s = 'ok'; k++;
+      if (k < lis.length) { lis[k].dataset.s = 'rodando'; timer = setTimeout(anda, passo); return; }
+      clearInterval(giro);
+      const r = rec(E.semana[0]); document.getElementById('ol-d').style.background = disco(r);
+      document.getElementById('ol-n').textContent = cand.length + ' de ' + RECEITAS.length + ' receitas combinaram';
+      document.getElementById('ol-t').textContent = 'Semana de ~' + brl(custoSemana());
+      document.getElementById('ol-fim').textContent = 'Pronto.';
+      timer = setTimeout(() => ir('semana'), reduz ? 300 : 900);
+    };
+    timer = setTimeout(anda, passo);
+  }
+
+  function numeros(r, grande) {
+    if (E.ver === 'sem') return '<span>' + esc(composicao(r)) + '</span>';
+    let h = '<span><b>' + faixa(r.kcal) + '</b> por porção</span>';
+    if (E.ver === 'macros') h += grande ? '' : '<span>P ' + Math.round(r.p) + ' g, C ' + Math.round(r.c) + ' g, G ' + Math.round(r.g) + ' g</span>';
+    return h;
+  }
+
+  function telaSemana() {
+    if (!E.semana.length) { tela.innerHTML = '<div class="estreita"><h1 id="h">Nenhuma receita de exemplo combina</h1><p class="ajuda">Tente tirar uma restrição ou marcar mais um aparelho.</p><button class="botao" type="button" data-refazer="1">Refazer as perguntas</button></div>'; return; }
+    const total = custoSemana(), por = total / (7 * porcoes()), diff = E.orc - total;
+    let h = '<div class="semana-topo"><div class="estreita" style="margin:0;gap:var(--e-3)"><h1 id="h">Sua semana</h1>' +
+      '<div class="resumo"><strong>~' + brl(total) + '</strong><span class="nota">~' + brl(por) + ' por pessoa em cada refeição</span></div>' +
+      '<p class="selo' + (diff < 0 ? ' selo--alerta' : '') + '">' + (diff >= 0 ? 'Cabe no orçamento de ' + brl(E.orc) + ', sobra ~' + brl(diff) : 'Passa ~' + brl(-diff) + ' do orçamento de ' + brl(E.orc) + '. Não há receita de exemplo mais barata que combine') + '</p></div>' +
+      '<div class="barra-acoes"><button class="botao" type="button" data-lista="1">Lista de compras</button><button class="botao botao--2" type="button" data-novas="1">Trocar as não travadas</button></div></div>';
+    if (E.recado) h += '<p class="recado" role="status">' + esc(E.recado) + '</p>';
+    h += '<ul class="dias">';
+    E.semana.forEach((id, i) => {
+      const r = rec(id), tr = E.travadas.has(i), fv = E.favs.has(id);
+      h += '<li class="dia' + (E.anima ? ' entra' : '') + '" style="--i:' + i + '"' + (tr ? ' data-travada' : '') + '>' +
+        '<div class="dia__cab"><span class="disco" role="img" aria-label="Ilustração do prato" style="background:' + disco(r) + '"></span><div><p class="dia__nome">' + DIAS[i] + '</p><h3><button type="button" data-abre="' + i + '">' + esc(r.nome) + '</button></h3></div></div>' +
+        '<p class="meta"><span>' + r.min + ' min</span><span><b>~' + brl(r.custo) + '</b> por porção</span>' + numeros(r) + '</p>' +
+        '<div class="dia__bot"><button class="ic" type="button" data-trava="' + i + '" aria-pressed="' + tr + '" aria-label="Travar ' + DIAS[i].toLowerCase() + '">' + ICONE.trava + (tr ? 'Travada' : 'Travar') + '</button>' +
+        '<button class="ic" type="button" data-fav="' + id + '" aria-pressed="' + fv + '" aria-label="Favoritar ' + esc(r.nome.toLowerCase()) + '">' + ICONE.fav + (fv ? 'Favorita' : 'Favoritar') + '</button>' +
+        '<button class="ic" type="button" data-troca="' + i + '"' + (tr ? ' disabled' : '') + ' aria-label="Trocar a receita de ' + DIAS[i].toLowerCase() + '">' + ICONE.troca + 'Trocar</button></div></li>';
+    });
+    h += '</ul>' + rodape();
+    tela.innerHTML = h;
+    E.anima = false;
+  }
+
+  function rodape() {
+    return '<div class="rodape nao-imprime"><div class="opcoes" role="radiogroup" aria-label="Como ver os números" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))">' + VER.map(([v, t]) => op('ver', v, t, '', E.ver === v)).join('') + '</div>' +
+      '<p class="nota">Sugestão de receitas, não é plano alimentar nem dieta. Para isso, procure um nutricionista. A Concha não substitui nutricionista nem médico.</p>' +
+      '<p class="nota">Preços de exemplo, não são de nenhum mercado. No app, o preço viria da sua última nota fiscal. As kcal e os macros usam valores aproximados por 100 g do alimento cru e podem variar bastante.</p>' +
+      '<p><button class="botao botao--texto" type="button" data-refazer="1">Refazer as perguntas</button><a class="botao botao--texto" href="index.html">Voltar ao protótipo do prato</a></p></div>';
+  }
+
+  const qtd = (k, gr) => {
+    if (k === 'ovo') { const n = Math.max(1, Math.round(gr / 50)); return n + (n > 1 ? ' ovos' : ' ovo') + ' (~' + dez(gr) + ' g)'; }
+    if (gr >= 1000) return (Math.round(gr / 100) / 10).toString().replace('.', ',') + ' kg';
+    return (gr < 20 ? Math.max(1, Math.round(gr)) : Math.round(gr / 5) * 5) + ' g';
+  };
+
+  function telaReceita() {
+    const i = E.receita, r = rec(E.semana[i]), n = porcoes(), fv = E.favs.has(r.id);
+    const quem = E.adultos + (E.adultos > 1 ? ' adultos' : ' adulto') + (E.criancas ? ' e ' + E.criancas + (E.criancas > 1 ? ' crianças' : ' criança') : '');
+    let h = '<p class="nao-imprime" style="margin-bottom:var(--e-4)"><button class="botao botao--texto" type="button" data-semana="1">‹ Voltar para a semana</button></p><div class="receita"><div class="receita__cab">' +
+      '<span class="disco disco--g" role="img" aria-label="Ilustração do prato no lugar da foto" style="background:' + disco(r) + '"></span>' +
+      '<p class="contador">' + DIAS[i] + '</p><h1 id="h">' + esc(r.nome) + '</h1>' +
+      '<p class="meta"><span>' + r.min + ' min</span><span>Para ' + quem + ' (' + fmtPorcoes(n) + (n === 1 ? ' porção' : ' porções') + ')</span><span><b>~' + brl(r.custo * n) + '</b> no total</span></p>';
+    if (E.ver === 'sem') h += '<p>' + esc(composicao(r)) + '</p>';
+    else {
+      h += '<p><b>' + faixa(r.kcal) + '</b> por porção de adulto</p>';
+      if (E.ver === 'macros') h += '<div class="macros"><div><b>' + Math.round(r.p) + ' g</b><span>proteína</span></div><div><b>' + Math.round(r.c) + ' g</b><span>carboidrato</span></div><div><b>' + Math.round(r.g) + ' g</b><span>gordura</span></div></div>';
+    }
+    h += '<div class="barra-acoes nao-imprime"><button class="botao" type="button" data-cozinha="1">Modo cozinha</button><button class="botao botao--2" type="button" data-imprime="1">Imprimir</button>' +
+      '<button class="ic" type="button" data-fav="' + r.id + '" aria-pressed="' + fv + '">' + ICONE.fav + (fv ? 'Favorita' : 'Favoritar') + '</button></div></div>';
+    h += '<div style="display:grid;gap:var(--e-4)"><section class="bloco receita__ing" aria-labelledby="h-ing"><h2 id="h-ing">Ingredientes</h2><ul class="ings">' +
+      r.ing.map(([k, gr]) => '<li style="--sw:' + ING[k][9] + '"><i aria-hidden="true"></i><span>' + esc(ING[k][0]) + '</span><span>' + qtd(k, gr * n) + '</span></li>').join('') + '</ul><p class="nota">Peso do alimento cru. Sal a gosto.</p></section>' +
+      '<section class="bloco" aria-labelledby="h-modo"><h2 id="h-modo">Modo de preparo</h2><ol class="modos">' + r.passos.map((p) => '<li><span>' + esc(p) + '</span></li>').join('') + '</ol></section></div></div>';
+    tela.innerHTML = h + rodape();
+  }
+
+  function telaLista() {
+    const soma = {}, n = porcoes();
+    E.semana.forEach((id) => rec(id).ing.forEach(([k, gr]) => { soma[k] = (soma[k] || 0) + gr * n; }));
+    const total = Object.entries(soma).reduce((s, [k, gr]) => s + ING[k][5] * gr / 1000, 0);
+    const falta = Object.keys(soma).filter((k) => !E.marcados.has(k)).length;
+    let h = '<p class="nao-imprime" style="margin-bottom:var(--e-4)"><button class="botao botao--texto" type="button" data-semana="1">‹ Voltar para a semana</button></p>' +
+      '<div class="semana-topo"><div class="estreita" style="margin:0;gap:var(--e-3)"><h1 id="h">Lista de compras</h1><div class="resumo"><strong>~' + brl(total) + '</strong><span class="nota" aria-live="polite">' + Object.keys(soma).length + ' itens, faltam ' + falta + '</span></div>' +
+      '<p class="nota">Soma das 7 receitas para ' + fmtPorcoes(n) + (n === 1 ? ' porção' : ' porções') + '. Peso do cru; arredonde para as embalagens do mercado. Trocar uma receita muda esta lista.</p></div>' +
+      '<div class="barra-acoes"><button class="botao botao--2" type="button" data-imprime="1">Imprimir</button></div></div><div class="lista">';
+    for (const [sec, nome] of Object.entries(SECOES)) {
+      const its = Object.entries(soma).filter(([k]) => ING[k][6] === sec).sort((a, b) => ING[a[0]][0].localeCompare(ING[b[0]][0], 'pt'));
+      if (!its.length) continue;
+      h += '<section class="bloco" aria-labelledby="s-' + sec + '"><h2 id="s-' + sec + '">' + nome + '</h2><div>' + its.map(([k, gr]) => {
+        const usa = E.semana.filter((id, i, a) => a.indexOf(id) === i && rec(id).ing.some(([x]) => x === k)).length;
+        return '<button class="compra" type="button" role="checkbox" aria-checked="' + E.marcados.has(k) + '" data-marca="' + k + '"><i aria-hidden="true"></i><span>' + esc(ING[k][0]) + ' <b class="num-t">' + qtd(k, gr) + '</b><small>em ' + usa + (usa > 1 ? ' receitas' : ' receita') + '</small></span><span>~' + brl(ING[k][5] * gr / 1000) + '</span></button>';
+      }).join('') + '</div></section>';
+    }
+    tela.innerHTML = h + '</div>' + rodape();
+  }
+
+  /* Modo cozinha */
+  let trava = null;
+  async function abreCozinha() {
+    E.cz = 0; cz.hidden = false; document.body.style.overflow = 'hidden'; desenhaCozinha();
+    try { trava = await navigator.wakeLock?.request('screen'); if (trava) desenhaCozinha(); } catch { trava = null; }
+  }
+  function fechaCozinha() { cz.hidden = true; document.body.style.overflow = ''; try { trava?.release(); } catch {} trava = null; tela.querySelector('[data-cozinha]')?.focus(); }
+  function desenhaCozinha() {
+    const r = rec(E.semana[E.receita]), n = r.passos.length, k = E.cz;
+    cz.innerHTML = '<div class="modo-cozinha__topo"><p class="contador" id="cz-t">' + esc(r.nome) + ', passo ' + (k + 1) + ' de ' + n + '</p><button class="botao botao--2" type="button" data-czsai="1" style="width:auto">Sair</button></div>' +
+      '<div class="modo-cozinha__txt" aria-live="polite"><div class="barra" aria-hidden="true"><i style="width:' + ((k + 1) / n * 100) + '%"></i></div><p>' + esc(r.passos[k]) + '</p>' + (trava ? '<p class="nota">A tela fica acesa enquanto este modo estiver aberto.</p>' : '') + '</div>' +
+      '<div class="modo-cozinha__pe"><button class="botao botao--2" type="button" data-czvai="-1"' + (k ? '' : ' disabled') + '>Anterior</button><button class="botao" type="button" data-czvai="1">' + (k === n - 1 ? 'Terminei' : 'Próximo') + '</button></div>';
+    cz.querySelector('[data-czvai="1"]').focus();
+  }
+
+  function ir(t) { clearTimeout(timer); E.tela = t; desenha(); window.scrollTo({ top: 0 }); document.getElementById('h')?.setAttribute('tabindex', '-1'); document.getElementById('h')?.focus({ preventScroll: true }); }
+  function desenha() {
+    ({ quiz: telaQuiz, preparo: telaPreparo, semana: telaSemana, receita: telaReceita, lista: telaLista })[E.tela]();
+    topo();
+  }
+  function redesenhaFoco(sel) { desenha(); if (sel) tela.querySelector(sel)?.focus(); }
+  const alterna = (arr, v) => { const i = arr.indexOf(v); i < 0 ? arr.push(v) : arr.splice(i, 1); };
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.conta) { E[d.conta] += +d.d; desenha(); return (tela.querySelector('[data-conta="' + d.conta + '"][data-d="' + d.d + '"]:not(:disabled)') || tela.querySelector('[data-conta="' + d.conta + '"]:not(:disabled)'))?.focus(); }
+    if (d.dieta) { E.dieta = d.dieta; return redesenhaFoco('[data-dieta="' + d.dieta + '"]'); }
+    if (d.restr) { alterna(E.restr, d.restr); return redesenhaFoco('[data-restr="' + d.restr + '"]'); }
+    if (d.detesto) { alterna(E.detesto, d.detesto); return redesenhaFoco('[data-detesto="' + d.detesto + '"]'); }
+    if (d.vontade) { E.decide = false; alterna(E.vontade, d.vontade); return redesenhaFoco('[data-vontade="' + d.vontade + '"]'); }
+    if (d.decide) { E.decide = !E.decide; if (E.decide) E.vontade = []; return redesenhaFoco('[data-decide]'); }
+    if (d.apar) { alterna(E.apar, d.apar); return redesenhaFoco('[data-apar="' + d.apar + '"]'); }
+    if (d.ver) { E.ver = d.ver; return redesenhaFoco('[data-ver="' + d.ver + '"]'); }
+    if (d.ir) {
+      const nx = E.passo + +d.ir;
+      if (nx >= PERGUNTAS.length) { E.travadas.clear(); E.semana = []; E.recado = ''; E.anima = true; return ir('preparo'); }
+      E.passo = nx; return ir('quiz');
+    }
+    if (d.trava !== undefined) { const i = +d.trava; E.travadas.has(i) ? E.travadas.delete(i) : E.travadas.add(i); E.recado = E.travadas.has(i) ? DIAS[i] + ' travada: fica igual quando você trocar as outras.' : DIAS[i] + ' destravada.'; return redesenhaFoco('[data-trava="' + i + '"]'); }
+    if (d.fav) { E.favs.has(d.fav) ? E.favs.delete(d.fav) : E.favs.add(d.fav); if (E.tela === 'semana') E.recado = rec(d.fav).nome + (E.favs.has(d.fav) ? ' nas favoritas. Ela tem preferência nas próximas semanas.' : ' saiu das favoritas.'); return redesenhaFoco('[data-fav="' + d.fav + '"]'); }
+    if (d.troca !== undefined) { troca(+d.troca); return redesenhaFoco('[data-troca="' + d.troca + '"]'); }
+    if (d.novas) { const n = 7 - E.travadas.size; montaSemana(); E.recado = n ? n + (n > 1 ? ' receitas trocadas.' : ' receita trocada.') + ' As travadas ficaram.' : 'Todas estão travadas.'; E.anima = true; return redesenhaFoco('[data-novas]'); }
+    if (d.abre !== undefined) { E.receita = +d.abre; return ir('receita'); }
+    if (d.semana) { E.recado = ''; return ir('semana'); }
+    if (d.lista) return ir('lista');
+    if (d.marca) { E.marcados.has(d.marca) ? E.marcados.delete(d.marca) : E.marcados.add(d.marca); return redesenhaFoco('[data-marca="' + d.marca + '"]'); }
+    if (d.imprime) return window.print();
+    if (d.cozinha) return abreCozinha();
+    if (d.czsai) return fechaCozinha();
+    if (d.czvai) { const r = rec(E.semana[E.receita]); const k = E.cz + +d.czvai; if (k >= r.passos.length) return fechaCozinha(); E.cz = k; return desenhaCozinha(); }
+    if (d.refazer) { E.passo = 0; E.recado = ''; return ir('quiz'); }
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target.id !== 'orc') return;
+    E.orc = +e.target.value;
+    const c = base(), media = c.reduce((s, r) => s + r.custo, 0) / c.length * porcoes() * 7, mais = c.reduce((m, r) => Math.min(m, r.custo), Infinity) * porcoes() * 7, folga = E.orc - media;
+    e.target.setAttribute('aria-valuetext', brl(E.orc));
+    document.getElementById('orc-v').textContent = brl(E.orc);
+    document.getElementById('orc-por').textContent = 'Dá ~' + brl(E.orc / (7 * porcoes())) + ' por pessoa em cada refeição.';
+    const s = document.getElementById('orc-selo');
+    s.className = 'selo' + (folga < 0 ? ' selo--alerta' : '');
+    s.textContent = seloOrc(folga, mais);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !cz.hidden) fechaCozinha(); });
+  document.addEventListener('visibilitychange', async () => { if (!cz.hidden && document.visibilityState === 'visible' && trava?.released) { try { trava = await navigator.wakeLock.request('screen'); } catch {} } });
+
+  desenha();
+})();
+</script>
+</body>
+</html>
