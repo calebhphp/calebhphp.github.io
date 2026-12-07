@@ -1,0 +1,10 @@
+{
+  "name": "Amigo secreto",
+  "short_name": "Amigo secreto",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6efe3",
+  "theme_color": "#1f3d33",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
