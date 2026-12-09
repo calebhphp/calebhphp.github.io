@@ -316,7 +316,7 @@ return [
             'title' => 'Tótem de registro, pedidos y fotomatón para stands y eventos',
             'description' => 'Activaciones digitales para stands en congresos y ferias: tótem de registro con consentimiento de privacidad, pedido de comida con cola en el bufé y fotomatón con marco enviado por e-mail.',
             'h1' => 'Un stand lleno y una lista de contactos que vale algo',
-            'intro' => 'En un congreso, el visitante pasa, coge un regalo y desaparece. Una buena activación le da un motivo para pararse, un recuerdo con tu marca y te deja al final del día una lista de contactos que aceptaron recibir novedades. Desde 2021 entrego estos sistemas para stands de laboratorios farmacéuticos multinacionales en grandes congresos médicos de São Paulo, con plazos de evento que no se mueven y soporte en el pabellón hasta el último día.',
+            'intro' => 'En un congreso, el visitante pasa, coge un regalo y desaparece. Una buena activación le da un motivo para pararse, un recuerdo con tu marca y te deja al final del día una lista de contactos que aceptaron recibir novedades. Desde 2018 entrego estos sistemas para stands de laboratorios farmacéuticos multinacionales en grandes congresos médicos de São Paulo, con plazos de evento que no se mueven y soporte en el pabellón hasta el último día.',
             'benefits' => [
                 ['Colas que avanzan', 'El visitante se registra en la tablet, elige el menú y el bufé recibe el pedido en pantalla, con etiqueta impresa.'],
                 ['Una foto que se va con tu marca', 'Fotomatón con el marco del evento. La foto llega al e-mail del visitante en segundos.'],

@@ -316,7 +316,7 @@ return [
             'title' => 'Sign-up Kiosk, Ordering and Photo Booth for Event Booths',
             'description' => 'Digital activations for booths at conferences and trade shows: sign-up kiosk with privacy consent, meal ordering with a buffet queue and a framed photo booth that emails each guest.',
             'h1' => 'A busy booth and a contact list that is actually worth something',
-            'intro' => 'At a conference, visitors walk by, grab a giveaway and disappear. A good activation gives them a reason to stop, a souvenir with your brand, and leaves you with a list of contacts who agreed to hear from you. Since 2021 I have delivered these systems for booths of multinational pharmaceutical companies at large medical congresses in São Paulo, on event deadlines that do not move, with on-site support until the last day.',
+            'intro' => 'At a conference, visitors walk by, grab a giveaway and disappear. A good activation gives them a reason to stop, a souvenir with your brand, and leaves you with a list of contacts who agreed to hear from you. Since 2018 I have delivered these systems for booths of multinational pharmaceutical companies at large medical congresses in São Paulo, on event deadlines that do not move, with on-site support until the last day.',
             'benefits' => [
                 ['A line that moves', 'Visitors sign up on a tablet, pick a combo, and the buffet sees the order on screen with a printed ticket.'],
                 ['A photo that leaves with your brand', 'Photo booth with the event frame. The picture reaches the visitor\'s inbox in seconds.'],

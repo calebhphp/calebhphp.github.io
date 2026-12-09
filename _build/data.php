@@ -328,7 +328,7 @@ return [
             'title' => 'Totem de cadastro, pedidos e cabine de foto para estandes e eventos',
             'description' => 'Ativações digitais para estandes em congressos e feiras: totem de cadastro com consentimento LGPD, pedido de refeição com fila no buffet e cabine de foto com moldura enviada por e-mail.',
             'h1' => 'Estande cheio e uma lista de contatos que vale alguma coisa',
-            'intro' => 'Num congresso, o visitante passa, pega um brinde e some. Uma ativação bem feita dá um motivo para ele parar, deixa uma lembrança com a sua marca e entrega no fim do dia uma lista de contatos que aceitaram receber notícias. Desde 2021 entrego esses sistemas para estandes de laboratórios farmacêuticos multinacionais em grandes congressos médicos de São Paulo, com prazo de evento, que não muda, e suporte no pavilhão até o último dia.',
+            'intro' => 'Num congresso, o visitante passa, pega um brinde e some. Uma ativação bem feita dá um motivo para ele parar, deixa uma lembrança com a sua marca e entrega no fim do dia uma lista de contatos que aceitaram receber notícias. Desde 2018 entrego esses sistemas para estandes de laboratórios farmacêuticos multinacionais em grandes congressos médicos de São Paulo, com prazo de evento, que não muda, e suporte no pavilhão até o último dia.',
             'benefits' => [
                 ['Fila andando', 'O visitante se cadastra no tablet, escolhe o combo e o buffet recebe o pedido na tela, com etiqueta impressa.'],
                 ['Foto que vai embora com a marca', 'Cabine com a moldura do evento. A foto chega no e-mail do visitante em segundos.'],
