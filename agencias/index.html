@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tecnologia para ativações de estande · Matheus Villanova</title>
+<meta name="description" content="Cadastro com LGPD, pedidos com fila e cabine de foto com moldura para estandes. Desenvolvedor sênior em São Paulo, fornecedor de agências e montadoras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0}
+:root{--paper:#f3f0e8;--ink:#151515;--muted:#5c5a55;--line:#cfcabd;--acc:#e2451a}
+body{background:#8d8a83;font:400 10.5pt/1.5 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:297mm;background:var(--paper);margin:10mm auto;padding:16mm 16mm 14mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;position:relative}
+@media print{body{background:none}.pg{margin:0}}
+@media screen and (max-width:820px){.pg{width:100%;height:auto;margin:0 0 8px;padding:28px 20px}.duo,.quad,.tri,.passos{grid-template-columns:1fr!important}h1{font-size:34pt!important}}
+.cab{display:flex;justify-content:space-between;align-items:baseline;font:500 8.5pt "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;padding-bottom:4mm;border-bottom:1.5pt solid var(--ink)}
+.cab b{font-weight:600}
+h1{font:900 46pt/.94 "Archivo",sans-serif;font-stretch:70%;text-transform:uppercase;letter-spacing:-.005em;margin-top:12mm;max-width:16ch}
+h1 em{font-style:normal;color:var(--acc)}
+h2{font:900 26pt/1 "Archivo",sans-serif;font-stretch:72%;text-transform:uppercase;margin-top:9mm}
+h3{font:600 8.5pt "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2.5mm}
+.lead{font-size:13pt;line-height:1.42;max-width:52ch;margin-top:6mm}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:9mm}
+.quad{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm 5mm;margin-top:7mm}.quad>div:first-child{grid-column:1/-1}
+img{display:block;width:100%;height:auto;border:1pt solid var(--ink)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:9mm;border-top:1pt solid var(--line);padding-top:5mm}
+.tri p,.passos p{color:var(--muted);font-size:10pt}
+.tri strong,.passos strong{display:block;font:800 13pt/1.15 "Archivo",sans-serif;font-stretch:85%;margin-bottom:1.5mm;color:var(--ink)}
+.fatos{display:flex;gap:9mm;margin-top:auto;padding-top:6mm;border-top:1.5pt solid var(--ink);font:500 9pt "IBM Plex Mono",monospace}
+.fatos span b{display:block;font:900 20pt/1 "Archivo",sans-serif;font-stretch:72%;margin-bottom:1mm}
+.intro{color:var(--muted);max-width:60ch;margin-top:3mm;font-size:11pt}
+.passos{display:grid;grid-template-columns:1fr 1fr;gap:7mm 10mm;margin-top:8mm}
+.passos div{border-top:1pt solid var(--line);padding-top:4mm}
+.passos i{font:600 9pt "IBM Plex Mono",monospace;font-style:normal;color:var(--acc);display:block;margin-bottom:1.5mm}
+.lista{margin-top:5mm;columns:2;column-gap:10mm;padding-left:4.5mm;font-size:10.5pt}
+.lista li{margin-bottom:2mm;break-inside:avoid}
+.quem{display:grid;grid-template-columns:1fr 1.5fr;gap:10mm;margin-top:8mm;border-top:1.5pt solid var(--ink);padding-top:6mm}
+.cta{margin-top:auto;background:var(--ink);color:var(--paper);padding:8mm;display:flex;justify-content:space-between;align-items:center;gap:8mm}
+.cta p{font:900 20pt/1.02 "Archivo",sans-serif;font-stretch:72%;text-transform:uppercase}
+.cta a{font:600 10pt "IBM Plex Mono",monospace;color:var(--ink);background:var(--paper);padding:3.5mm 5mm;text-decoration:none;white-space:nowrap}
+.nota{font-size:8.5pt;color:var(--muted);margin-top:4mm}
+.pe{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;font:500 7.5pt "IBM Plex Mono",monospace;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<section class="pg">
+  <div class="cab"><b>Matheus Villanova</b><span>Desenvolvedor sênior · São Paulo</span></div>
+  <h1>Totem, cabine de foto e jogo <em>para estande</em></h1>
+  <p class="lead">Desde 2021 desenvolvo e opero esses sistemas em estandes de laboratórios farmacêuticos multinacionais, nos grandes congressos médicos de São Paulo. O sistema chega testado na véspera e eu acompanho a operação até o último dia. A agência apresenta o projeto ao cliente com a assinatura dela.</p>
+  <div class="duo">
+    <img src="img/arena-combos.png" alt="Tela de escolha de combo em tablet, com estoque por item">
+    <img src="img/arena-camera.png" alt="Cabine de foto com contagem regressiva e moldura do evento">
+  </div>
+  <div class="tri">
+    <div><strong>Jogo da memória touch</strong><p>Cadastro, cartas com os produtos da marca e limite de erros, em tela touch.</p></div>
+    <div><strong>Pedido com fila</strong><p>Cardápio que muda por horário, estoque por item, tela para o buffet e etiqueta impressa com a senha.</p></div>
+    <div><strong>Cabine de foto</strong><p>Moldura da marca aplicada na hora. A foto chega no e-mail do visitante em menos de um minuto.</p></div>
+  </div>
+  <div class="fatos">
+    <span><b>8+ anos</b>desenvolvendo sistemas</span>
+    <span><b>Desde 2021</b>em grandes congressos médicos</span>
+    <span><b>Local</b>sem depender da internet do pavilhão</span>
+  </div>
+  <div class="pe"><span>matheusvillanova.com/agencias</span><span>1 / 4</span></div>
+</section>
+
+<section class="pg">
+  <div class="cab"><b>Demonstração 1</b><span>Evento de games e cultura pop</span></div>
+  <h2>Arena Pop 2027, uma feira fictícia</h2>
+  <p class="intro">O sistema com a identidade de um evento inventado para esta demonstração. Num projeto real, entram as cores, a tipografia e as regras da marca do cliente.</p>
+  <div class="quad">
+    <div><h3>Cadastro antes de entrar</h3><img src="img/arena-cadastro.png" alt="Tela de cadastro com nome, e-mail, ingresso e aceites de privacidade"></div>
+    <div><h3>Senha na tela e no painel</h3><img src="img/arena-senha.png" alt="Tela com a senha do pedido em destaque"></div>
+    <div><h3>Operação do balcão</h3><img src="img/arena-buffet.png" alt="Painel do buffet com pedidos na fila, prontos e entregues"></div>
+    <div><h3>Foto com a moldura do evento</h3><img src="img/arena-enviada.png" alt="Confirmação de foto enviada por e-mail"></div>
+  </div>
+  <div class="pe"><span>matheusvillanova.com/agencias</span><span>2 / 4</span></div>
+</section>
+
+<section class="pg">
+  <div class="cab"><b>Demonstração 2</b><span>Congresso médico com patrocínio de laboratório</span></div>
+  <h2>Congresso Vértice de Cardiologia 2027, também fictício</h2>
+  <p class="intro">Tom sóbrio para patrocínio de laboratório. Aviso de privacidade e aceite de comunicação ficam em caixas separadas e o CRM é opcional, como costuma pedir o compliance desse tipo de cliente.</p>
+  <div class="quad">
+    <div><h3>Painel do buffet</h3><img src="img/cardio-buffet.png" alt="Painel com três colunas: na fila, pronto e entregue"></div>
+    <div><h3>Cadastro com consentimento</h3><img src="img/cardio-cadastro.png" alt="Cadastro com campo de CRM opcional e dois aceites separados"></div>
+    <div><h3>Cardápio por horário</h3><img src="img/cardio-combos.png" alt="Escolha de refeição com estoque por opção"></div>
+    <div><h3>Etiqueta térmica</h3><img src="img/cardio-etiqueta.png" alt="Etiqueta impressa com senha, refeição e local de retirada"></div>
+  </div>
+  <div class="pe"><span>matheusvillanova.com/agencias</span><span>3 / 4</span></div>
+</section>
+
+<section class="pg">
+  <div class="cab"><b>Parceria</b><span>Como funciona com agência e montadora</span></div>
+  <h2>Como trabalho com agências e montadoras</h2>
+  <div class="passos">
+    <div><i>01 · briefing</i><strong>Uma conversa de 15 minutos</strong><p>Evento, dias, público esperado e o que a marca quer levar de volta. Saio com o escopo fechado.</p></div>
+    <div><i>02 · montagem</i><strong>Sistema com a marca do cliente</strong><p>Telas, moldura, cardápio e regras de cadastro. Em cerca de 10 dias, com link para você aprovar antes.</p></div>
+    <div><i>03 · evento</i><strong>Teste na véspera e suporte no dia</strong><p>Treino a equipe do estande antes da abertura e fico de plantão, presencial ou remoto.</p></div>
+    <div><i>04 · entrega</i><strong>Relatório e planilha</strong><p>Cadastros, aceites, pedidos por horário e fotos enviadas. Os dados ficam com o cliente final.</p></div>
+  </div>
+  <h3 style="margin-top:9mm">O que a agência recebe</h3>
+  <ul class="lista">
+    <li>Preço fechado por evento, antes de começar</li>
+    <li>Sem a minha marca nas telas</li>
+    <li>Sistema que roda em notebook local</li>
+    <li>Desconto na montagem a partir do segundo evento</li>
+    <li>Integração com o CRM do cliente, quando precisar</li>
+    <li>Um só contato, do briefing ao relatório</li>
+  </ul>
+  <div class="quem">
+    <h3>Quem faz</h3>
+    <p>Sou desenvolvedor full stack há mais de 8 anos. Desde 2021 faço sistemas de estande para laboratórios farmacêuticos multinacionais em congressos médicos. Construí sozinho o sistema de gestão de uma empresa de saúde ocupacional e trabalhei dois anos em remoto para uma empresa de tecnologia alemã. Hoje também integro IA aos sistemas, como relatórios automáticos e atendimento no WhatsApp. Procuro poucas agências para trabalhar junto o ano todo.</p>
+  </div>
+  <div class="cta"><p>Tem um evento em 2027? Vamos conversar.</p><a href="https://matheusvillanova.com/#contato">matheusvillanova.com</a></div>
+  <p class="nota">As telas deste material usam eventos fictícios. Nenhuma marca de cliente aparece aqui.</p>
+  <div class="pe"><span>matheusvillanova.com/agencias</span><span>4 / 4</span></div>
+</section>
+
+</body>
+</html>
