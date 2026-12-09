@@ -4,86 +4,621 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Sistemas para estandes e ativações de evento · Matheus Villanova</title>
-<meta name="description" content="Totem de pedido, cabine de foto e jogo em tela touch para estandes. Desenvolvedor em São Paulo, trabalhando com agências e montadoras desde 2018.">
+<title>Software para estande de evento · Matheus Villanova</title>
+<meta name="description" content="Totem de pedido de refeição, cabine de foto e jogo da memória em tela touch para estandes. Desenvolvedor em São Paulo, trabalhando em white label com agências e montadoras desde 2018.">
+<meta name="theme-color" content="#0f1311">
 <link rel="icon" href="../assets/favicon.svg">
-<link rel="stylesheet" href="pdf.css">
+<link rel="stylesheet" href="pdf.css" media="print" id="pcss">
+<style media="screen" id="scss">
+@font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../assets/fonts/manrope.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(../assets/fonts/jetbrains-mono.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@property --ac{syntax:"<color>";inherits:true;initial-value:#6fd6b4}
+:root{--band:#0f1311;--band2:#181e1b;--on:#ede6d3;--on-m:#b9b4a2;--paper:#f5f6f5;--surface:#fff;--text:#111613;--muted:#4c5650;--line:#d6dad7;--brass:#e0b25a;--ink:#161a17;--link:#6d4c0e}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.6 "Manrope",system-ui,sans-serif;color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+.print{display:none}
+.wrap{max-width:1248px;margin:0 auto;padding-inline:clamp(20px,4vw,48px)}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2.1rem,3.7vw,3.1rem)}
+h2{font-size:clamp(1.75rem,3vw,2.5rem)}
+h3{font-size:1.2rem;letter-spacing:-.01em;line-height:1.25}
+p{max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--brass);color:var(--ink);padding:10px 14px;border-radius:8px;font-weight:700;z-index:10}
+.skip:focus{top:12px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border-radius:10px;font:700 1rem/1 "Manrope",sans-serif;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .16s cubic-bezier(.2,.7,.3,1),background-color .16s,border-color .16s}
+.btn svg{width:18px;height:18px;transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+.btn:hover{transform:translateY(-2px)}
+.btn:hover svg{transform:translateX(3px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-p{background:var(--brass);color:var(--ink)}
+.btn-p:hover{background:#ecc377}
+.btn-s{border-color:currentColor;color:inherit;background:transparent}
+.dark .btn-s:hover{background:rgba(237,230,211,.08)}
+.light .btn-s:hover{background:rgba(17,22,19,.06)}
+
+/* abas */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;font:600 .94rem/1 "Manrope",sans-serif;cursor:pointer;transition:background-color .16s,border-color .16s,color .16s,transform .16s}
+.tab:hover{border-color:currentColor}
+.tab:active{transform:scale(.96)}
+.light .tab[aria-selected=true],.light .tab[aria-pressed=true]{background:var(--text);border-color:var(--text);color:#fff}
+.dark .tab{border-color:rgba(237,230,211,.28)}
+.dark .tab[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:var(--ink)}
+
+/* aparelhos */
+.dev{position:relative;background:#191c1b;padding:2.2%;border-radius:clamp(12px,2.4vw,22px);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 30px 60px -24px rgba(0,0,0,.6),0 8px 18px -8px rgba(0,0,0,.4)}
+.dev::before{content:"";position:absolute;left:50%;top:1.1%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#3b4240}
+.scr{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:clamp(4px,.8vw,8px);background:#0a0c0b}
+.scr img{width:100%;height:100%;object-fit:cover}
+.dev.tv,.dev[data-kind=tv]{padding:1%;border-radius:6px;background:#0a0b0b}
+.dev.tv::before,.dev[data-kind=tv]::before{display:none}
+.dev.tv .scr,.dev[data-kind=tv] .scr{aspect-ratio:16/9;border-radius:2px}
+.dev[data-kind=tv]::after{content:"";position:absolute;left:50%;top:100%;width:22%;height:14px;margin-left:-11%;background:linear-gradient(#0a0b0b,#2a2f2d);clip-path:polygon(32% 0,68% 0,100% 100%,0 100%)}
+.dev[data-kind=tall] .scr{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dev[data-kind=tall] .scr img{height:auto;object-fit:initial}
+
+/* cabeçalho + hero */
+.dark{background:var(--band);color:var(--on)}
+.hero{--ac:#6fd6b4;transition:--ac .6s;position:relative;overflow:hidden;min-height:min(100svh,920px);display:flex;flex-direction:column}
+.hero[data-n=games]{--ac:#ffd60a}.hero[data-n=tech]{--ac:#ff7a4d}.hero[data-n=canhamo]{--ac:#e0b25a}
+.hero::before{content:"";position:absolute;right:-12%;top:8%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 26%,transparent),transparent);pointer-events:none}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px}
+.brand{display:flex;align-items:center;gap:12px;font:600 1.02rem "Space Grotesk",sans-serif;text-decoration:none}
+.brand img{width:34px;height:34px}
+.nav{display:flex;align-items:center;gap:6px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:600;font-size:.95rem;color:var(--on-m);background:linear-gradient(currentColor,currentColor) no-repeat 12px 78%/0 1.5px;transition:color .16s,background-size .25s}
+.nav a:hover{color:var(--on);background-size:calc(100% - 24px) 1.5px}
+.hero-in{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(20px,4vh,48px) clamp(40px,7vh,80px)}
+.hero p.sub{margin-top:22px;font-size:1.14rem;color:var(--on-m);max-width:46ch}
+.hero p.sub b{color:var(--on);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.pick{margin-bottom:22px}
+.hero .wrap{width:100%}
+.pick-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.pick-h span{font-weight:600;font-size:.95rem}
+.pause{min-height:44px;padding:0 4px;background:none;border:0;color:var(--on-m);font:600 .88rem "Manrope",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.pause:hover{color:var(--on)}
+#cena{margin-top:14px;font-size:.95rem;color:var(--on-m);min-height:3.2em;max-width:none}
+#cena b{color:var(--ac);font-weight:600}
+.stage{position:relative;aspect-ratio:100/67}
+.stage .dev{position:absolute}
+.stage .scr img{position:absolute;inset:0;opacity:0;transition:opacity .7s}
+.stage .scr img.on{opacity:1}
+.s-tv{width:82%;right:0;top:0}
+.s-a{width:47%;left:0;bottom:0;z-index:2}
+.s-b{width:34%;right:4%;bottom:3%;z-index:1}
+.egg-dot{position:absolute;left:50%;top:-8px;width:44px;height:44px;margin-left:-22px;background:none;border:0;z-index:3;cursor:default;-webkit-tap-highlight-color:transparent}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero [data-enter]{animation:up .8s cubic-bezier(.2,.7,.2,1) both}
+.s-a[data-enter]{animation-delay:.12s}.s-b[data-enter]{animation-delay:.22s}
+
+/* seções */
+.sec{padding-block:clamp(64px,10vh,112px)}
+.light{background:var(--paper)}
+.light.alt{background:var(--surface)}
+.intro{max-width:780px;margin-bottom:clamp(8px,2vh,20px)}
+.lead-in{padding-bottom:0}.lead-in .intro{margin-bottom:0}.after-lead{padding-top:clamp(40px,6vh,64px)}
+.intro p{margin-top:16px;font-size:1.1rem;color:var(--muted)}
+.px{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:start}
+.px-t p{margin-top:16px;color:var(--muted)}
+.px-t p.lead{color:var(--text);font-size:1.1rem}
+.facts{list-style:none;padding:0;margin-top:22px;border-top:1px solid var(--line)}
+.facts li{padding:12px 0;border-bottom:1px solid var(--line);font-size:.98rem}
+.px-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.theme{display:flex;gap:6px;align-items:center}
+.theme>span{font-size:.84rem;color:var(--muted);margin-right:4px}
+.theme .tab{font-size:.84rem;padding:0 13px}
+.px-note{font-size:.95rem;color:var(--muted);min-height:3.2em;margin-bottom:12px;max-width:none}
+.px-note b{color:var(--text);font-weight:700}
+.devbox{aspect-ratio:16/10.9}
+.px .dev{transition:padding .25s,border-radius .25s}
+.px .scr img{transition:opacity .22s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.px .scr img.sw{opacity:0}
+.px .dev:not([data-kind=tall]):hover .scr img{transform:scale(1.02)}
+
+/* um dia no estande */
+.day{--ac:#e0b25a}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px;position:relative}
+.rail::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:rgba(237,230,211,.18)}
+.rail::after{content:"";position:absolute;left:0;top:9px;height:2px;width:calc(var(--i,0)*25% + 10px);background:var(--ac);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.stop{position:relative;z-index:1;text-align:left;background:none;border:0;color:var(--on-m);font:600 1rem "Space Grotesk",sans-serif;padding:34px 12px 10px 0;min-height:44px;cursor:pointer;transition:color .16s}
+.stop::before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--band);border:2px solid rgba(237,230,211,.4);transition:background-color .2s,border-color .2s,transform .2s}
+.stop:hover{color:var(--on)}.stop:hover::before{transform:scale(1.15)}
+.stop[aria-selected=true]{color:var(--on)}
+.stop[aria-selected=true]::before,.stop.done::before{background:var(--ac);border-color:var(--ac)}
+.stop small{display:block;font:400 .82rem "JetBrains Mono",monospace;color:var(--on-m);margin-bottom:2px}
+.dpanel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center;margin-top:36px}
+.dpanel[hidden]{display:none}
+.dpanel p{color:var(--on-m);margin-top:14px}
+.dpanel p:first-of-type{color:var(--on);font-size:1.1rem}
+
+/* IA + trabalho */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:36px;border-top:1px solid var(--line)}
+.three>div{padding:24px 28px 8px 0;border-right:1px solid var(--line)}
+.three>div+div{padding-left:28px}
+.three>div:last-child{border-right:0}
+.three p{margin-top:10px;color:var(--muted);font-size:.98rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px)}
+.two p{margin-top:16px;color:var(--muted)}
+.close{text-align:left}
+.close h2{font-size:clamp(2rem,4.4vw,3.4rem)}
+.close p{margin-top:18px;font-size:1.14rem;color:var(--on-m)}
+.foot{align-items:center;border-top:1px solid rgba(237,230,211,.16);margin-top:clamp(48px,8vh,88px);padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:.9rem;color:var(--on-m)}
+.foot a{display:inline-flex;align-items:center;min-height:44px}
+
+/* segredo */
+dialog{border:0;padding:0;border-radius:16px;background:var(--band);color:var(--on);max-width:min(92vw,620px);box-shadow:0 40px 80px -20px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(8,10,9,.72)}
+dialog img{width:100%;height:auto;border-radius:16px 16px 0 0}
+dialog div{padding:22px 24px 24px}
+dialog p{color:var(--on-m);margin:8px 0 18px;font-size:.98rem}
+
+@media (max-width:900px){
+  .hero{min-height:0}
+  .hero-in,.px,.dpanel,.two{grid-template-columns:minmax(0,1fr)}
+  .nav a:not(.keep){display:none}
+  .three{grid-template-columns:1fr}
+  .three>div,.three>div+div{padding:20px 0 12px;border-right:0;border-bottom:1px solid var(--line)}
+  .btn{flex:1 1 100%}
+  .tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*clamp(20px,4vw,48px));padding-inline:clamp(20px,4vw,48px);padding-block:4px;scrollbar-width:none}
+  .tab{flex:none}
+  .px-bar{display:block}
+  .theme{margin-top:10px}
+  .stop{font-size:.88rem;padding-right:6px}
+  .stop small{font-size:.7rem}
+  #cena{min-height:6.4em}
+  .hero-in{gap:36px}
+  .hero-in>*,.px>*,.two>*,.dpanel>*{min-width:0}
+  html,body{overflow-x:clip}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
+<a class="skip" href="#sistemas">Pular para os sistemas</a>
 
-<section class="pg">
-  <div class="top" style="margin-bottom:7mm"><span class="me"><img src="../assets/logo.svg" alt="">Matheus Villanova</span><span>matheusvillanova.com</span></div>
-  <h1>Sistemas para estandes e ativações de evento</h1>
-  <p class="lead">Desde 2018 eu desenvolvo o que roda nas telas de um estande: totem de pedido, cabine de foto, jogo em tela touch. Comecei como líder técnico de uma produtora digital de São Paulo, em projetos para grandes laboratórios farmacêuticos em congressos médicos. Hoje faço esse trabalho por conta própria, junto com agências e montadoras.</p>
-  <figure class="hero"><img src="img/v2/kiosk-menu-cardio.png" alt="Tela de escolha de refeição em um totem, com filtros de restrição alimentar e um item esgotado"><figcaption>Totem de pedido de refeição, na versão para congresso médico. O item esgotado aparece riscado e o que está acabando avisa.</figcaption></figure>
-  <div class="shots3">
-    <figure><img src="img/v2/photo-booth-camera-arena.png" alt="Cabine de foto com contagem regressiva e moldura do evento"><figcaption>Cabine de foto com a moldura do evento.</figcaption></figure>
-    <figure><img src="img/v2/memory-game-board-vertice.png" alt="Jogo da memória em andamento, com contador de erros e tempo"><figcaption>Jogo da memória com o conteúdo da marca.</figcaption></figure>
-    <figure><div class="crop" style="height:36.5mm"><img src="img/v2/kiosk-buffet-cardio.png" alt="Tela do balcão com a fila de pedidos"></div><figcaption>Tela do balcão, com a fila de pedidos.</figcaption></figure>
+<div class="web">
+<header class="hero dark" data-n="saude">
+  <div class="wrap top">
+    <a class="brand" href="https://matheusvillanova.com/"><img src="../assets/logo.svg" alt="" width="34" height="34">Matheus Villanova</a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#sistemas">Sistemas</a>
+      <a href="#dia">Um dia no estande</a>
+      <a href="#ia">IA</a>
+      <a class="keep" href="#contato">Contato</a>
+    </nav>
   </div>
-  <p class="note" style="margin-top:3mm;max-width:none">As telas deste material são dos sistemas funcionando. Os dois eventos que aparecem nelas, um congresso de cardiologia e uma feira de cultura pop, foram inventados para a demonstração. Não mostro marca de cliente sem autorização.</p>
+  <div class="wrap hero-in">
+    <div>
+      <h1 data-enter>Software para estande de evento, com a marca do seu cliente</h1>
+      <p class="sub" data-enter>Totem de pedido de refeição, cabine de foto e jogo da memória em tela touch. <b>Faço isso desde 2018</b>, para agências e montadoras. As telas saem sem o meu nome.</p>
+      <div class="cta" data-enter>
+        <a class="btn btn-p" href="https://matheusvillanova.com/#contato">Falar sobre um evento <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-s" href="#sistemas">Ver os três sistemas</a>
+      </div>
+    </div>
+    <div class="right">
+      <div class="pick">
+        <div class="pick-h"><span id="pick-l">Troque a feira e veja o estande mudar</span><button class="pause" type="button" id="pause" hidden>Pausar</button></div>
+        <div class="tabs" role="tablist" aria-labelledby="pick-l" id="nichos">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="palco" data-n="saude">Saúde</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="palco" tabindex="-1" data-n="games">Games e cultura pop</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="palco" tabindex="-1" data-n="tech">Tecnologia</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="palco" tabindex="-1" data-n="canhamo">Cânhamo</button>
+        </div>
+        <p id="cena"><b>Congresso médico.</b> Pedido de refeição do Congresso Vértice de Cardiologia, com a senha chamada na TV, e o jogo de pares do Simpósio Aurora de Dermatologia.</p>
+      </div>
+    <div class="stage" id="palco" role="tabpanel" aria-label="Três telas do estande no tema escolhido">
+      <div class="dev tv s-tv" data-enter><div class="scr">
+        <img class="on" src="img/v3/kiosk-call-screen-cardio.webp" width="1920" height="1080" alt="TV do estande com as senhas em preparo e as senhas prontas, em verde e branco" data-n="saude">
+        <img data-src="img/v3/photo-wall-arena.webp" width="1920" height="1080" alt="Telão com as fotos da cabine em estilo de história em quadrinhos" data-n="games">
+        <img data-src="img/v3/kiosk-call-screen-orbita.webp" width="1920" height="1080" alt="A mesma TV de senhas em tema escuro com laranja" data-n="tech">
+        <img data-src="img/v3/photo-wall-canhamo.webp" width="1920" height="1080" alt="Telão de retratos com moldura botânica em verde escuro" data-n="canhamo">
+      </div></div>
+      <div class="dev s-a" data-enter><button class="egg-dot" type="button" tabindex="-1" aria-hidden="true" id="dot"></button><div class="scr">
+        <img class="on" src="img/v3/kiosk-menu-cardio.webp" width="1280" height="800" alt="Tablet com a escolha do combo de almoço e filtros de restrição alimentar" data-n="saude">
+        <img data-src="img/v3/photo-countdown-arena.webp" width="1280" height="800" alt="Tablet da cabine de foto com contagem regressiva e moldura de quadrinhos" data-n="games">
+        <img data-src="img/v3/kiosk-menu-orbita.webp" width="1280" height="800" alt="A mesma escolha de combo em tema escuro com laranja" data-n="tech">
+        <img data-src="img/v3/photo-attract-canhamo.webp" width="1280" height="800" alt="Tablet convidando para um retrato com a moldura da feira" data-n="canhamo">
+      </div></div>
+      <div class="dev s-b" data-enter><div class="scr">
+        <img class="on" src="img/v3/memory-board-aurora.webp" width="1280" height="800" alt="Jogo da memória com cartas sobre cuidados com a pele" data-n="saude">
+        <img data-src="img/v3/memory-board-pixel.webp" width="1280" height="800" alt="Jogo da memória em pixel art, rosa e verde neon" data-n="games">
+        <img data-src="img/v3/kiosk-confirmation-orbita.webp" width="1280" height="800" alt="Tela de pedido feito com a senha 445" data-n="tech">
+        <img data-src="img/v3/photo-review.webp" width="1280" height="800" alt="Tela para conferir o retrato antes de enviar por e-mail" data-n="canhamo">
+      </div></div>
+    </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="sec light alt lead-in" id="sistemas">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Três sistemas que nasceram em estande de congresso</h2>
+      <p>A primeira versão de cada um rodou em congresso médico. Estas são as versões que refiz depois, sem marca de ninguém. Toque nas etapas para ver as telas e troque o evento para ver o tema mudar. Os seis eventos são inventados: não mostro marca de cliente.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec light alt after-lead" aria-labelledby="h-kiosk">
+  <div class="wrap px" data-ev-a="Congresso Vértice de Cardiologia 2027" data-ev-b="Órbita Tech Summit 2027" data-name="LunchBox">
+    <div class="px-t">
+      <h2 id="h-kiosk">LunchBox, o pedido de refeição do estande</h2>
+      <p class="lead">O visitante se cadastra no tablet, escolhe o combo daquele horário e sai com uma senha. O balcão trabalha numa tela só dele. A TV chama quem já pode retirar.</p>
+      <ul class="facts">
+        <li>O cardápio muda por faixa de horário, e cada combo avisa se é vegetariano, vegano, sem glúten ou sem lactose.</li>
+        <li>O que esgotou continua na tela, riscado. O que está acabando avisa.</li>
+        <li>Se o tablet perder a rede, guarda o pedido e reenvia sozinho, sem duplicar.</li>
+        <li>O patrocinador vê números somados: pedidos por hora, horário de pico, o que sobrou.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="px-bar">
+        <div class="tabs" role="tablist" aria-label="Telas do LunchBox">
+          <button class="tab" role="tab" aria-selected="true" data-a="kiosk-attract-cardio" data-b="kiosk-attract-orbita" data-note="É o que fica na tela enquanto ninguém toca.">Chamada</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="kiosk-menu-cardio" data-b="kiosk-menu-orbita" data-note="Combos do horário, filtro de restrição alimentar e um item esgotado.">Cardápio</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="kiosk-confirmation-cardio" data-b="kiosk-confirmation-orbita" data-note="O visitante sai com um número. Em 15 segundos a tela volta ao início.">Senha</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-kind="tv" data-a="kiosk-call-screen-cardio" data-b="kiosk-call-screen-orbita" data-note="Duas colunas, preparando e pronto. Só senhas, nenhum nome.">TV</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-kind="tall" data-a="kiosk-buffet-cardio" data-b="kiosk-buffet-orbita" data-note="Fila, estoque do horário e etiqueta de cada pedido. Role a tela para ver tudo.">Balcão</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-kind="tall" data-a="kiosk-dashboard-cardio" data-note="O painel do patrocinador. Role a tela para ver o relatório e o estoque.">Painel</button>
+        </div>
+        <div class="theme" role="group" aria-label="Evento do LunchBox"><span aria-hidden="true">Evento</span>
+          <button class="tab" type="button" aria-pressed="true" data-t="a">Vértice</button>
+          <button class="tab" type="button" aria-pressed="false" data-t="b">Órbita</button>
+        </div>
+      </div>
+      <p class="px-note" aria-live="polite"><b>Congresso Vértice de Cardiologia 2027.</b> É o que fica na tela enquanto ninguém toca.</p>
+      <div class="devbox"><div class="dev" data-kind="tablet"><div class="scr"><img src="img/v3/kiosk-attract-cardio.webp" width="1280" height="800" loading="lazy" alt="LunchBox, tela Chamada, Congresso Vértice de Cardiologia 2027"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec light" aria-labelledby="h-photo">
+  <div class="wrap px" data-ev-a="Arena Pop 2027" data-ev-b="Expo Cânhamo Brasil 2027" data-name="Cabine de foto">
+    <div class="px-t">
+      <h2 id="h-photo">Cabine de foto com a moldura do evento</h2>
+      <p class="lead">O visitante faz a pose, confere, repete se não gostar e recebe a foto por e-mail. Quem autorizar aparece também no telão, sem nome.</p>
+      <ul class="facts">
+        <li>O cadastro tem três aceites separados: receber a foto, aparecer no telão e receber contato.</li>
+        <li>Cada pessoa pode repetir a foto até três vezes.</li>
+        <li>Se o estande tem fotógrafo, ele envia as fotos da câmera dele e liga cada uma ao visitante pelo código de quatro caracteres da tela.</li>
+        <li>A equipe aprova ou barra cada foto antes do telão, e pode desfazer depois.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="px-bar">
+        <div class="tabs" role="tablist" aria-label="Telas da cabine de foto">
+          <button class="tab" role="tab" aria-selected="true" data-a="photo-attract-arena" data-b="photo-attract-canhamo" data-note="O convite. O fundo reage ao dedo de quem passa.">Chamada</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="photo-countdown-arena" data-b="photo-countdown-canhamo" data-note="Três segundos de contagem, com o código do visitante no canto.">Contagem</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-b="photo-review" data-note="Enviar ou tirar outra. A tela diz quantas repetições restam.">Conferir</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="photo-sent" data-note="Foto enviada. O e-mail aparece mascarado na tela.">Enviada</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-kind="tv" data-a="photo-wall-arena" data-b="photo-wall-canhamo" data-note="O telão do estande. A foto nova ocupa o quadro grande.">Telão</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-b="photo-photographer" data-note="O fotógrafo busca o visitante pelo nome ou pelo código e envia a foto.">Fotógrafo</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="photo-moderation-queue" data-note="A fila de aprovação do telão, com aprovar e rejeitar em cada foto.">Aprovação</button>
+        </div>
+        <div class="theme" role="group" aria-label="Evento da cabine de foto"><span aria-hidden="true">Evento</span>
+          <button class="tab" type="button" aria-pressed="true" data-t="a">Arena Pop</button>
+          <button class="tab" type="button" aria-pressed="false" data-t="b">Expo Cânhamo</button>
+        </div>
+      </div>
+      <p class="px-note" aria-live="polite"><b>Arena Pop 2027.</b> O convite. O fundo reage ao dedo de quem passa.</p>
+      <div class="devbox"><div class="dev" data-kind="tablet"><div class="scr"><img src="img/v3/photo-attract-arena.webp" width="1280" height="800" loading="lazy" alt="Cabine de foto, tela Chamada, Arena Pop 2027"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec light alt" aria-labelledby="h-mem">
+  <div class="wrap px" data-ev-a="Simpósio Aurora de Dermatologia 2027" data-ev-b="Pixel Play Festival 2027" data-name="Jogo da memória">
+    <div class="px-t">
+      <h2 id="h-mem">Jogo da memória em tela touch</h2>
+      <p class="lead">Cadastro, tabuleiro, relógio e limite de erros. As cartas levam o conteúdo que a marca quer fixar, e cada par encontrado deixa a mensagem aberta ao lado do tabuleiro.</p>
+      <ul class="facts">
+        <li>O ranking do dia mostra primeiro nome e inicial. E-mail nunca aparece em tela.</li>
+        <li>A partida termina com uma pergunta bônus sobre o conteúdo.</li>
+        <li>A equipe acompanha as partidas por hora e o par que mais gera erro.</li>
+        <li>A planilha exportada traz só quem aceitou receber contato.</li>
+      </ul>
+      <p>Os três sistemas têm brincadeiras escondidas para o visitante achar. Esta página também tem uma, e as setas do teclado ajudam.</p>
+    </div>
+    <div>
+      <div class="px-bar">
+        <div class="tabs" role="tablist" aria-label="Telas do jogo da memória">
+          <button class="tab" role="tab" aria-selected="true" data-a="memory-attract-aurora" data-b="memory-attract-pixel" data-note="O convite, com os melhores do dia no rodapé.">Chamada</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="memory-board-aurora" data-b="memory-board-pixel" data-note="Partida no meio: três pares, dois erros de seis e as mensagens abertas ao lado.">Tabuleiro</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="memory-win-aurora" data-b="memory-win-pixel" data-note="Pontuação, posição do dia e a pergunta bônus.">Vitória</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-b="memory-leaderboard" data-note="O ranking de hoje. Recomeça todo dia.">Ranking</button>
+          <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-a="memory-ai-card-generator" data-note="Bastidores: cartas propostas a partir do material aprovado, na fila de revisão.">Cartas com IA</button>
+        </div>
+        <div class="theme" role="group" aria-label="Evento do jogo da memória"><span aria-hidden="true">Evento</span>
+          <button class="tab" type="button" aria-pressed="true" data-t="a">Aurora</button>
+          <button class="tab" type="button" aria-pressed="false" data-t="b">Pixel Play</button>
+        </div>
+      </div>
+      <p class="px-note" aria-live="polite"><b>Simpósio Aurora de Dermatologia 2027.</b> O convite, com os melhores do dia no rodapé.</p>
+      <div class="devbox"><div class="dev" data-kind="tablet"><div class="scr"><img src="img/v3/memory-attract-aurora.webp" width="1280" height="800" loading="lazy" alt="Jogo da memória, tela Chamada, Simpósio Aurora de Dermatologia 2027"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark day" id="dia">
+  <div class="wrap">
+    <h2>Um dia no estande</h2>
+    <div class="rail" role="tablist" aria-label="Momentos do dia" id="rail">
+      <button class="stop" role="tab" aria-selected="true" aria-controls="d0" id="t0"><small class="mono">01</small>Véspera</button>
+      <button class="stop" role="tab" aria-selected="false" aria-controls="d1" id="t1" tabindex="-1"><small class="mono">02</small>Abertura</button>
+      <button class="stop" role="tab" aria-selected="false" aria-controls="d2" id="t2" tabindex="-1"><small class="mono">03</small>Pico do almoço</button>
+      <button class="stop" role="tab" aria-selected="false" aria-controls="d3" id="t3" tabindex="-1"><small class="mono">04</small>Fim do dia</button>
+    </div>
+    <div class="dpanel" role="tabpanel" id="d0" aria-labelledby="t0">
+      <div>
+        <h3>Instalação e teste</h3>
+        <p>Instalo o sistema no notebook que fica dentro do estande e ligo os tablets e a TV na rede local.</p>
+        <p>Testo com o equipamento que vai ser usado no dia, impressora de etiqueta incluída. Prefiro achar o problema nessa hora, com o pavilhão vazio.</p>
+      </div>
+      <div class="dev" data-kind="tall"><div class="scr" tabindex="0" aria-label="Tela do balcão, rolável"><img src="img/v3/kiosk-buffet-cardio.webp" width="1280" height="1300" loading="lazy" alt="Tela do balcão com a fila de pedidos, os prontos para retirar e o estoque do horário"></div></div>
+    </div>
+    <div class="dpanel" role="tabpanel" id="d1" aria-labelledby="t1" hidden>
+      <div>
+        <h3>As portas abrem</h3>
+        <p>As telas ficam no convite até alguém tocar. O cadastro pede o aceite de privacidade e, numa caixa separada, o aceite de contato.</p>
+        <p>Depois de um minuto sem toque, a tela avisa e volta ao início para a próxima pessoa.</p>
+      </div>
+      <div class="dev" data-kind="tablet"><div class="scr"><img src="img/v3/kiosk-attract-orbita.webp" width="1280" height="800" loading="lazy" alt="Tablet no convite: Recarregue entre uma talk e outra, com o botão Toque para pedir"></div></div>
+    </div>
+    <div class="dpanel" role="tabpanel" id="d2" aria-labelledby="t2" hidden>
+      <div>
+        <h3>A fila cresce</h3>
+        <p>O balcão marca o que ficou pronto e a TV chama a senha. Quando um combo acaba, ele trava na hora em todos os tablets.</p>
+        <p>O sistema roda na rede do próprio estande. Se um tablet perder a conexão, guarda os pedidos e reenvia quando ela volta.</p>
+      </div>
+      <div class="dev" data-kind="tv"><div class="scr"><img src="img/v3/kiosk-call-screen-orbita.webp" width="1920" height="1080" loading="lazy" alt="TV com cinco senhas em preparo e quatro prontas para retirar"></div></div>
+    </div>
+    <div class="dpanel" role="tabpanel" id="d3" aria-labelledby="t3" hidden>
+      <div>
+        <h3>O que a agência leva</h3>
+        <p>A planilha de cadastros com os aceites e o painel do dia: pedidos por hora, horário de pico, o que esgotou e o que sobrou.</p>
+        <p>Com a IA ligada, sai também um relatório escrito a partir desses números. Os dados são do cliente final.</p>
+      </div>
+      <div class="dev" data-kind="tall"><div class="scr" tabindex="0" aria-label="Painel do patrocinador, rolável"><img src="img/v3/kiosk-dashboard-cardio.webp" width="1280" height="2640" loading="lazy" alt="Painel do patrocinador com totais, gráfico de pedidos por hora e combos mais pedidos"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec light" id="ia">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Onde a IA entra</h2>
+      <p>Em três lugares. Ela só roda quando alguém liga, e os três sistemas funcionam inteiros sem ela.</p>
+    </div>
+    <div class="three">
+      <div><h3>Relatório do evento</h3><p>Escrito a partir dos números somados: pedidos por hora, pico, o que esgotou. Nome e e-mail de visitante não entram no texto.</p></div>
+      <div><h3>Cartas do jogo</h3><p>A IA lê o material que o cliente já aprovou e propõe os pares, cada um com o trecho de onde saiu. Nenhuma carta vai para a tela antes de uma pessoa aprovar.</p></div>
+      <div><h3>Fotos do telão</h3><p>Uma checagem automática antes de a foto aparecer. A equipe pode aprovar, barrar ou desfazer qualquer decisão, inclusive a da máquina.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec light alt">
+  <div class="wrap two">
+    <div>
+      <h2>Como eu entro no seu projeto</h2>
+      <p>Trabalho em white label. As telas levam a marca do cliente, o sistema entra na proposta da agência e o meu nome não aparece no estande.</p>
+      <p>Cores, fontes, textos e regras da marca entram como um tema. Foi assim que fiz as versões que você trocou lá em cima. O sistema é o mesmo e só o tema muda.</p>
+    </div>
+    <div>
+      <h2>Quem faz</h2>
+      <p>Sou o Matheus, desenvolvedor em São Paulo. De 2018 a 2022 fui líder técnico de um estúdio digital daqui, em projetos para grandes farmacêuticas em congressos médicos: totem de pedido de refeição, cabine de foto com moldura, jogo da memória e cadastro de visitante.</p>
+      <p>Depois trabalhei mais de dois anos em remoto para uma empresa de tecnologia de Hamburgo e construí sozinho o sistema de gestão de uma empresa de saúde ocupacional.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="dark" id="contato">
+  <div class="wrap">
+    <div class="sec close" style="padding-bottom:0">
+      <h2>Tem estande em 2027?</h2>
+      <p>Me diga as datas, o público esperado e o que o cliente quer levar de volta. Eu respondo com o que dá para fazer.</p>
+      <div class="cta">
+        <a class="btn btn-p" href="https://matheusvillanova.com/#contato">Falar sobre um evento <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-s" href="https://github.com/calebhphp">Ver o código no GitHub</a>
+      </div>
+    </div>
+    <div class="foot"><span>Matheus Villanova, São Paulo</span><a href="matheus-villanova-ativacoes-para-estandes.pdf">Baixar esta página em PDF</a></div>
+  </div>
+</footer>
+
+<dialog id="egg" aria-labelledby="egg-t">
+  <img data-src="img/v3/photo-secret-frame.webp" width="1280" height="800" alt="Cabine de foto com uma moldura de fliperama: placar, vidas e Jogador 2">
+  <div>
+    <h3 id="egg-t">Você achou a moldura escondida</h3>
+    <p>A cabine de foto guarda molduras assim para quem insiste. O jogo da memória responde ao mesmo código das setas, B e A.</p>
+    <form method="dialog"><button class="btn btn-p">Fechar</button></form>
+  </div>
+</dialog>
+</div>
+
+<!-- Versão de impressão: 4 páginas A4 (pdf.css) -->
+<div class="print">
+<section class="pg cover">
+  <div class="ptop"><span class="me"><img src="../assets/logo.svg" alt="">Matheus Villanova</span><span>matheusvillanova.com</span></div>
+  <h1>Software para estande de evento, com a marca do seu cliente</h1>
+  <p class="lead">Totem de pedido de refeição, cabine de foto e jogo da memória em tela touch. Faço isso desde 2018, para agências e montadoras. As telas saem sem o meu nome.</p>
+  <div class="g2 niches">
+    <div><p class="tag"><b>Saúde</b> Congresso Vértice de Cardiologia</p><img loading="lazy" src="img/v3/print/kiosk-menu-cardio.jpg" alt="Escolha do combo de almoço no tablet"></div>
+    <div><p class="tag"><b>Games e cultura pop</b> Arena Pop</p><img loading="lazy" src="img/v3/print/photo-countdown-arena.jpg" alt="Cabine de foto com moldura de quadrinhos"></div>
+    <div><p class="tag"><b>Tecnologia</b> Órbita Tech Summit</p><img loading="lazy" src="img/v3/print/kiosk-menu-orbita.jpg" alt="A mesma escolha de combo em tema escuro"></div>
+    <div><p class="tag"><b>Cânhamo</b> Expo Cânhamo Brasil</p><img loading="lazy" src="img/v3/print/photo-attract-canhamo.jpg" alt="Convite para o retrato com moldura botânica"></div>
+  </div>
+  <div class="g3 kf">
+    <div><b>Desde 2018</b><span>Comecei em projetos para grandes farmacêuticas em congressos médicos.</span></div>
+    <div><b>White label</b><span>O sistema entra na proposta da agência, com a marca do cliente.</span></div>
+    <div><b>São Paulo</b><span>Instalo e testo no estande, na véspera.</span></div>
+  </div>
+  <p class="note">As telas deste material são dos sistemas funcionando. Os seis eventos que aparecem nelas são inventados: não mostro marca de cliente.</p>
   <div class="pe"><span>Matheus Villanova</span><span>1 de 4</span></div>
 </section>
 
 <section class="pg">
-  <h2>Pedido de refeição no estande</h2>
-  <p>O visitante se cadastra no tablet, escolhe a refeição daquele horário e sai com uma senha. O balcão acompanha a fila numa tela só dele e imprime a etiqueta de cada pedido. Uma TV chama as senhas que ficaram prontas. A primeira versão desse sistema rodou num estande de laboratório em congresso médico. Esta é a versão que refiz em 2026.</p>
-  <div class="shots2">
-    <figure><img src="img/v2/kiosk-menu-arena.png" alt="A mesma tela de pedido com a identidade de uma feira de cultura pop"><figcaption>O mesmo sistema com outra identidade. Num projeto real entram as cores, as fontes e as regras da marca do cliente.</figcaption></figure>
-    <figure><img src="img/v2/kiosk-call-screen-cardio.png" alt="Painel de TV com senhas em preparo e senhas prontas"><figcaption>Painel de chamada para a TV do estande.</figcaption></figure>
+  <h2>LunchBox, o pedido de refeição do estande</h2>
+  <p>O visitante se cadastra no tablet, escolhe o combo daquele horário e sai com uma senha. O balcão trabalha numa tela só dele e imprime a etiqueta de cada pedido. A TV chama quem já pode retirar. A primeira versão rodou num estande de farmacêutica, em congresso médico.</p>
+  <div class="g2 mt">
+    <img loading="lazy" src="img/v3/print/kiosk-menu-orbita.jpg" alt="Escolha do combo no tablet, tema Órbita Tech Summit">
+    <img loading="lazy" src="img/v3/print/kiosk-call-screen-cardio.jpg" alt="TV com senhas em preparo e prontas">
   </div>
-  <div class="cols">
-    <figure><div class="crop" style="height:92mm"><img src="img/v2/kiosk-dashboard-cardio.png" alt="Painel com pedidos por hora, horário de pico e combos mais pedidos"></div><figcaption>Painel do patrocinador, só com números somados.</figcaption></figure>
+  <div class="g2 mt">
+    <div class="crop fade" style="height:71.5mm"><img loading="lazy" src="img/v3/print/kiosk-buffet-cardio.jpg" alt="Tela do balcão com a fila de pedidos e o estoque"></div>
     <div>
-      <h3 style="margin-top:0">O que o cliente final leva</h3>
+      <h3 style="margin-top:0">Na hora do almoço</h3>
+      <ul>
+        <li>O cardápio muda por faixa de horário. Cada combo avisa se é vegetariano, vegano, sem glúten ou sem lactose.</li>
+        <li>O que esgotou continua na tela, riscado. O que está acabando avisa.</li>
+        <li>O sistema roda num notebook dentro do estande e os tablets acessam pela rede local.</li>
+        <li>Se um tablet perder a rede, guarda o pedido e reenvia sozinho, sem duplicar.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="gd mt">
+    <div class="crop" style="height:62mm"><img loading="lazy" src="img/v3/print/kiosk-dashboard-cardio.jpg" alt="Painel do patrocinador com totais e pedidos por hora"></div>
+    <div>
+      <h3 style="margin-top:0">O que o patrocinador recebe</h3>
       <ul>
         <li>Pedidos por hora e o horário em que o estande mais encheu.</li>
-        <li>Quantas pessoas se cadastraram e quantas aceitaram receber contato. O aviso de privacidade e o aceite de comunicação ficam em caixas separadas.</li>
+        <li>Quantas pessoas se cadastraram e quantas aceitaram contato. O aviso de privacidade e o aceite de comunicação ficam em caixas separadas.</li>
         <li>O que acabou antes da hora e o que sobrou.</li>
-        <li>Um relatório escrito depois do evento. Com a IA ligada, ela redige o texto a partir desses números somados. Nome, e-mail e registro profissional de visitante não saem do sistema.</li>
       </ul>
-      <h3>No pavilhão</h3>
-      <p>O sistema roda num notebook dentro do estande e os tablets acessam por uma rede local. Ele não depende da internet do evento para registrar cadastro e pedido.</p>
     </div>
   </div>
   <div class="pe"><span>Matheus Villanova</span><span>2 de 4</span></div>
 </section>
 
 <section class="pg">
-  <h2>Cabine de foto</h2>
-  <p>O visitante tira a foto com a moldura do evento, pode refazer se não gostar e recebe a imagem por e-mail. Quem autorizar aparece também no mural da TV, sem nome. Se o estande tiver fotógrafo, ele envia as fotos da câmera dele e liga cada uma ao cadastro pelo código que o visitante mostra na tela.</p>
-  <div class="shots2">
-    <figure><img src="img/v2/photo-booth-wall.png" alt="Mural de fotos para TV, com uma foto em destaque e seis menores"><figcaption>Mural para a TV. Antes de entrar aqui, a foto passa por uma checagem automática, que é opcional, e alguém da equipe pode aprovar ou barrar.</figcaption></figure>
-    <figure><img src="img/v2/photo-booth-photographer.png" alt="Tela do fotógrafo para vincular uma foto a um visitante cadastrado"><figcaption>Tela do fotógrafo do estande.</figcaption></figure>
+  <h2>Cabine de foto com a moldura do evento</h2>
+  <p>O visitante faz a pose, confere, repete até três vezes se não gostar e recebe a foto por e-mail. Quem autorizar aparece também no telão, sem nome. Se o estande tem fotógrafo, ele envia as fotos da câmera dele e liga cada uma ao visitante pelo código da tela. A equipe aprova ou barra cada foto antes do telão.</p>
+  <div class="g2 mt">
+    <img loading="lazy" src="img/v3/print/photo-attract-arena.jpg" alt="Convite da cabine de foto no tema Arena Pop, em quadrinhos">
+    <img loading="lazy" src="img/v3/print/photo-wall-canhamo.jpg" alt="Telão de retratos no tema Expo Cânhamo Brasil">
   </div>
-  <h2 style="margin-top:10mm">Jogo da memória</h2>
-  <p>Cadastro, tabuleiro em tela touch, limite de erros e ranking do dia com o primeiro nome de cada jogador. As cartas levam o conteúdo que a marca quer fixar. Para montar o jogo mais rápido, a IA lê o material que o cliente já aprovou e propõe as cartas, cada uma com a frase de onde saiu. Nenhuma carta entra no jogo antes de uma pessoa aprovar, o que costuma ser exigência do compliance de laboratório.</p>
-  <div class="shots2">
-    <figure><img src="img/v2/memory-game-board-arena.png" alt="Tabuleiro do jogo da memória com a identidade de uma feira de cultura pop"><figcaption>Tabuleiro na versão de feira de cultura pop.</figcaption></figure>
-    <figure><div class="crop" style="height:56mm"><img src="img/v2/memory-game-ai-card-generator.png" alt="Tela que propõe cartas a partir do material aprovado, com fila de revisão"></div><figcaption>Cartas propostas a partir do material, na fila de revisão.</figcaption></figure>
+  <div class="g3 mt">
+    <img loading="lazy" src="img/v3/print/photo-countdown-canhamo.jpg" alt="Contagem regressiva com moldura botânica">
+    <img loading="lazy" src="img/v3/print/photo-photographer.jpg" alt="Tela do fotógrafo do estande">
+    <img loading="lazy" src="img/v3/print/photo-moderation-queue.jpg" alt="Fila de aprovação do telão">
+  </div>
+  <h2 class="h2b">Jogo da memória em tela touch</h2>
+  <p>Cadastro, tabuleiro, relógio e limite de erros. As cartas levam o conteúdo que a marca quer fixar, e cada par encontrado deixa a mensagem aberta ao lado do tabuleiro. O ranking do dia mostra primeiro nome e inicial. A planilha exportada traz só quem aceitou receber contato.</p>
+  <div class="g2 mt">
+    <img loading="lazy" src="img/v3/print/memory-board-aurora.jpg" alt="Tabuleiro no tema Simpósio Aurora de Dermatologia">
+    <img loading="lazy" src="img/v3/print/memory-board-pixel.jpg" alt="O mesmo tabuleiro no tema Pixel Play Festival, em pixel art">
+  </div>
+  <div class="g3 mt">
+    <img loading="lazy" src="img/v3/print/memory-win-aurora.jpg" alt="Tela de vitória com pontuação e pergunta bônus">
+    <img loading="lazy" src="img/v3/print/memory-leaderboard.jpg" alt="Ranking do dia">
+    <img loading="lazy" src="img/v3/print/memory-ai-card-generator.jpg" alt="Cartas propostas pela IA na fila de revisão">
   </div>
   <div class="pe"><span>Matheus Villanova</span><span>3 de 4</span></div>
 </section>
 
 <section class="pg">
-  <h2>Como é trabalhar comigo</h2>
-  <p>Começa com uma conversa curta sobre o evento: datas, público esperado e o que o cliente quer levar de volta. Em até dois dias eu mando o escopo e um preço fechado.</p>
-  <p>Na montagem, aplico a identidade do cliente e envio um link para a agência aprovar antes de qualquer coisa ir para o estande. O ideal é começar duas ou três semanas antes. Com marca e conteúdo prontos, dá para fazer em cerca de dez dias.</p>
-  <p>Na véspera eu instalo, testo com os equipamentos do estande e treino a equipe. Faço questão desse teste, porque problema descoberto com o estande aberto custa caro. Durante o evento fico disponível, presencialmente em São Paulo ou a distância.</p>
-  <p>No fim, a agência recebe a planilha de cadastros com os aceites e o relatório. Os dados são do cliente final.</p>
-
-  <div class="box">
-    <h3>Para a agência</h3>
-    <p>As telas saem sem a minha marca e o sistema entra como parte do projeto da agência. Se o cliente pedir algo que não está neste material, como quiz, sorteio, roleta, votação ou integração com o CRM dele, eu desenvolvo sob medida. Boa parte do que fiz desde 2018 nasceu assim, de um briefing que não cabia em nenhum produto pronto.</p>
+  <h2>Um dia no estande</h2>
+  <div class="g4 dayp">
+    <div><div class="crop th"><img loading="lazy" src="img/v3/print/kiosk-buffet-cardio.jpg" alt="Tela do balcão"></div><span class="n">01</span><h3>Véspera</h3><p>Instalo no notebook do estande e ligo tablets e TV na rede local. Testo com o equipamento do dia, impressora de etiqueta incluída.</p></div>
+    <div><div class="crop th"><img loading="lazy" src="img/v3/print/photo-attract-arena.jpg" alt="Convite da cabine de foto"></div><span class="n">02</span><h3>Abertura</h3><p>As telas ficam no convite até alguém tocar. Depois de um minuto sem toque, voltam ao início para a próxima pessoa.</p></div>
+    <div><div class="crop th"><img loading="lazy" src="img/v3/print/kiosk-call-screen-cardio.jpg" alt="TV de senhas"></div><span class="n">03</span><h3>Pico do almoço</h3><p>O balcão marca o que ficou pronto e a TV chama a senha. Combo que acaba trava na hora em todos os tablets.</p></div>
+    <div><div class="crop th"><img loading="lazy" src="img/v3/print/kiosk-dashboard-cardio.jpg" alt="Painel do patrocinador"></div><span class="n">04</span><h3>Fim do dia</h3><p>A agência leva a planilha de cadastros com os aceites e o painel do dia. Os dados são do cliente final.</p></div>
   </div>
 
-  <h3 style="margin-top:8mm">Quem sou</h3>
-  <p>Sou desenvolvedor full stack há mais de oito anos. De 2018 a 2022 fui líder técnico de uma produtora digital, à frente de projetos para grandes laboratórios farmacêuticos. Depois trabalhei mais de dois anos em remoto para uma empresa de tecnologia de Hamburgo e construí sozinho o sistema de gestão de uma empresa de saúde ocupacional, com RH, financeiro e logística. Hoje também coloco IA dentro dos sistemas que faço, quando ela resolve um problema de verdade.</p>
-  <p>Procuro poucas agências para trabalhar junto o ano inteiro.</p>
+  <h2 class="h2b">Onde a IA entra</h2>
+  <p>Em três lugares. Ela só roda quando alguém liga, e os três sistemas funcionam inteiros sem ela.</p>
+  <div class="g3 iap">
+    <div><h3>Relatório do evento</h3><p>Escrito a partir dos números somados. Nome e e-mail de visitante não entram no texto.</p></div>
+    <div><h3>Cartas do jogo</h3><p>A IA propõe os pares a partir do material que o cliente já aprovou. Nenhuma carta vai para a tela antes de uma pessoa aprovar.</p></div>
+    <div><h3>Fotos do telão</h3><p>Checagem automática antes de a foto aparecer. A equipe pode desfazer qualquer decisão.</p></div>
+  </div>
 
-  <div class="contato"><b>Tem evento em 2027?</b><span>Fale comigo em <a href="https://matheusvillanova.com/#contato">matheusvillanova.com</a></span></div>
+  <div class="box">
+    <h3>Como eu entro no seu projeto</h3>
+    <p>Trabalho em white label. As telas levam a marca do cliente, o sistema entra na proposta da agência e o meu nome não aparece no estande. Cores, fontes, textos e regras da marca entram como um tema: as versões deste material são o mesmo sistema com temas diferentes.</p>
+  </div>
+
+  <h3 class="who">Quem faz</h3>
+  <p>Sou o Matheus, desenvolvedor em São Paulo. De 2018 a 2022 fui líder técnico de um estúdio digital daqui, em projetos para grandes farmacêuticas em congressos médicos: totem de pedido de refeição, cabine de foto com moldura, jogo da memória e cadastro de visitante. Depois trabalhei mais de dois anos em remoto para uma empresa de tecnologia de Hamburgo e construí sozinho o sistema de gestão de uma empresa de saúde ocupacional.</p>
+
+  <div class="contato"><div><b>Tem estande em 2027?</b><span>Me diga as datas, o público esperado e o que o cliente quer levar de volta.</span></div><div class="links"><a href="https://matheusvillanova.com/#contato">matheusvillanova.com/#contato</a><a href="https://github.com/calebhphp">github.com/calebhphp</a></div></div>
   <div class="pe"><span>Matheus Villanova</span><span>4 de 4</span></div>
 </section>
+</div>
 
+<script>
+(function(){
+var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,q=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+if(/[?&]print\b/.test(location.search)){document.getElementById('scss').media='not all';document.getElementById('pcss').media='all';return}
+
+function tabs(list,onSel){
+  var t=q('[role=tab]',list);
+  function sel(i,focus){t.forEach(function(b,j){b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});if(focus)t[i].focus();onSel(t[i],i)}
+  list.addEventListener('click',function(e){var b=e.target.closest('[role=tab]');if(b)sel(t.indexOf(b))});
+  list.addEventListener('keydown',function(e){var i=t.indexOf(document.activeElement),n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?t.length-1:null;if(n===null||i<0)return;e.preventDefault();sel((n+t.length)%t.length,true)});
+  return sel;
+}
+
+/* hero: troca de feira */
+var hero=document.querySelector('.hero'),cena=document.getElementById('cena'),pause=document.getElementById('pause'),order=['saude','games','tech','canhamo'],at=0,timer=null,
+txt={saude:'<b>Congresso médico.</b> Pedido de refeição do Congresso Vértice de Cardiologia, com a senha chamada na TV, e o jogo de pares do Simpósio Aurora de Dermatologia.',
+games:'<b>Feira de games e cultura pop.</b> Cabine de foto em quadrinhos da Arena Pop, com telão, e o jogo em pixel art do Pixel Play Festival.',
+tech:'<b>Conferência de tecnologia.</b> O mesmo pedido de refeição, agora no Órbita Tech Summit: escuro, laranja e com outro cardápio.',
+canhamo:'<b>Feira de negócios do cânhamo industrial e medicinal.</b> Retrato com moldura botânica da Expo Cânhamo Brasil, evento só para maiores de 18.'};
+function scene(n,live){at=order.indexOf(n);hero.dataset.n=n;q('.stage img').forEach(function(i){i.classList.toggle('on',i.dataset.n===n)});cena.innerHTML=txt[n];cena.setAttribute('aria-live',live?'polite':'off')}
+function stop(){clearInterval(timer);timer=null;pause.textContent='Trocar sozinho'}
+function play(){timer=setInterval(function(){selN((at+1)%4,false,true)},4200);pause.textContent='Pausar'}
+var rawSel=tabs(document.getElementById('nichos'),function(b){scene(b.dataset.n,!auto)}),auto=false;
+function selN(i,f,a){auto=!!a;rawSel(i,f);auto=false}
+document.getElementById('nichos').addEventListener('click',stop);
+document.getElementById('nichos').addEventListener('keydown',stop);
+pause.addEventListener('click',function(){timer?stop():play()});
+addEventListener('load',function(){
+  q('.stage img[data-src]').forEach(function(i){i.src=i.dataset.src});
+  pause.hidden=false;if(rm)stop();else play();
+});
+
+/* telas de cada sistema */
+q('.px').forEach(function(px){
+  var theme='a',cur=px.querySelector('[role=tab]'),dev=px.querySelector('.dev'),scr=px.querySelector('.scr'),img=scr.querySelector('img'),note=px.querySelector('.px-note');
+  function show(){
+    var k=cur.dataset[theme]?theme:(cur.dataset.a?'a':'b'),ev=px.dataset[k==='a'?'evA':'evB'],src='img/v3/'+cur.dataset[k]+'.webp',kind=cur.dataset.kind||'tablet';
+    note.innerHTML='<b>'+ev+'.</b> '+cur.dataset.note;
+    var n=new Image();img.classList.add('sw');
+    n.onload=function(){dev.dataset.kind=kind;img.src=src;img.alt=px.dataset.name+', tela '+cur.textContent+', '+ev;scr.scrollTop=0;
+      if(kind==='tall'){scr.tabIndex=0;scr.setAttribute('aria-label','Tela '+cur.textContent+', rolável')}else{scr.removeAttribute('tabindex');scr.removeAttribute('aria-label')}
+      img.classList.remove('sw')};
+    n.src=src;
+  }
+  tabs(px.querySelector('[role=tablist]'),function(b){cur=b;show()});
+  q('.theme .tab',px).forEach(function(b){b.addEventListener('click',function(){theme=b.dataset.t;q('.theme .tab',px).forEach(function(x){x.setAttribute('aria-pressed',x===b)});show()})});
+});
+
+/* um dia no estande */
+var rail=document.getElementById('rail'),stops=q('.stop',rail);
+tabs(rail,function(b,i){rail.style.setProperty('--i',i);stops.forEach(function(s,j){s.classList.toggle('done',j<i);document.getElementById('d'+j).hidden=j!==i})});
+
+/* segredo: setas, B, A. Ou cinco toques na câmera do tablet da frente */
+var egg=document.getElementById('egg'),seq=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'],pos=0,taps=0,tt;
+function open(){var i=egg.querySelector('img');if(!i.src)i.src=i.dataset.src;if(egg.showModal&&!egg.open)egg.showModal()}
+addEventListener('keydown',function(e){var k=e.key.length===1?e.key.toLowerCase():e.key;pos=k===seq[pos]?pos+1:(k===seq[0]?1:0);if(pos===seq.length){pos=0;open()}});
+document.getElementById('dot').addEventListener('click',function(){clearTimeout(tt);if(++taps>=5){taps=0;open()}tt=setTimeout(function(){taps=0},1500)});
+})();
+</script>
 </body>
 </html>
