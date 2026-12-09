@@ -58,6 +58,7 @@ return [
         'ferramentas-ia' => ['promise' => 'Uma ferramenta com inteligência artificial que faz por você a tarefa repetitiva que mais toma o seu tempo.', 'brief' => ['Qual tarefa repetitiva você mais quer eliminar?', 'Quantas vezes por semana ela acontece?'], 'example' => ''],
         'analise-seguranca' => ['promise' => 'Uma verificação do seu site, com autorização, e um relatório simples do que corrigir primeiro.', 'brief' => ['Qual é o endereço do site?', 'Ele foi feito em WordPress, outra plataforma ou sob medida?'], 'example' => ''],
         'sistema-sob-medida' => ['promise' => 'Um sistema feito do jeito que o seu negócio funciona, com tudo num lugar só.', 'brief' => ['O que você controla hoje fora de sistema (planilha, caderno)?', 'Quantas pessoas da equipe usariam?'], 'example' => 'estoque'],
+        'eventos-e-estandes' => ['promise' => 'Uma ativação no estande que faz o visitante parar, leva a sua marca para casa e deixa uma lista de contatos com consentimento.', 'brief' => ['Qual é o evento e a data?', 'Quantos visitantes vocês esperam por dia?'], 'example' => ''],
         'manutencao-e-suporte' => ['promise' => 'Alguém de confiança cuidando do seu site todo mês: backup, segurança e alterações.', 'brief' => ['Quem cuida do seu site hoje?'], 'example' => ''],
     ],
 

@@ -58,6 +58,7 @@ return [
         'ferramentas-ia' => ['promise' => 'An AI-powered tool that does the repetitive task that takes up most of your time.', 'brief' => ['Which repetitive task would you most like to get rid of?', 'How many times a week does it happen?'], 'example' => ''],
         'analise-seguranca' => ['promise' => 'A check of your website, with your permission, and a simple report of what to fix first.', 'brief' => ['What is the website address?', 'Was it built on WordPress, another platform, or custom?'], 'example' => ''],
         'sistema-sob-medida' => ['promise' => 'A system built around the way your business works, with everything in one place.', 'brief' => ['What do you track outside a system today (spreadsheet, notebook)?', 'How many people on your team would use it?'], 'example' => 'estoque'],
+        'eventos-e-estandes' => ['promise' => 'A booth activation that makes visitors stop, sends your brand home with them and leaves you a list of consented contacts.', 'brief' => ['Which event, and when?', 'How many visitors do you expect per day?'], 'example' => ''],
         'manutencao-e-suporte' => ['promise' => 'Someone you trust looking after your website every month: backups, security and changes.', 'brief' => ['Who looks after your website today?'], 'example' => ''],
     ],
 
