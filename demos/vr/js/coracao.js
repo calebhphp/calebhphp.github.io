@@ -289,7 +289,8 @@
       var dir = this.tmpCam.clone().sub(this.tmp).normalize();
       var r = this.rotulo.object3D;
       r.position.copy(this.tmp).addScaledVector(dir, 0.5);
-      r.position.y = caixa.max.y + 0.1;
+      /* Teto: partes do alto (aorta, cavas) jogavam o rótulo para fora da tela. */
+      r.position.y = Math.min(caixa.max.y + 0.1, this.pivo.object3D.position.y + 0.55);
       r.lookAt(this.tmpCam);
     },
 
