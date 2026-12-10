@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tour 360 do estande | Demos de VR para estande</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1426">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/demo.css">
+<style>
+  .roteiro {
+    top: calc(var(--barra) + 12px);
+    left: 12px;
+    width: 230px;
+    padding: 12px;
+  }
+  .roteiro h1 { font-size: 15px; margin: 0 0 8px; }
+  .roteiro ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .roteiro button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--texto);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .roteiro button:hover { background: rgba(255, 255, 255, 0.06); }
+  .roteiro button[aria-current="true"] { border-color: var(--vermelho); background: rgba(230, 57, 70, 0.16); }
+  .roteiro .num {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--vermelho);
+    font-size: 12px; font-weight: 700;
+  }
+  .info {
+    top: calc(var(--barra) + 12px);
+    right: 12px;
+    width: 340px;
+    padding: 16px 18px;
+  }
+  .info h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.25; }
+  .info p { margin: 0; color: var(--suave); font-size: 15px; }
+  .info .acoes { margin-top: 12px; }
+  @media (max-width: 760px), (max-height: 500px) {
+    .roteiro {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 8px;
+      border-radius: 14px 14px 0 0;
+    }
+    .roteiro h1 { display: none; }
+    .roteiro ol { flex-direction: row; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+    .roteiro li { flex-shrink: 0; }
+    .roteiro button { width: auto; white-space: nowrap; border-color: var(--linha); }
+    .info {
+      top: auto;
+      bottom: 64px;
+      left: 8px;
+      right: 8px;
+      width: auto;
+      max-height: 45vh;
+      overflow-y: auto;
+    }
+    .ajuda {
+      top: calc(var(--barra) + 8px);
+      bottom: auto;
+      left: 8px;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    #btn-vr { bottom: 70px; }
+  }
+</style>
+<script src="vendor/aframe.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/estande.js"></script>
+</head>
+<body>
+<div class="demo-bar" role="note">
+  <span>Demonstração: dados fictícios, ficam só neste navegador</span>
+  <nav>
+    <a href="./index.html"><span class="longo">Início das demos VR</span><span class="curto">Demos VR</span></a>
+    <button type="button" data-recomecar>Recomeçar</button>
+  </nav>
+</div>
+
+<nav class="sobre-cena cartao roteiro so-tela" aria-label="Pontos do estande">
+  <h1>Pontos do estande</h1>
+  <ol id="lista-pontos"></ol>
+</nav>
+
+<section class="sobre-cena cartao info so-tela" id="info" hidden aria-live="polite">
+  <h2 id="info-titulo"></h2>
+  <p id="info-texto"></p>
+  <div class="acoes">
+    <button class="btn btn-peq" type="button" id="info-proximo">Próximo ponto</button>
+    <button class="btn btn-sec btn-peq" type="button" id="info-fechar">Fechar</button>
+  </div>
+</section>
+
+<div class="sobre-cena cartao ajuda so-tela" id="ajuda">
+  <p class="p-mouse"><b>Computador:</b> arraste com o mouse para olhar, <b>W A S D</b> ou setas para andar, clique nos círculos vermelhos.</p>
+  <p class="p-toque"><b>Celular:</b> mova o aparelho ou arraste para olhar, toque nos círculos ou use a lista.</p>
+</div>
+
+<button class="btn" type="button" id="btn-vr" hidden>Entrar em VR</button>
+
+<a-scene
+  tour-estande
+  renderer="antialias: true"
+  vr-mode-ui="enabled: false"
+  loading-screen="dotsColor: #e63946; backgroundColor: #0b1426"
+  device-orientation-permission-ui="deviceMotionMessage: Para olhar em volta movendo o celular, permita o acesso aos sensores de movimento.; allowButtonText: Permitir; denyButtonText: Agora não; cancelButtonText: Cancelar; httpsMessage: Abra esta página em HTTPS para usar os sensores de movimento."
+  cursor="rayOrigin: mouse"
+  raycaster="objects: .clickable; far: 40"
+  background="color: #1a2236"
+  fog="type: linear; color: #1a2236; near: 14; far: 34">
+
+  <a-entity light="type: ambient; color: #d6def0; intensity: 1.1"></a-entity>
+  <a-entity light="type: directional; color: #ffffff; intensity: 1.5" position="-3 8 4"></a-entity>
+  <a-entity light="type: point; color: #ffe2c4; intensity: 8; distance: 10" position="0 3.6 -4.5"></a-entity>
+
+  <!-- Pavilhão -->
+  <a-plane width="60" height="60" rotation="-90 0 0" color="#3b4458"></a-plane>
+  <a-box position="-10 1.2 -6" width="5" height="2.4" depth="4" color="#4a5470"></a-box>
+  <a-box position="10 1.4 -7" width="5" height="2.8" depth="4" color="#4a5470"></a-box>
+  <a-box position="-9 1 6" width="4" height="2" depth="4" color="#4a5470"></a-box>
+  <a-box position="9 1.2 7" width="5" height="2.4" depth="4" color="#4a5470"></a-box>
+  <a-box position="0 1.5 -16" width="12" height="3" depth="1" color="#2f3850"></a-box>
+
+  <!-- Piso e paredes do estande -->
+  <a-box position="0 0.03 -5" width="7" height="0.06" depth="4.6" color="#e3e8f0"></a-box>
+  <a-box position="0 0.035 -2.72" width="7" height="0.07" depth="0.16" color="#e63946"></a-box>
+  <a-box position="0 1.5 -7.3" width="7" height="3" depth="0.12" color="#f6f8fb"></a-box>
+  <a-box position="-3.5 1.5 -5" width="0.12" height="3" depth="4.6" color="#f6f8fb"></a-box>
+  <a-box position="0 3.32 -7.18" width="7.2" height="0.66" depth="0.36" color="#d62839"></a-box>
+  <a-entity position="0 3.32 -6.99"
+    painel="titulo: LUMIVIA; texto: cardiologia   |   marca fictícia; largura: 3.4; altura: 0.62; tamanho: 0.11; fundo: #d62839; opacidade: 1; corTitulo: #ffffff; cor: #ffe3e6; raio: 0"></a-entity>
+  <a-entity position="-3.43 2.45 -5.3" rotation="0 90 0"
+    painel="titulo: LUMIVIA; texto: Congresso Vértice de Cardiologia 2027; largura: 2.2; altura: 0.6; tamanho: 0.08; fundo: #f6f8fb; opacidade: 1; corTitulo: #d62839; cor: #445069; raio: 0"></a-entity>
+
+  <!-- Tela de boas-vindas -->
+  <a-box position="0 1.85 -7.2" width="2.8" height="1.6" depth="0.08" color="#0c0f16"></a-box>
+  <a-entity position="0 1.85 -7.15"
+    painel="titulo: Bem-vindo ao estande Lumivia; texto: Agenda de hoje\n10h  Prevenção no dia a dia\n14h  Ritmo e rotina\n17h  Prêmio do jogo de reflexo; largura: 2.66; altura: 1.46; tamanho: 0.1; fundo: #13233f; opacidade: 1; corTitulo: #ff8a95; raio: 0"></a-entity>
+
+  <!-- Balcão de atendimento -->
+  <a-box position="2.2 0.55 -3.4" width="2.1" height="1.1" depth="0.6" color="#ffffff"></a-box>
+  <a-box position="2.2 1.13 -3.42" width="2.2" height="0.06" depth="0.7" color="#c62835"></a-box>
+  <a-entity position="2.2 0.62 -3.09"
+    painel="titulo: LUMIVIA; texto: atendimento; largura: 1.3; altura: 0.42; tamanho: 0.07; fundo: #ffffff; opacidade: 1; corTitulo: #d62839; cor: #445069; raio: 0"></a-entity>
+  <a-box position="2.6 1.26 -3.55" width="0.34" height="0.2" depth="0.03" rotation="-15 0 0" color="#1c2333"></a-box>
+
+  <!-- Totem de pedido -->
+  <a-box position="-2.75 0.9 -3.5" width="0.6" height="1.8" depth="0.34" color="#e9eef5"></a-box>
+  <a-box position="-2.75 1.86 -3.5" width="0.6" height="0.12" depth="0.34" color="#d62839"></a-box>
+  <a-entity position="-2.75 1.24 -3.32"
+    painel="titulo: Peça seu café; texto: Expresso\nCappuccino\nÁgua\nBrinde do dia; largura: 0.48; altura: 0.78; tamanho: 0.05; fundo: #13233f; opacidade: 1; corTitulo: #ff8a95; raio: 0.02"></a-entity>
+
+  <!-- Cabine de foto -->
+  <a-box position="-2.3 1.2 -7.18" width="1.9" height="2.3" depth="0.06" color="#d62839"></a-box>
+  <a-entity position="-2.3 1.45 -7.14"
+    painel="titulo: #VérticeCardio27; texto: Sua foto com moldura do evento; largura: 1.6; altura: 0.6; tamanho: 0.075; fundo: #d62839; opacidade: 1; corTitulo: #ffffff; cor: #ffe3e6; raio: 0"></a-entity>
+  <a-cylinder position="-2.3 0.75 -5.5" radius="0.025" height="1.5" color="#8b94a8"></a-cylinder>
+  <a-cylinder position="-2.3 0.02 -5.5" radius="0.25" height="0.04" color="#8b94a8"></a-cylinder>
+  <a-torus position="-2.3 1.6 -5.5" radius="0.26" radius-tubular="0.035" segments-tubular="40" segments-radial="8" color="#ffffff" material="emissive: #ffffff; emissiveIntensity: 0.9"></a-torus>
+  <a-box position="-2.3 1.6 -5.47" width="0.16" height="0.11" depth="0.08" color="#1c2333"></a-box>
+  <a-cylinder position="-2.3 1.6 -5.53" radius="0.03" height="0.05" rotation="90 0 0" color="#4c8dff"></a-cylinder>
+
+  <!-- Jogo da memória -->
+  <a-box position="2.4 0.45 -6.1" width="1.3" height="0.9" depth="0.7" color="#ffffff"></a-box>
+  <a-entity id="tabuleiro" position="2.4 0.95 -6.1" rotation="-60 0 0">
+    <a-box width="1.2" height="0.62" depth="0.04" color="#13233f"></a-box>
+  </a-entity>
+  <a-box position="2.4 1.75 -7.2" width="1.4" height="0.8" depth="0.06" color="#0c0f16"></a-box>
+  <a-entity position="2.4 1.75 -7.16"
+    painel="titulo: Jogo da memória; texto: Ranking ao vivo\n1. Ana  980\n2. Léo  910; largura: 1.32; altura: 0.72; tamanho: 0.07; fundo: #13233f; opacidade: 1; corTitulo: #ff8a95; raio: 0"></a-entity>
+
+  <!-- Espaço VR -->
+  <a-cylinder position="0 0.065 -4.9" radius="1" height="0.01" color="#4c8dff" material="opacity: 0.55; transparent: true"></a-cylinder>
+  <a-ring position="0 0.075 -4.9" rotation="-90 0 0" radius-inner="0.96" radius-outer="1.02" color="#ffffff" material="shader: flat"></a-ring>
+  <a-cylinder position="0 0.5 -4.9" radius="0.18" height="0.9" color="#e9eef5"></a-cylinder>
+  <a-entity position="0 1.02 -4.9">
+    <a-box width="0.26" height="0.13" depth="0.14" color="#1c2333"></a-box>
+    <a-box position="0 0 -0.08" width="0.24" height="0.04" depth="0.02" color="#d62839"></a-box>
+  </a-entity>
+
+  <!-- Plantas -->
+  <a-entity position="3.1 0 -6.95">
+    <a-cylinder position="0 0.25 0" radius="0.22" height="0.5" color="#ffffff"></a-cylinder>
+    <a-sphere position="0 0.8 0" radius="0.4" color="#2f8f5b" segments-width="12" segments-height="8"></a-sphere>
+  </a-entity>
+  <a-entity position="-3.1 0 -2.95">
+    <a-cylinder position="0 0.25 0" radius="0.2" height="0.5" color="#ffffff"></a-cylinder>
+    <a-sphere position="0 0.75 0" radius="0.35" color="#2f8f5b" segments-width="12" segments-height="8"></a-sphere>
+  </a-entity>
+
+  <a-entity id="hotspots"></a-entity>
+
+  <a-entity id="cartao-3d" visible="false"
+    painel="titulo: Ponto; texto: Texto; largura: 1.5; altura: 0.8; tamanho: 0.06; fundo: #0e1a30; borda: #2a3f66"></a-entity>
+
+  <a-entity id="rig">
+    <a-entity id="camera" camera position="0 1.6 0.6" look-controls="pointerLockEnabled: false" wasd-controls="acceleration: 14" limite-area>
+      <a-entity id="mira" position="0 0 -1" visible="false"
+        geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.019"
+        material="color: #ffffff; shader: flat; opacity: 0.9; transparent: true"
+        cursor="fuse: true; fuseTimeout: 1200"
+        raycaster="objects: .clickable; far: 40; enabled: false"
+        animation__fuse="property: scale; startEvents: fusing; from: 1 1 1; to: 0.35 0.35 0.35; dur: 1200; easing: linear"
+        animation__volta="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 120"></a-entity>
+    </a-entity>
+    <a-entity laser-controls="hand: left; model: false" raycaster="objects: .clickable; far: 40" laser-quando-conectar></a-entity>
+    <a-entity laser-controls="hand: right; model: false" raycaster="objects: .clickable; far: 40" laser-quando-conectar></a-entity>
+  </a-entity>
+</a-scene>
+</body>
+</html>

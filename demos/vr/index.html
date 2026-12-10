@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demos de VR para estande de congresso</title>
+<meta name="description" content="Três experiências de realidade virtual que rodam no navegador, pensadas para estande de congresso: jogo de reflexo, tour 360 do estande e coração 3D interativo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1426">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/demo.css">
+<style>
+  body { padding-top: var(--barra); }
+  .pagina { max-width: 1080px; margin: 0 auto; padding: 32px 20px 48px; }
+  .selo {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--linha);
+    color: var(--suave);
+    font-size: 13px;
+  }
+  h1 { font-size: clamp(28px, 4.2vw, 42px); line-height: 1.15; margin: 14px 0 10px; letter-spacing: -0.01em; }
+  .lead { font-size: 18px; color: var(--suave); max-width: 720px; margin: 0; }
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 32px 0 36px;
+  }
+  .exp {
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 18px;
+    overflow: hidden;
+    background: var(--cartao);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+  .exp .arte {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 60%, #22385f 0%, #12203a 70%);
+    border-bottom: 1px solid var(--linha);
+  }
+  .exp .arte svg { width: 96px; height: 96px; }
+  .exp h2 { font-size: 20px; margin: 16px 18px 6px; }
+  .exp p { margin: 0 18px 10px; color: var(--suave); font-size: 15px; }
+  .exp .estande { font-size: 14px; color: var(--texto); }
+  .exp .estande b { color: var(--vermelho-claro); font-weight: 600; }
+  .exp .btn { margin: auto 18px 0; }
+  .blocos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .bloco { padding: 20px; background: var(--fundo-2); border: 1px solid var(--linha); border-radius: var(--raio); }
+  .bloco h2 { font-size: 18px; margin: 0 0 10px; }
+  .bloco ul { margin: 0; padding-left: 18px; color: var(--suave); }
+  .bloco li { margin: 6px 0; }
+  .bloco li b { color: var(--texto); font-weight: 600; }
+  kbd {
+    display: inline-block;
+    min-width: 22px;
+    padding: 0 5px;
+    border: 1px solid var(--linha);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #0e1930;
+    color: var(--texto);
+    font: 600 12px/20px system-ui, sans-serif;
+    text-align: center;
+  }
+  .rodape { margin-top: 32px; font-size: 13px; color: var(--suave); }
+  .rodape p { margin: 4px 0; }
+  @media (max-width: 900px) {
+    .grade { grid-template-columns: 1fr; }
+    .blocos { grid-template-columns: 1fr; }
+    .exp .arte { height: 96px; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar" role="note">
+  <span>Demonstração: dados fictícios, ficam só neste navegador</span>
+  <nav>
+    <a href="./index.html"><span class="longo">Início das demos VR</span><span class="curto">Demos VR</span></a>
+    <button type="button" data-recomecar>Recomeçar</button>
+  </nav>
+</div>
+
+<main class="pagina">
+  <span class="selo">Congresso Vértice de Cardiologia 2027 (evento fictício)</span>
+  <h1>Realidade virtual para estande de congresso, direto no navegador</h1>
+  <p class="lead">Três exemplos que abrem no computador, no celular ou num óculos VR, sem instalar nada. Escolha um para testar.</p>
+
+  <section class="grade" aria-label="Experiências">
+    <article class="exp">
+      <div class="arte" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#e63946" stroke-width="12"/><circle cx="50" cy="50" r="18" fill="#b81d2f"/><circle cx="82" cy="22" r="7" fill="#4c8dff"/><circle cx="18" cy="80" r="5" fill="#ff6b7a"/></svg>
+      </div>
+      <h2>Jogo de reflexo em VR</h2>
+      <p>Células e cápsulas surgem em volta do visitante, que tem 45 segundos para acertar o máximo e entrar no ranking do estande.</p>
+      <p class="estande"><b>No estande:</b> óculos standalone com controle, ou TV touch com o ranking sempre visível para a fila.</p>
+      <a class="btn" href="./reflexo.html">Jogar</a>
+    </article>
+
+    <article class="exp">
+      <div class="arte" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><rect x="14" y="24" width="72" height="44" rx="3" fill="#e9eef5"/><rect x="14" y="18" width="72" height="9" fill="#e63946"/><rect x="30" y="32" width="40" height="22" fill="#12203a"/><rect x="56" y="58" width="26" height="22" fill="#cfd8e6"/><circle cx="26" cy="62" r="6" fill="#ff6b7a"/></svg>
+      </div>
+      <h2>Tour 360 do estande</h2>
+      <p>Um estande montado em 3D, com pontos clicáveis que explicam cada ativação: totem, cabine de foto, jogo da memória.</p>
+      <p class="estande"><b>No estande:</b> o cliente aprova o projeto antes da montagem, ou o visitante explora o espaço no óculos.</p>
+      <a class="btn" href="./estande.html">Fazer o tour</a>
+    </article>
+
+    <article class="exp">
+      <div class="arte" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path d="M50 84 C20 64 12 46 18 32 C24 18 42 18 50 32 C58 18 76 18 82 32 C88 46 80 64 50 84Z" fill="#c8303d"/><path d="M14 52 H34 L40 40 L48 64 L54 46 H86" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Coração 3D interativo</h2>
+      <p>Um coração estilizado que bate, gira e mostra o nome e a função de cada parte ao toque.</p>
+      <p class="estande"><b>No estande:</b> tela touch vertical ou óculos, para conteúdo científico apresentado de forma leve.</p>
+      <a class="btn" href="./coracao.html">Ver o coração</a>
+    </article>
+  </section>
+
+  <section class="blocos">
+    <div class="bloco">
+      <h2>Como usar</h2>
+      <ul>
+        <li><b>Computador:</b> arraste com o mouse para olhar, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou as setas para andar no tour, clique para interagir.</li>
+        <li><b>Celular:</b> mova o aparelho ou arraste com o dedo para olhar, toque para interagir.</li>
+        <li><b>Óculos VR:</b> se o navegador do óculos tiver suporte, aparece o botão "Entrar em VR". Mire com o controle e aperte o gatilho, ou olhe fixo para o item por um instante.</li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h2>Como roda num estande</h2>
+      <ul>
+        <li><b>Sem instalar app:</b> é uma página web. Abre no navegador do óculos standalone, de uma TV com computador ou de um totem touch.</li>
+        <li><b>Dados no aparelho:</b> o ranking fica salvo só neste navegador e só com o consentimento de quem joga.</li>
+        <li><b>Sob medida:</b> cores, marca, tempo de partida, textos e modelos mudam para cada evento e patrocinador.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Evento, marca e dados fictícios. Os modelos 3D foram feitos com formas simples, sem arte de terceiros.</p>
+    <p>Demonstração feita por Matheus Villanova. <a href="../../">Voltar ao site</a></p>
+  </footer>
+</main>
+
+<script>
+  document.querySelectorAll('[data-recomecar]').forEach(function (b) {
+    b.addEventListener('click', function () { window.scrollTo(0, 0); location.reload(); });
+  });
+</script>
+</body>
+</html>

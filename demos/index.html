@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demonstrações para estande · Matheus Villanova</title>
+<meta name="theme-color" content="#0f1311">
+<link rel="icon" href="../assets/favicon.svg">
+<style>
+@font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../assets/fonts/manrope.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--band:#0f1311;--band2:#181e1b;--on:#ede6d3;--on-m:#b9b4a2;--brass:#e0b25a;--ink:#161a17}
+*{box-sizing:border-box;margin:0}
+body{font:400 17px/1.6 "Manrope",system-ui,sans-serif;color:var(--on);background:var(--band);-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(32px,6vw,72px) clamp(20px,4vw,48px)}
+h1,h2{font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(2rem,3.6vw,3rem);max-width:20ch}
+.lead{color:var(--on-m);margin-top:14px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:40px}
+a.card{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:14px;background:var(--band2);border:1px solid #2a322e;color:inherit;text-decoration:none;transition:transform .2s cubic-bezier(.2,.7,.3,1),border-color .2s}
+a.card:hover{transform:translateY(-3px);border-color:var(--brass)}
+a.card:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.tag{font-size:.8rem;font-weight:700;color:var(--brass);text-transform:uppercase;letter-spacing:.08em}
+h2{font-size:1.3rem}
+.card p{color:var(--on-m);font-size:.95rem}
+.go{margin-top:auto;font-weight:700;color:var(--brass)}
+.note{margin-top:40px;color:var(--on-m);font-size:.9rem;max-width:70ch}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Demonstrações para estande de evento</h1>
+<p class="lead">Quatro experiências para testar no seu computador ou no celular. Os eventos são fictícios e os dados ficam só no seu navegador.</p>
+<div class="grid">
+<a class="card" href="vr/"><span class="tag">Realidade virtual</span><h2>VR no estande</h2><p>Jogo de reflexo, tour 3D do estande e coração interativo. Funciona com mouse e, com óculos de VR, em imersão total.</p><span class="go">Abrir</span></a>
+<a class="card" href="foto/"><span class="tag">Foto</span><h2>Cabine de foto</h2><p>Moldura do evento, sequência animada, tira de fotos, adereços na tela, mural ao vivo e moderação.</p><span class="go">Abrir</span></a>
+<a class="card" href="totem/"><span class="tag">Totem</span><h2>Pedido de refeição</h2><p>Cadastro, pedido, senha na TV, tela da cozinha e relatório para o patrocinador.</p><span class="go">Abrir</span></a>
+<a class="card" href="memoria/"><span class="tag">Jogo</span><h2>Jogo da memória</h2><p>Cartas com o tema do evento, ranking ao vivo e números para a equipe do estande.</p><span class="go">Abrir</span></a>
+</div>
+<p class="note">Dica: abra o mural, a TV ou o ranking numa segunda aba. Eles atualizam ao vivo enquanto você usa a outra tela.</p>
+</main>
+</body>
+</html>

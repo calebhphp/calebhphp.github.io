@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogo de reflexo em VR | Demos de VR para estande</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1426">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/demo.css">
+<style>
+  .placar {
+    top: calc(var(--barra) + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 18px;
+    padding: 6px 18px;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .placar b { font-size: 22px; }
+  .placar .tempo-baixo b { color: var(--vermelho-claro); }
+  .pontos-grandes { font-size: 56px; font-weight: 800; line-height: 1; margin: 6px 0 4px; color: #fff; font-variant-numeric: tabular-nums; }
+  .legenda-alvos { display: flex; gap: 14px; flex-wrap: wrap; margin: 4px 0 12px; font-size: 14px; color: var(--texto); }
+  .legenda-alvos span { display: inline-flex; align-items: center; gap: 6px; }
+  .bola { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .ranking { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: pos; font-variant-numeric: tabular-nums; }
+  .ranking li {
+    counter-increment: pos;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  .ranking li:nth-child(odd) { background: rgba(255, 255, 255, 0.04); }
+  .ranking li::before { content: counter(pos) "."; width: 26px; color: var(--suave); }
+  .ranking li .nome { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ranking li.voce { background: rgba(230, 57, 70, 0.25); }
+  .ranking-vazio { color: var(--suave); font-size: 14px; margin: 8px 0 0; }
+  .form-ranking { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linha); }
+  .form-ranking label { display: block; font-size: 14px; }
+  .form-ranking input[type="text"] {
+    width: 100%;
+    margin-top: 4px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--linha);
+    background: #0c1830;
+    color: var(--texto);
+    font: inherit;
+    font-size: 16px;
+  }
+  .form-ranking input[type="text"]:focus { outline: 2px solid var(--azul); outline-offset: 1px; }
+  .consentimento { display: flex !important; gap: 10px; align-items: flex-start; margin-top: 10px; color: var(--suave); font-size: 13px !important; line-height: 1.45; cursor: pointer; }
+  .consentimento input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--vermelho); }
+  .msg-salvo { color: var(--verde) !important; font-size: 14px; margin: 10px 0 0 !important; }
+  .apagar { background: none; border: 0; padding: 0; margin-top: 10px; color: var(--suave); text-decoration: underline; font-size: 13px; cursor: pointer; }
+  @media (max-width: 560px) {
+    .placar { font-size: 15px; gap: 12px; }
+    .placar b { font-size: 18px; }
+  }
+</style>
+<script src="vendor/aframe.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/reflexo.js"></script>
+</head>
+<body>
+<div class="demo-bar" role="note">
+  <span>Demonstração: dados fictícios, ficam só neste navegador</span>
+  <nav>
+    <a href="./index.html"><span class="longo">Início das demos VR</span><span class="curto">Demos VR</span></a>
+    <button type="button" data-recomecar>Recomeçar</button>
+  </nav>
+</div>
+
+<div class="sobre-cena cartao placar so-tela" id="placar" hidden aria-live="polite">
+  <span>Pontos <b id="hud-pontos">0</b></span>
+  <span id="hud-tempo-box">Tempo <b id="hud-tempo">45</b> s</span>
+</div>
+
+<div class="sobre-cena cartao ajuda so-tela" id="ajuda">
+  <p class="p-mouse"><b>Computador:</b> clique nos alvos e arraste com o mouse para olhar.</p>
+  <p class="p-toque"><b>Celular:</b> toque nos alvos e mova o aparelho ou arraste para olhar.</p>
+</div>
+
+<!-- Tela inicial -->
+<div class="overlay so-tela" id="tela-inicio">
+  <div class="cartao">
+    <h1>Jogo de reflexo</h1>
+    <p>Acerte o máximo de alvos antes que eles sumam. Você tem 45 segundos.</p>
+    <div class="legenda-alvos">
+      <span><i class="bola" style="background:#d62839"></i> Célula vermelha: 10 pontos</span>
+      <span><i class="bola" style="background:#2f6fe4"></i> Cápsula azul: 25 pontos</span>
+    </div>
+    <p>Os alvos aparecem à sua frente e dos lados. No óculos VR, mire com o controle e aperte o gatilho, ou olhe fixo para o alvo.</p>
+    <div class="acoes">
+      <button class="btn" type="button" id="btn-comecar">Começar</button>
+    </div>
+    <h2 style="margin-top:18px">Ranking deste estande</h2>
+    <ol class="ranking" id="ranking-inicio"></ol>
+    <p class="ranking-vazio" id="ranking-inicio-vazio" hidden>Ninguém jogou ainda. Seja o primeiro.</p>
+  </div>
+</div>
+
+<!-- Tela final -->
+<div class="overlay so-tela" id="tela-fim" hidden>
+  <div class="cartao">
+    <h1>Fim de jogo</h1>
+    <div class="pontos-grandes" id="fim-pontos">0</div>
+    <p id="fim-resumo"></p>
+
+    <form class="form-ranking" id="form-ranking" novalidate>
+      <label for="nome">Seu nome para o ranking
+        <input type="text" id="nome" name="nome" maxlength="20" autocomplete="off" placeholder="Ex.: Ana">
+      </label>
+      <label class="consentimento" for="consentimento">
+        <input type="checkbox" id="consentimento">
+        <span>Autorizo salvar meu nome e minha pontuação neste navegador, só para exibir o ranking desta demonstração. Nada é enviado pela internet e o ranking pode ser apagado a qualquer momento.</span>
+      </label>
+      <div class="acoes">
+        <button class="btn" type="submit" id="btn-salvar" disabled>Salvar no ranking</button>
+      </div>
+    </form>
+    <p class="msg-salvo" id="msg-salvo" hidden>Pontuação salva neste navegador.</p>
+
+    <h2 style="margin-top:18px">Ranking deste estande</h2>
+    <ol class="ranking" id="ranking-fim"></ol>
+    <p class="ranking-vazio" id="ranking-fim-vazio" hidden>Ninguém salvou pontuação ainda.</p>
+    <button type="button" class="apagar" id="btn-apagar">Apagar ranking deste navegador</button>
+
+    <div class="acoes">
+      <button class="btn" type="button" id="btn-de-novo">Jogar de novo</button>
+    </div>
+  </div>
+</div>
+
+<button class="btn" type="button" id="btn-vr" hidden>Entrar em VR</button>
+
+<a-scene
+  jogo-reflexo
+  renderer="antialias: true"
+  vr-mode-ui="enabled: false"
+  loading-screen="dotsColor: #e63946; backgroundColor: #0b1426"
+  device-orientation-permission-ui="deviceMotionMessage: Para olhar em volta movendo o celular, permita o acesso aos sensores de movimento.; allowButtonText: Permitir; denyButtonText: Agora não; cancelButtonText: Cancelar; httpsMessage: Abra esta página em HTTPS para usar os sensores de movimento."
+  cursor="rayOrigin: mouse"
+  raycaster="objects: .clickable; far: 60"
+  background="color: #0b1426"
+  fog="type: exponential; color: #0b1426; density: 0.03">
+
+  <a-entity light="type: ambient; color: #c4d0ee; intensity: 1.2"></a-entity>
+  <a-entity light="type: directional; color: #ffffff; intensity: 1.6" position="2 6 3"></a-entity>
+  <a-entity light="type: point; color: #e63946; intensity: 6; distance: 14" position="0 0.4 -3"></a-entity>
+
+  <!-- Arena -->
+  <a-circle radius="30" rotation="-90 0 0" color="#16264a"></a-circle>
+  <a-ring radius-inner="2.2" radius-outer="2.3" rotation="-90 0 0" position="0 0.01 0" color="#e63946" material="shader: flat"></a-ring>
+  <a-ring radius-inner="5.8" radius-outer="5.9" rotation="-90 0 0" position="0 0.01 0" color="#2a3f66" material="shader: flat"></a-ring>
+  <a-ring radius-inner="9.8" radius-outer="9.9" rotation="-90 0 0" position="0 0.01 0" color="#1f3052" material="shader: flat"></a-ring>
+  <a-entity id="colunas"></a-entity>
+
+  <!-- Placar no espaço (visível também no óculos) -->
+  <a-entity id="placar-3d" position="0 3.35 -6.2"
+    painel="titulo: Congresso Vértice de Cardiologia 2027; texto: Pontos 0   |   Tempo 45 s; largura: 3.2; altura: 0.75; tamanho: 0.16; corTitulo: #ff8a95; fundo: #0e1a30; borda: #2a3f66"></a-entity>
+
+  <!-- Botão de começar no espaço (para quem está no óculos) -->
+  <a-entity id="botao-3d" class="clickable" position="0 1.45 -3.2"
+    painel="titulo: Começar; texto: Mire aqui e aperte o gatilho; largura: 1.3; altura: 0.5; tamanho: 0.075; corTitulo: #ffffff; fundo: #c62835; borda: #ff8a95"
+    animation__pulso="property: scale; from: 1 1 1; to: 1.05 1.05 1.05; dir: alternate; loop: true; dur: 700; easing: easeInOutSine"></a-entity>
+
+  <a-entity id="alvos"></a-entity>
+
+  <a-entity id="rig">
+    <a-entity id="camera" camera position="0 1.6 0" look-controls="pointerLockEnabled: false; reverseMouseDrag: false" wasd-controls="enabled: false">
+      <a-entity id="mira" position="0 0 -1" visible="false"
+        geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.019"
+        material="color: #ffffff; shader: flat; opacity: 0.9; transparent: true"
+        cursor="fuse: true; fuseTimeout: 900"
+        raycaster="objects: .clickable; far: 60; enabled: false"
+        animation__fuse="property: scale; startEvents: fusing; from: 1 1 1; to: 0.35 0.35 0.35; dur: 900; easing: linear"
+        animation__volta="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 120"></a-entity>
+    </a-entity>
+    <a-entity laser-controls="hand: left; model: false" raycaster="objects: .clickable; far: 60" laser-quando-conectar></a-entity>
+    <a-entity laser-controls="hand: right; model: false" raycaster="objects: .clickable; far: 60" laser-quando-conectar></a-entity>
+  </a-entity>
+</a-scene>
+</body>
+</html>

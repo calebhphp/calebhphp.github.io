@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Demonstração da cabine de foto para eventos: moldura do evento, GIF, tirinha, adereços, mural ao vivo e moderação. Tudo roda no navegador.">
+    <title>Cabine de foto | Demonstração</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2317131f'/%3E%3Cpath d='M5 9h3l2-3h4l2 3h3v9H5z' fill='none' stroke='%23ffd60a' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='13' r='2.6' fill='none' stroke='%23ffd60a' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/booth.css">
+    <link rel="stylesheet" href="css/demo.css">
+</head>
+<body data-screen="attract" data-view="attract">
+
+<!-- Start screen -->
+<main id="attract" class="attract" data-view-of="attract">
+    <canvas class="attract__field" id="field" aria-hidden="true"></canvas>
+    <div class="attract__copy">
+        <p class="attract__event" data-event></p>
+        <h1 data-t="attract.title"></h1>
+        <p class="attract__lead" data-t="attract.lead"></p>
+        <button type="button" class="btn btn--primary btn--giant start-pulse" id="start" data-icon="camera" data-size="40"><span data-t="attract.start"></span></button>
+        <p class="attract__privacy" data-icon="shield" data-size="22"><span>Nesta demonstração nada é enviado: as fotos ficam só neste navegador.</span></p>
+    </div>
+    <div class="reel" role="img" aria-label="Exemplo ilustrado de foto com a moldura do evento">
+        <div class="reel__track" id="reel"></div>
+    </div>
+</main>
+
+<!-- Kiosk header: shown on registration and booth -->
+<header class="bar" id="kiosk-bar" hidden>
+    <p class="bar__event" data-event></p>
+    <ol class="steps" id="steps">
+        <li class="steps__item" data-step="1"><span class="steps__n">1</span><span data-t="step.1"></span></li>
+        <li class="steps__item" data-step="2"><span class="steps__n">2</span><span data-t="step.2"></span></li>
+        <li class="steps__item" data-step="3"><span class="steps__n">3</span><span data-t="step.3"></span></li>
+    </ol>
+    <button type="button" class="btn btn--quiet btn--small" id="restart" data-icon="x" data-size="22"><span data-t="action.restart"></span></button>
+</header>
+
+<!-- Registration -->
+<main id="reg" class="reg" data-view-of="reg" hidden>
+    <h1 data-t="reg.title"></h1>
+    <div class="notice notice--bad" role="alert" tabindex="-1" id="erros" hidden></div>
+    <form class="reg__grid" id="reg-form" novalidate>
+        <div class="reg__fields">
+            <div>
+                <label class="label" for="name" data-t="reg.name"></label>
+                <input class="field" id="name" name="name" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false" required>
+                <p class="field-error" id="name-erro" hidden></p>
+            </div>
+            <div>
+                <label class="label" for="email" data-t="reg.email"></label>
+                <input class="field" id="email" name="email" type="email" maxlength="190" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+                <p class="field-error" id="email-erro" hidden></p>
+            </div>
+            <div>
+                <label class="label" for="state"><span data-t="reg.state"></span> <small data-t="reg.optional"></small></label>
+                <select class="field" id="state" name="state"></select>
+            </div>
+            <p class="reg__demo" data-icon="shield" data-size="22"><span>Demonstração: nenhum e-mail é enviado e nada sai deste navegador. Pode usar um nome e um e-mail inventados.</span></p>
+            <button type="button" class="btn btn--quiet btn--small" id="fill-example" data-icon="user" data-size="22">Preencher com um exemplo</button>
+        </div>
+        <div>
+            <fieldset class="consents">
+                <legend data-t="reg.consents"></legend>
+                <label class="consent">
+                    <input type="checkbox" name="privacy" id="privacy" required>
+                    <span class="consent__box" data-icon="check" data-size="26"></span>
+                    <span><span class="tag" data-t="reg.required"></span><span data-t="reg.privacy"></span></span>
+                </label>
+                <label class="consent">
+                    <input type="checkbox" name="wall" id="wall">
+                    <span class="consent__box" data-icon="check" data-size="26"></span>
+                    <span><span class="tag" data-t="reg.optional"></span><span data-t="reg.wall"></span><small data-t="reg.wall_off"></small></span>
+                </label>
+                <label class="consent">
+                    <input type="checkbox" name="marketing" id="marketing">
+                    <span class="consent__box" data-icon="check" data-size="26"></span>
+                    <span><span class="tag" data-t="reg.optional"></span><span data-t="reg.marketing"></span></span>
+                </label>
+            </fieldset>
+            <button class="btn btn--primary btn--wide" type="submit"><span data-t="reg.submit"></span><span data-icon="arrow"></span></button>
+        </div>
+    </form>
+</main>
+
+<!-- Booth -->
+<main id="booth" class="booth" data-view-of="booth" hidden>
+    <div class="stage-wrap">
+        <div class="stage" id="stage">
+            <video id="video" playsinline autoplay muted aria-label="Imagem da câmera com a moldura do evento"></video>
+            <img class="stage__demo" id="sample" alt="Foto de exemplo: pessoa desenhada, sem rosto real" hidden>
+            <canvas id="shot" width="1280" height="960" hidden></canvas>
+            <div class="props" id="props" hidden></div>
+            <img id="frame" alt="">
+            <div class="stage__msg" id="stage-starting" hidden><span class="spinner"></span><span data-t="cam.starting"></span></div>
+            <div class="stage__msg" id="stage-nocam" hidden data-icon="camera-off" data-size="96"></div>
+            <div class="count" id="count" hidden aria-hidden="true">
+                <svg class="count__ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/></svg>
+                <span id="count-n"></span>
+            </div>
+            <p class="burst" id="burst" hidden></p>
+            <div class="flash" id="flash"></div>
+            <p class="snap" id="snap" aria-hidden="true" hidden></p>
+            <span class="stage__sweep" aria-hidden="true"></span>
+            <p class="stamp" id="stamp" hidden data-icon="check"><span data-t="sent.title"></span></p>
+        </div>
+        <div class="tray" id="tray" hidden>
+            <p class="tray__hint">Toque num adereço para pôr na foto e arraste para ajustar.</p>
+            <div class="tray__props" id="tray-props" role="group" aria-label="Adereços"></div>
+            <div class="tray__tools" role="group" aria-label="Ajustar o adereço escolhido">
+                <button type="button" class="tool" id="prop-smaller" aria-label="Diminuir o adereço" data-icon="minus" data-size="22" disabled></button>
+                <button type="button" class="tool" id="prop-bigger" aria-label="Aumentar o adereço" data-icon="plus" data-size="22" disabled></button>
+                <button type="button" class="tool" id="prop-turn" aria-label="Girar o adereço" data-icon="retake" data-size="22" disabled></button>
+                <button type="button" class="tool" id="prop-remove" aria-label="Tirar o adereço" data-icon="x" data-size="22" disabled></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="rail">
+        <p class="sr" id="live" aria-live="assertive"></p>
+
+        <section class="panel" data-panel="camera">
+            <p class="panel__hello" id="hello"></p>
+            <h1 tabindex="-1" data-t="cam.title"></h1>
+            <fieldset class="modes" id="modes">
+                <legend>Escolha a interação</legend>
+                <div class="modes__grid">
+                    <label class="mode"><input type="radio" name="mode" value="foto" checked><span>Foto com moldura</span></label>
+                    <label class="mode"><input type="radio" name="mode" value="gif"><span>GIF de 4 fotos</span></label>
+                    <label class="mode"><input type="radio" name="mode" value="tirinha"><span>Tirinha de 3 fotos</span></label>
+                    <label class="mode"><input type="radio" name="mode" value="aderecos"><span>Adereços</span></label>
+                    <label class="mode mode--wide"><input type="radio" name="mode" value="secreta"><span>Moldura secreta</span></label>
+                </div>
+                <p class="modes__about" id="mode-about"></p>
+            </fieldset>
+            <div class="panel__actions">
+                <button type="button" class="btn btn--primary btn--giant" id="shoot" disabled data-icon="camera" data-size="40"><span data-t="cam.shoot"></span></button>
+                <button type="button" class="btn btn--small" id="use-sample" data-icon="image" data-size="22">Usar foto de exemplo</button>
+                <div class="panel__row" id="sample-tools" hidden>
+                    <button type="button" class="btn btn--small" id="next-sample" data-icon="user" data-size="22">Trocar pessoa</button>
+                    <button type="button" class="btn btn--small" id="use-camera" data-icon="camera" data-size="22">Usar a câmera</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" data-panel="countdown" hidden>
+            <h1 tabindex="-1" data-t="count.title"></h1>
+            <p id="count-lead"></p>
+        </section>
+
+        <section class="panel" data-panel="review" hidden>
+            <h1 tabindex="-1" data-t="review.title"></h1>
+            <p id="review-lead"></p>
+            <div class="panel__actions">
+                <button type="button" class="btn btn--primary" id="keep" data-icon="check"><span>Usar esta foto</span></button>
+                <button type="button" class="btn" id="retake" data-icon="retake"><span data-t="review.retake"></span></button>
+            </div>
+            <p class="panel__fine">Na cabine real cada pessoa pode repetir até 3 vezes. Aqui a demonstração não tem limite.</p>
+        </section>
+
+        <section class="panel" data-panel="sending" hidden>
+            <span class="spinner"></span>
+            <h1 tabindex="-1">Preparando a sua foto</h1>
+            <p>Só um instante. Tudo acontece aqui, neste navegador.</p>
+        </section>
+
+        <section class="panel" data-panel="sent" hidden>
+            <span class="panel__icon panel__icon--ok" data-icon="check" data-size="36"></span>
+            <h1 tabindex="-1" data-t="sent.title"></h1>
+            <p id="sent-lead"></p>
+            <p id="sent-wall"></p>
+            <div class="panel__actions" id="downloads"></div>
+            <div class="panel__actions">
+                <a class="btn btn--small" href="mural.html" target="demo-mural" data-icon="wall" data-size="22">Ver o mural</a>
+                <button type="button" class="btn btn--small" id="next-person"><span data-t="sent.next"></span><span data-icon="arrow" data-size="22"></span></button>
+            </div>
+        </section>
+
+        <section class="panel" data-panel="nocamera" hidden>
+            <span class="panel__icon panel__icon--bad" data-icon="camera-off" data-size="36"></span>
+            <h1 tabindex="-1" data-t="nocam.title"></h1>
+            <p id="nocam-lead"></p>
+            <p>Sem problema: use uma foto de exemplo (uma pessoa desenhada) e veja todas as interações funcionando.</p>
+            <div class="panel__actions">
+                <button type="button" class="btn btn--primary" id="nocam-sample" data-icon="image"><span>Usar foto de exemplo</span></button>
+                <button type="button" class="btn" id="cam-retry" data-icon="retake"><span data-t="nocam.retry"></span></button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script src="js/demo.js"></script>
+<script src="js/compor.js"></script>
+<script src="js/attract.js"></script>
+<script src="js/cabine.js"></script>
+</body>
+</html>
