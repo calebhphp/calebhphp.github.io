@@ -15,7 +15,7 @@
   function aleatorio(a, b) { return a + Math.random() * (b - a); }
   function $(id) { return document.getElementById(id); }
 
-  /* ---------- Modelos feitos com formas simples ---------- */
+  /* ---------- Modelos dos alvos ---------- */
   function criar(tag, attrs, pai) {
     var el = document.createElement(tag);
     Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
@@ -23,19 +23,31 @@
     return el;
   }
 
+  /* Hemácia: disco bicôncavo, torneado a partir do perfil real da célula. */
+  AFRAME.registerComponent('hemacia', {
+    init: function () {
+      var R = 0.34, T = 0.34, pts = [], i, x, h;
+      function meia(x) { return 0.5 * T * Math.sqrt(Math.max(0, 1 - x * x)) * (0.207 + 2.003 * x * x - 1.123 * x * x * x * x); }
+      for (i = 0; i <= 24; i++) { x = i / 24; pts.push(new THREE.Vector2(x * R, meia(x))); }
+      for (i = 23; i >= 0; i--) { x = i / 24; pts.push(new THREE.Vector2(x * R, -meia(x))); }
+      var geo = new THREE.LatheGeometry(pts, 40);
+      geo.computeVertexNormals();
+      var mat = new THREE.MeshStandardMaterial({color: '#c81f30', roughness: 0.3, metalness: 0.05, emissive: '#5a0a12', emissiveIntensity: 0.7});
+      this.el.setObject3D('mesh', new THREE.Mesh(geo, mat));
+    },
+    remove: function () {
+      var m = this.el.getObject3D('mesh');
+      if (m) { m.geometry.dispose(); m.material.dispose(); }
+      this.el.removeObject3D('mesh');
+    }
+  });
+
   function modeloCelula(raiz) {
     var giro = criar('a-entity', {
-      animation: 'property: rotation; to: 0 0 360; loop: true; dur: 2600; easing: linear'
+      animation: 'property: rotation; from: 0 0 0; to: 0 360 0; loop: true; dur: 3200; easing: linear'
     }, raiz);
-    criar('a-torus', {
-      radius: 0.24, 'radius-tubular': 0.1, 'segments-radial': 10, 'segments-tubular': 28,
-      color: '#d62839', material: 'roughness: 0.28; metalness: 0.1; emissive: #7a0d18; emissiveIntensity: 0.6'
-    }, giro);
-    criar('a-cylinder', {
-      radius: 0.22, height: 0.07, rotation: '90 0 0', 'segments-radial': 24,
-      color: '#a51d2c', material: 'roughness: 0.4; emissive: #5a0a12; emissiveIntensity: 0.5'
-    }, giro);
-    criar('a-entity', {brilho: 'cor: #ff3b52; tamanho: 1.5; forca: 0.45'}, raiz);
+    criar('a-entity', {hemacia: '', rotation: '70 0 20'}, giro);
+    criar('a-entity', {brilho: 'cor: #ff3b52; tamanho: 1.5; forca: 0.4'}, raiz);
   }
 
   function modeloCapsula(raiz) {
@@ -43,12 +55,7 @@
       rotation: '0 0 35',
       animation: 'property: rotation; from: 0 0 35; to: 0 360 35; loop: true; dur: 1800; easing: linear'
     }, raiz);
-    var azul = 'roughness: 0.18; metalness: 0.1; emissive: #123a8a; emissiveIntensity: 0.6';
-    var branco = 'roughness: 0.18; metalness: 0.1';
-    criar('a-cylinder', {radius: 0.13, height: 0.2, position: '0 0.1 0', 'segments-radial': 24, color: '#2f6fe4', material: azul}, giro);
-    criar('a-cylinder', {radius: 0.13, height: 0.2, position: '0 -0.1 0', 'segments-radial': 24, color: '#eef2f8', material: branco}, giro);
-    criar('a-sphere', {radius: 0.13, position: '0 0.2 0', 'segments-width': 24, 'segments-height': 12, color: '#2f6fe4', material: azul}, giro);
-    criar('a-sphere', {radius: 0.13, position: '0 -0.2 0', 'segments-width': 24, 'segments-height': 12, color: '#eef2f8', material: branco}, giro);
+    criar('a-entity', {modelo: 'src: modelos/capsula.glb; tamanho: 0.6; apoio: centro', rotation: '0 0 90'}, giro);
     criar('a-entity', {brilho: 'cor: #5c9bff; tamanho: 1.5; forca: 0.45'}, raiz);
   }
 

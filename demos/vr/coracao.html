@@ -177,49 +177,11 @@
   <a-entity id="pivo" position="0 1.5 -2.2">
     <a-entity id="zoom" scale="1.3 1.3 1.3">
       <a-entity id="coracao" rotation="0 0 0">
-
-        <a-entity id="ventriculos" position="0 -0.12 0.03" rotation="0 0 18">
-          <a-entity data-parte="ve">
-            <a-sphere class="clickable" position="0.12 -0.05 -0.06" scale="0.95 1.35 0.9" radius="0.34" segments-width="32" segments-height="24" color="#a3212f" material="roughness: 0.32; metalness: 0.05"></a-sphere>
-          </a-entity>
-          <a-entity data-parte="vd">
-            <a-sphere class="clickable" position="-0.12 0.03 0.08" scale="1 1.15 0.8" radius="0.3" segments-width="32" segments-height="24" color="#c5384a" material="roughness: 0.32; metalness: 0.05"></a-sphere>
-          </a-entity>
-          <a-entity data-parte="coronarias" id="coronarias"></a-entity>
-        </a-entity>
-
-        <a-entity id="atrios">
-          <a-entity data-parte="ad">
-            <a-sphere class="clickable" position="-0.36 0.28 -0.02" scale="1 1.1 0.9" radius="0.2" segments-width="24" segments-height="16" color="#8e3b5e" material="roughness: 0.36; metalness: 0.05"></a-sphere>
-          </a-entity>
-          <a-entity data-parte="ae">
-            <a-sphere class="clickable" position="0.3 0.33 -0.16" radius="0.17" segments-width="24" segments-height="16" color="#b84a5a" material="roughness: 0.36; metalness: 0.05"></a-sphere>
-          </a-entity>
-        </a-entity>
-
-        <a-entity data-parte="aorta">
-          <a-cylinder class="clickable" position="-0.02 0.48 -0.05" radius="0.085" height="0.38" segments-radial="20" color="#d33a3a" material="roughness: 0.35"></a-cylinder>
-          <a-torus class="clickable" position="0.12 0.67 -0.1" rotation="0 25 0" radius="0.145" radius-tubular="0.085" arc="180" segments-radial="14" segments-tubular="24" color="#d33a3a" material="roughness: 0.35"></a-torus>
-          <a-cylinder class="clickable" position="0.255 0.22 -0.165" radius="0.075" height="0.9" segments-radial="20" color="#d33a3a" material="roughness: 0.35"></a-cylinder>
-          <a-cylinder class="clickable" position="0.03 0.9 -0.07" radius="0.03" height="0.2" segments-radial="10" color="#d33a3a" material="roughness: 0.35"></a-cylinder>
-          <a-cylinder class="clickable" position="0.12 0.92 -0.1" radius="0.028" height="0.2" segments-radial="10" color="#d33a3a" material="roughness: 0.35"></a-cylinder>
-          <a-cylinder class="clickable" position="0.2 0.9 -0.13" radius="0.026" height="0.18" segments-radial="10" color="#d33a3a" material="roughness: 0.35"></a-cylinder>
-        </a-entity>
-
-        <a-entity data-parte="pulmonar">
-          <a-cylinder class="clickable" position="0.06 0.45 0.14" rotation="0 0 -25" radius="0.08" height="0.36" segments-radial="20" color="#3d6fd6" material="roughness: 0.35"></a-cylinder>
-          <a-cylinder class="clickable" position="0.3 0.62 0.08" rotation="0 20 80" radius="0.055" height="0.34" segments-radial="14" color="#3d6fd6" material="roughness: 0.35"></a-cylinder>
-          <a-cylinder class="clickable" position="-0.06 0.63 0.02" rotation="0 -20 -80" radius="0.05" height="0.26" segments-radial="14" color="#3d6fd6" material="roughness: 0.35"></a-cylinder>
-        </a-entity>
-
-        <a-entity data-parte="cavas">
-          <a-cylinder class="clickable" position="-0.4 0.62 -0.04" radius="0.07" height="0.42" segments-radial="18" color="#3355aa" material="roughness: 0.35"></a-cylinder>
-          <a-cylinder class="clickable" position="-0.38 -0.08 -0.1" radius="0.075" height="0.34" segments-radial="18" color="#3355aa" material="roughness: 0.35"></a-cylinder>
-        </a-entity>
-
-        <a-entity data-parte="pulmonares">
-          <a-cylinder class="clickable" position="0.5 0.4 -0.2" rotation="0 0 85" radius="0.04" height="0.24" segments-radial="12" color="#c4515f" material="roughness: 0.35"></a-cylinder>
-          <a-cylinder class="clickable" position="0.49 0.27 -0.2" rotation="0 0 95" radius="0.04" height="0.24" segments-radial="12" color="#c4515f" material="roughness: 0.35"></a-cylinder>
+        <a-entity id="batida">
+          <a-entity id="modelo-coracao" modelo="src: modelos/coracao.glb; tamanho: 1.1; apoio: centro"></a-entity>
+          <a-entity id="zonas"></a-entity>
+          <a-entity id="marca-sobre" visible="false" brilho="cor: #ffffff; tamanho: 0.3; forca: 0.35; frente: true"></a-entity>
+          <a-entity id="marca-parte" visible="false" brilho="cor: #ffffff; tamanho: 0.42; forca: 0.85; frente: true"></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>

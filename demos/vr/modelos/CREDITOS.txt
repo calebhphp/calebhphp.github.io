@@ -1,0 +1,16 @@
+Modelos 3D baixados de https://poly.pizza em 10/12/2026.
+
+CC-BY (Creative Commons Atribuicao):
+microscopio.glb   Microscope, por Colonel Cthulu            https://poly.pizza/m/05VXLT8kN4k
+seringa.glb       Syringe, por J-Toastie                    https://poly.pizza/m/MURJ8NK4N9
+oculos.glb        VR Headset, por J-Toastie                 https://poly.pizza/m/raCB2tOkk3
+estetoscopio.glb  Stethoscope, por Poly by Google           https://poly.pizza/m/a1ukOFrR9nJ
+coracao.glb       Heart, por Poly by Google                 https://poly.pizza/m/5POtMKIT_Ze
+planta-b.glb      House plant, por Poly by Google           https://poly.pizza/m/3qh9saogdJd
+capsula.glb       Pill, por Poly by Google                  https://poly.pizza/m/3jgxGDHuIwh
+camera.glb        Movie / film camera on tripod, por Franziska Haaf  https://poly.pizza/m/3-paG1j-iYS
+banco.glb         Bench, por CMHT Oculus                    https://poly.pizza/m/5c0XBtFI9C2
+frasco.glb        Vial, por Zsky                            https://poly.pizza/m/k30J7p2H1i
+
+CC0 (dominio publico):
+planta-a.glb      Houseplant, por Quaternius                https://poly.pizza/m/bfLOqIV5uP

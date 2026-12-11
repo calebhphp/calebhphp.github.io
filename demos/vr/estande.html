@@ -196,12 +196,9 @@
   <a-box position="-2.3 1.2 -7.18" width="1.9" height="2.3" depth="0.06" color="#d62839"></a-box>
   <a-entity position="-2.3 1.45 -7.14"
     painel="titulo: #VérticeCardio27; texto: Sua foto com moldura do evento; largura: 1.6; altura: 0.6; tamanho: 0.075; fundo: #d62839; opacidade: 1; corTitulo: #ffffff; cor: #ffe3e6; raio: 0"></a-entity>
-  <a-cylinder position="-2.3 0.75 -5.5" radius="0.025" height="1.5" color="#8b94a8" material="metalness: 0.9; roughness: 0.25"></a-cylinder>
-  <a-entity position="-2.3 1.6 -5.42" brilho="cor: #ffffff; tamanho: 1.3; forca: 0.5"></a-entity>
-  <a-cylinder position="-2.3 0.02 -5.5" radius="0.25" height="0.04" color="#8b94a8"></a-cylinder>
-  <a-torus position="-2.3 1.6 -5.5" radius="0.26" radius-tubular="0.035" segments-tubular="40" segments-radial="8" color="#ffffff" material="emissive: #ffffff; emissiveIntensity: 0.9"></a-torus>
-  <a-box position="-2.3 1.6 -5.47" width="0.16" height="0.11" depth="0.08" color="#1c2333"></a-box>
-  <a-cylinder position="-2.3 1.6 -5.53" radius="0.03" height="0.05" rotation="90 0 0" color="#4c8dff"></a-cylinder>
+  <a-entity position="-2.3 0 -5.5" modelo="src: modelos/camera.glb; tamanho: 1.62"></a-entity>
+  <a-torus position="-2.3 1.78 -5.5" radius="0.26" radius-tubular="0.03" segments-tubular="48" segments-radial="10" color="#ffffff" material="emissive: #ffffff; emissiveIntensity: 0.9"></a-torus>
+  <a-entity position="-2.3 1.78 -5.42" brilho="cor: #ffffff; tamanho: 1.3; forca: 0.5"></a-entity>
 
   <!-- Jogo da memória -->
   <a-box position="2.4 0.45 -6.1" width="1.3" height="0.9" depth="0.7" color="#ffffff"></a-box>
@@ -216,23 +213,14 @@
   <a-cylinder position="0 0.065 -4.9" radius="1" height="0.01" color="#4c8dff" material="opacity: 0.55; transparent: true; emissive: #4c8dff; emissiveIntensity: 0.5"></a-cylinder>
   <a-ring position="0 0.075 -4.9" rotation="-90 0 0" radius-inner="0.96" radius-outer="1.02" color="#ffffff" material="shader: flat"></a-ring>
   <a-cylinder position="0 0.5 -4.9" radius="0.18" height="0.9" color="#e9eef5"></a-cylinder>
-  <a-entity position="0 1.02 -4.9">
-    <a-box width="0.26" height="0.13" depth="0.14" color="#1c2333"></a-box>
-    <a-box position="0 0 -0.08" width="0.24" height="0.04" depth="0.02" color="#d62839"></a-box>
-  </a-entity>
+  <a-entity position="0 0.95 -4.9" rotation="0 180 0" modelo="src: modelos/oculos.glb; tamanho: 0.34"></a-entity>
 
   <!-- Plantas -->
   <a-entity position="3.1 0 -6.95">
-    <a-cylinder position="0 0.25 0" radius="0.22" height="0.5" color="#ffffff"></a-cylinder>
-    <a-sphere position="0 0.8 0" radius="0.4" color="#2f8f5b" segments-width="16" segments-height="12" material="roughness: 0.9"></a-sphere>
-    <a-sphere position="0.2 1.02 0.08" radius="0.26" color="#3aa56b" segments-width="14" segments-height="10" material="roughness: 0.9"></a-sphere>
-    <a-sphere position="-0.2 0.94 -0.06" radius="0.24" color="#277a4d" segments-width="14" segments-height="10" material="roughness: 0.9"></a-sphere>
+    <a-entity modelo="src: modelos/planta-b.glb; tamanho: 1.25"></a-entity>
   </a-entity>
   <a-entity position="-3.1 0 -2.95">
-    <a-cylinder position="0 0.25 0" radius="0.2" height="0.5" color="#ffffff"></a-cylinder>
-    <a-sphere position="0 0.75 0" radius="0.35" color="#2f8f5b" segments-width="16" segments-height="12" material="roughness: 0.9"></a-sphere>
-    <a-sphere position="0.2 0.97 0.08" radius="0.26" color="#3aa56b" segments-width="14" segments-height="10" material="roughness: 0.9"></a-sphere>
-    <a-sphere position="-0.2 0.89 -0.06" radius="0.24" color="#277a4d" segments-width="14" segments-height="10" material="roughness: 0.9"></a-sphere>
+    <a-entity modelo="src: modelos/planta-a.glb; tamanho: 1.05"></a-entity>
   </a-entity>
 
   <a-entity id="hotspots"></a-entity>

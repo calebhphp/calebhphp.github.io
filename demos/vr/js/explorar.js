@@ -114,23 +114,13 @@
     }
   });
 
-  /* Modelos simples de cada objeto, feitos só com formas básicas. */
+  /* Objetos: modelos .glb de biblioteca (ver modelos/CREDITOS.txt); os de forma simples são montados aqui. */
   var MODELOS = [
     function estetoscopio(p) {
-      criar('a-torus', {radius: 0.17, 'radius-tubular': 0.014, arc: 230, rotation: '0 0 -25', position: '0 0.3 0', 'segments-tubular': 48, color: '#2b2f38', material: 'roughness: 0.35'}, p);
-      criar('a-cylinder', {radius: 0.012, height: 0.22, position: '0 0.12 0', color: '#2b2f38'}, p);
-      criar('a-cylinder', {radius: 0.06, height: 0.03, position: '0 0.02 0.02', color: '#c9d1dc', material: 'metalness: 0.8; roughness: 0.25'}, p);
-      criar('a-sphere', {radius: 0.02, position: '-0.155 0.42 0', color: '#c9d1dc', material: 'metalness: 0.8; roughness: 0.25'}, p);
-      criar('a-sphere', {radius: 0.02, position: '0.17 0.36 0', color: '#c9d1dc', material: 'metalness: 0.8; roughness: 0.25'}, p);
+      criar('a-entity', {modelo: 'src: modelos/estetoscopio.glb; tamanho: 0.5', position: '0 0.005 0', rotation: '0 35 0'}, p);
     },
     function microscopio(p) {
-      var metal = 'metalness: 0.6; roughness: 0.35';
-      criar('a-box', {width: 0.24, height: 0.04, depth: 0.2, position: '0 0.02 0', color: '#20324f', material: 'roughness: 0.3; metalness: 0.5'}, p);
-      criar('a-box', {width: 0.05, height: 0.36, depth: 0.06, position: '0 0.2 -0.07', color: '#20324f', material: 'roughness: 0.3; metalness: 0.5'}, p);
-      criar('a-box', {width: 0.16, height: 0.02, depth: 0.14, position: '0 0.15 0.02', color: '#11182a'}, p);
-      criar('a-cylinder', {radius: 0.035, height: 0.26, rotation: '-25 0 0', position: '0 0.34 0', color: '#d8dee8', material: metal}, p);
-      criar('a-cylinder', {radius: 0.02, height: 0.06, position: '0 0.21 0.03', color: '#9aa6b8', material: metal}, p);
-      criar('a-cylinder', {radius: 0.025, height: 0.05, rotation: '-25 0 0', position: '0 0.47 -0.06', color: '#11182a'}, p);
+      criar('a-entity', {modelo: 'src: modelos/microscopio.glb; tamanho: 0.46', rotation: '0 -35 0'}, p);
     },
     function termometro(p) {
       var g = criar('a-entity', {rotation: '0 0 62', position: '0 0.12 0'}, p);
@@ -146,14 +136,9 @@
       criar('a-box', {width: 0.08, height: 0.06, depth: 0.12, position: '0 0.03 0', color: '#20324f'}, p);
     },
     function vacina(p) {
-      var s = criar('a-entity', {rotation: '0 0 75', position: '0.02 0.1 0'}, p);
-      criar('a-cylinder', {radius: 0.03, height: 0.22, color: '#eef6ff', material: 'opacity: 0.5; transparent: true; roughness: 0.05'}, s);
-      criar('a-cylinder', {radius: 0.024, height: 0.12, position: '0 -0.03 0', color: '#4c8dff', material: 'opacity: 0.8; transparent: true'}, s);
-      criar('a-cylinder', {radius: 0.008, height: 0.14, position: '0 0.17 0', color: '#9aa6b8', material: 'metalness: 0.8; roughness: 0.25'}, s);
-      criar('a-cylinder', {radius: 0.045, height: 0.01, position: '0 0.24 0', color: '#9aa6b8', material: 'metalness: 0.8; roughness: 0.25'}, s);
-      criar('a-cylinder', {radius: 0.002, height: 0.1, position: '0 -0.16 0', color: '#d8dee8', material: 'metalness: 0.9; roughness: 0.2'}, s);
-      criar('a-cylinder', {radius: 0.035, height: 0.09, position: '-0.16 0.045 0.04', color: '#eef6ff', material: 'opacity: 0.6; transparent: true'}, p);
-      criar('a-cylinder', {radius: 0.037, height: 0.025, position: '-0.16 0.1 0.04', color: '#e63946'}, p);
+      var s = criar('a-entity', {rotation: '0 0 78', position: '0.2 0.035 0.02'}, p);
+      criar('a-entity', {modelo: 'src: modelos/seringa.glb; tamanho: 0.42'}, s);
+      criar('a-entity', {modelo: 'src: modelos/frasco.glb; tamanho: 0.2', position: '-0.17 0 -0.06'}, p);
     },
     function penicilina(p) {
       criar('a-cylinder', {radius: 0.2, height: 0.035, position: '0 0.02 0', 'segments-radial': 48, color: '#eef6ff', material: 'opacity: 0.35; transparent: true; roughness: 0.05'}, p);

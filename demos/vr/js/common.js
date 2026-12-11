@@ -396,11 +396,11 @@
 
   /* Halo de luz que sempre olha para a câmera (lâmpadas, alvos, anéis). */
   AFRAME.registerComponent('brilho', {
-    schema: {cor: {type: 'color', default: '#ffffff'}, tamanho: {default: 1}, forca: {default: 0.6}},
+    schema: {cor: {type: 'color', default: '#ffffff'}, tamanho: {default: 1}, forca: {default: 0.6}, frente: {default: false}},
     init: function () {
       var mat = new THREE.SpriteMaterial({
         map: texturaBrilho(), color: this.data.cor, opacity: this.data.forca, transparent: true,
-        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false
+        blending: THREE.AdditiveBlending, depthWrite: false, depthTest: !this.data.frente, toneMapped: false, fog: false
       });
       var s = new THREE.Sprite(mat);
       s.raycast = function () {};
@@ -416,6 +416,31 @@
       var s = this.el.getObject3D('brilho');
       if (s) s.material.dispose();
       this.el.removeObject3D('brilho');
+    }
+  });
+
+  /* Modelo 3D (arquivo .glb) ajustado para o tamanho pedido, apoiado no chão ou centrado. */
+  AFRAME.registerComponent('modelo', {
+    schema: {src: {type: 'string'}, tamanho: {default: 1}, apoio: {default: 'base'}},
+    init: function () {
+      var el = this.el;
+      var d = this.data;
+      el.addEventListener('model-loaded', function () {
+        var m = el.getObject3D('mesh');
+        var pai = m.parent;
+        pai.remove(m);
+        m.updateMatrixWorld(true);
+        var caixa = new THREE.Box3().setFromObject(m);
+        var tam = caixa.getSize(new THREE.Vector3());
+        var centro = caixa.getCenter(new THREE.Vector3());
+        var k = d.tamanho / Math.max(tam.x, tam.y, tam.z);
+        m.scale.multiplyScalar(k);
+        m.position.set(-centro.x * k, d.apoio === 'base' ? -caixa.min.y * k : -centro.y * k, -centro.z * k);
+        pai.add(m);
+        el.emit('modelo-pronto', null, false);
+        el.emit('object3dset', {type: 'mesh'});
+      });
+      el.setAttribute('gltf-model', 'url(' + d.src + ')');
     }
   });
 

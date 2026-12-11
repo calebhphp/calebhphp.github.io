@@ -3,32 +3,29 @@
   'use strict';
 
   var PARTES = {
-    ve: {nome: 'Ventrículo esquerdo', cor: '#a3212f',
+    ve: {zona: [0.2, -0.2, 0.1, 0.2], nome: 'Ventrículo esquerdo', cor: '#a3212f',
       texto: 'Câmara com a parede mais grossa. Bombeia o sangue rico em oxigênio para o corpo inteiro, pela aorta.'},
-    vd: {nome: 'Ventrículo direito', cor: '#c5384a',
+    vd: {zona: [-0.13, -0.22, 0.2, 0.17], nome: 'Ventrículo direito', cor: '#c5384a',
       texto: 'Envia o sangue com pouco oxigênio para os pulmões, pela artéria pulmonar.'},
-    ad: {nome: 'Átrio direito', cor: '#8e3b5e',
+    ad: {zona: [-0.29, 0.06, 0.05, 0.14], nome: 'Átrio direito', cor: '#8e3b5e',
       texto: 'Recebe o sangue que volta do corpo pelas veias cavas e passa para o ventrículo direito.'},
-    ae: {nome: 'Átrio esquerdo', cor: '#b84a5a',
+    ae: {zona: [0.1, 0.12, -0.24, 0.15], nome: 'Átrio esquerdo', cor: '#b84a5a',
       texto: 'Recebe o sangue oxigenado que chega dos pulmões e passa para o ventrículo esquerdo.'},
-    aorta: {nome: 'Aorta', cor: '#d33a3a',
+    aorta: {zona: [-0.02, 0.42, 0, 0.1], nome: 'Aorta', cor: '#d33a3a',
       texto: 'A maior artéria do corpo. Sai do ventrículo esquerdo, faz um arco e distribui o sangue oxigenado.'},
-    pulmonar: {nome: 'Artéria pulmonar', cor: '#3d6fd6',
+    pulmonar: {zona: [0.2, 0.2, 0.1, 0.1], nome: 'Artéria pulmonar', cor: '#3d6fd6',
       texto: 'Leva o sangue do ventrículo direito até os pulmões, onde ele recebe oxigênio.'},
-    cavas: {nome: 'Veias cavas', cor: '#3355aa',
+    cavas: {zona: [-0.22, 0.42, -0.02, 0.1], nome: 'Veias cavas', cor: '#3355aa',
       texto: 'A superior e a inferior trazem de volta ao átrio direito o sangue que já circulou pelo corpo.'},
-    pulmonares: {nome: 'Veias pulmonares', cor: '#c4515f',
+    pulmonares: {zona: [0.24, 0.18, -0.26, 0.1], nome: 'Veias pulmonares', cor: '#c4515f',
       texto: 'Trazem o sangue oxigenado dos pulmões para o átrio esquerdo.'},
-    coronarias: {nome: 'Artérias coronárias', cor: '#f0a04b',
+    coronarias: {zona: [-0.05, -0.06, 0.27, 0.09], nome: 'Artérias coronárias', cor: '#f0a04b',
       texto: 'Correm pela superfície do coração e levam oxigênio ao próprio músculo cardíaco.'}
   };
   var ORDEM = ['ve', 'vd', 'ad', 'ae', 'aorta', 'pulmonar', 'cavas', 'pulmonares', 'coronarias'];
 
-  /* Trajetos das coronárias, no sistema do grupo dos ventrículos. */
-  var CORONARIAS = [
-    [[0.0, 0.36, 0.2], [0.02, 0.17, 0.3], [0.04, -0.08, 0.31], [0.08, -0.3, 0.22], [0.11, -0.44, 0.06]],
-    [[-0.04, 0.37, 0.19], [-0.2, 0.31, 0.23], [-0.34, 0.18, 0.17], [-0.41, 0.0, 0.03]]
-  ];
+  /* As zonas acima estão na medida do modelo com 1 de altura. */
+  var ESCALA_MODELO = 1.1;
 
   var ZOOM_MIN = 0.7;
   var ZOOM_MAX = 2.4;
@@ -38,31 +35,15 @@
 
   function $(id) { return document.getElementById(id); }
 
-  /* Tubo seguindo uma curva (usado nas coronárias). */
-  AFRAME.registerComponent('tubo', {
-    schema: {pontos: {type: 'string'}, raio: {default: 0.016}, cor: {default: '#f0a04b'}},
-    init: function () {
-      var pts = JSON.parse(this.data.pontos).map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
-      var curva = new THREE.CatmullRomCurve3(pts);
-      var geo = new THREE.TubeGeometry(curva, 32, this.data.raio, 8, false);
-      var mat = new THREE.MeshStandardMaterial({color: this.data.cor, roughness: 0.3});
-      this.el.setObject3D('mesh', new THREE.Mesh(geo, mat));
-    },
-    remove: function () {
-      var m = this.el.getObject3D('mesh');
-      if (m) { m.geometry.dispose(); m.material.dispose(); }
-      this.el.removeObject3D('mesh');
-    }
-  });
-
   AFRAME.registerComponent('coracao-interativo', {
     init: function () {
       var self = this;
       this.pivo = $('pivo');
       this.zoomEl = $('zoom');
       this.rotulo = $('rotulo-3d');
-      this.ventriculos = $('ventriculos');
-      this.atrios = $('atrios');
+      this.batida = $('batida');
+      this.marca = $('marca-parte');
+      this.marcaSobre = $('marca-sobre');
       this.aura = $('aura');
 
       this.rotY = -0.35;
@@ -81,7 +62,7 @@
       this.tmpCam = new THREE.Vector3();
 
       VR.configurarXR(this.el);
-      this.montarCoronarias();
+      this.montarZonas();
       this.montarPartes();
       this.montarControles();
       this.pivo.object3D.position.y = ALTURA_PIVO;
@@ -100,13 +81,27 @@
       else this.el.addEventListener('render-target-loaded', function () { self.ligarPonteiro(); });
     },
 
-    montarCoronarias: function () {
-      var grupo = $('coronarias');
-      CORONARIAS.forEach(function (pts) {
-        var t = document.createElement('a-entity');
-        t.setAttribute('class', 'clickable');
-        t.setAttribute('tubo', {pontos: JSON.stringify(pts), raio: 0.017, cor: PARTES.coronarias.cor});
-        grupo.appendChild(t);
+    /* Áreas de clique invisíveis sobre cada parte do modelo. */
+    montarZonas: function () {
+      var grupo = $('zonas');
+      ORDEM.forEach(function (id) {
+        var z = PARTES[id].zona;
+        var g = document.createElement('a-entity');
+        g.dataset.parte = id;
+        g.setAttribute('position', (z[0] * ESCALA_MODELO) + ' ' + (z[1] * ESCALA_MODELO) + ' ' + (z[2] * ESCALA_MODELO));
+        var esf = document.createElement('a-sphere');
+        esf.setAttribute('class', 'clickable');
+        esf.setAttribute('radius', z[3] * ESCALA_MODELO);
+        esf.setAttribute('segments-width', 12);
+        esf.setAttribute('segments-height', 8);
+        esf.setAttribute('material', 'opacity: 0; transparent: true; depthWrite: false');
+        g.appendChild(esf);
+        grupo.appendChild(g);
+      });
+      $('modelo-coracao').addEventListener('modelo-pronto', function () {
+        this.getObject3D('mesh').traverse(function (o) {
+          if (o.isMesh) { o.material.roughness = 0.38; o.material.metalness = 0.05; }
+        });
       });
     },
 
@@ -264,18 +259,15 @@
       this.atualizarBrilho();
     },
 
+    /* Ponto de luz sobre a parte escolhida (forte) e sobre a parte sob o ponteiro (fraco). */
     atualizarBrilho: function () {
-      var sel = this.selecionada;
-      var sobre = this.sobre;
-      document.querySelectorAll('a-entity[data-parte]').forEach(function (grupo) {
-        var id = grupo.dataset.parte;
-        var forca = id === sel ? 0.45 : (id === sobre ? 0.22 : 0);
-        grupo.object3D.traverse(function (o) {
-          if (o.isMesh && o.material && o.material.emissive) {
-            o.material.emissive.set(forca ? '#ff4d5e' : '#000000');
-            o.material.emissiveIntensity = forca;
-          }
-        });
+      var self = this;
+      [[this.marca, this.selecionada], [this.marcaSobre, this.sobre !== this.selecionada ? this.sobre : null]].forEach(function (par) {
+        var p = par[1] && PARTES[par[1]];
+        par[0].setAttribute('visible', !!p);
+        if (!p) return;
+        par[0].object3D.position.set(p.zona[0] * ESCALA_MODELO, p.zona[1] * ESCALA_MODELO, p.zona[2] * ESCALA_MODELO);
+        if (par[0] === self.marca) par[0].setAttribute('brilho', 'cor', p.cor);
       });
     },
 
@@ -291,7 +283,7 @@
       var r = this.rotulo.object3D;
       r.position.copy(this.tmp).addScaledVector(dir, 0.5);
       /* Teto: partes do alto (aorta, cavas) jogavam o rótulo para fora da tela. */
-      r.position.y = Math.min(caixa.max.y + 0.1, this.pivo.object3D.position.y + 0.55);
+      r.position.y = Math.min(caixa.max.y + 0.24, this.pivo.object3D.position.y + 0.55);
       r.lookAt(this.tmpCam);
     },
 
@@ -309,8 +301,7 @@
       var f = this.fase;
       var a = f < 0.14 ? Math.sin(Math.PI * f / 0.14) : 0;
       var v = (f >= 0.14 && f < 0.48) ? Math.sin(Math.PI * (f - 0.14) / 0.34) : 0;
-      this.atrios.object3D.scale.setScalar(1 - 0.08 * a);
-      this.ventriculos.object3D.scale.setScalar(1 - 0.07 * v);
+      this.batida.object3D.scale.setScalar(1 - 0.02 * a - 0.055 * v);
       $('bpm-luz').style.transform = 'scale(' + (1 + 0.6 * v) + ')';
       /* A luz atrás do coração pulsa junto com a batida. */
       this.aura.setAttribute('brilho', 'forca', 0.22 + 0.3 * v);
