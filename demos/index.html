@@ -10,37 +10,53 @@
 <style>
 @font-face{font-family:"Space Grotesk";src:url(../assets/fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"Manrope";src:url(../assets/fonts/manrope.woff2) format("woff2");font-weight:400 800;font-display:swap}
-:root{--band:#0f1311;--band2:#181e1b;--on:#ede6d3;--on-m:#b9b4a2;--brass:#e0b25a;--ink:#161a17}
+:root{--band:#0f1311;--band2:#181e1b;--line:#2a322e;--on:#ede6d3;--on-m:#b9b4a2;--brass:#e0b25a;--ink:#161a17}
 *{box-sizing:border-box;margin:0}
 body{font:400 17px/1.6 "Manrope",system-ui,sans-serif;color:var(--on);background:var(--band);-webkit-font-smoothing:antialiased;min-height:100vh}
-.wrap{max-width:1120px;margin:0 auto;padding:clamp(32px,6vw,72px) clamp(20px,4vw,48px)}
-h1,h2{font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-h1{font-size:clamp(2rem,3.6vw,3rem);max-width:20ch}
-.lead{color:var(--on-m);margin-top:14px;max-width:60ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:40px}
-a.card{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:14px;background:var(--band2);border:1px solid #2a322e;color:inherit;text-decoration:none;transition:transform .2s cubic-bezier(.2,.7,.3,1),border-color .2s}
-a.card:hover{transform:translateY(-3px);border-color:var(--brass)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(32px,6vw,80px) clamp(18px,4vw,48px)}
+h1,h2{font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08}
+.eyebrow{font-size:.8rem;font-weight:700;color:var(--brass);text-transform:uppercase;letter-spacing:.14em}
+h1{font-size:clamp(2.1rem,4.6vw,3.6rem);max-width:17ch;margin-top:14px;text-wrap:balance}
+.lead{color:var(--on-m);margin-top:18px;max-width:58ch;font-size:1.08rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.4vw,28px);margin-top:clamp(32px,5vw,56px)}
+a.card{display:flex;flex-direction:column;border-radius:18px;background:var(--band2);border:1px solid var(--line);color:inherit;text-decoration:none;overflow:hidden;transition:transform .25s cubic-bezier(.2,.7,.3,1),border-color .25s,box-shadow .25s}
+a.card:hover{transform:translateY(-4px);border-color:var(--brass);box-shadow:0 24px 50px -28px #000}
 a.card:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
-.tag{font-size:.8rem;font-weight:700;color:var(--brass);text-transform:uppercase;letter-spacing:.08em}
-h2{font-size:1.3rem}
-.card p{color:var(--on-m);font-size:.95rem}
-.go{margin-top:auto;font-weight:700;color:var(--brass)}
-.note{margin-top:40px;color:var(--on-m);font-size:.9rem;max-width:70ch}
+.shot{aspect-ratio:16/10;overflow:hidden;background:#0a0d0c;border-bottom:1px solid var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+a.card:hover .shot img{transform:scale(1.035)}
+.body{display:flex;flex-direction:column;gap:10px;padding:clamp(18px,2.2vw,26px);flex:1}
+.tag{font-size:.76rem;font-weight:700;color:var(--brass);text-transform:uppercase;letter-spacing:.1em}
+h2{font-size:clamp(1.3rem,2vw,1.6rem)}
+.body p{color:var(--on-m);font-size:.97rem}
+.stand{color:var(--on)!important;border-left:2px solid var(--brass);padding-left:12px;margin-top:2px}
+.stand b{color:var(--brass);font-weight:700}
+.go{margin-top:auto;padding-top:10px;font-weight:700;color:var(--ink);align-self:flex-start}
+.go span{display:inline-block;background:var(--brass);border-radius:999px;padding:9px 20px;transition:background .2s}
+a.card:hover .go span{background:#f0c676}
+.note{margin-top:clamp(32px,5vw,56px);padding-top:24px;border-top:1px solid var(--line);color:var(--on-m);font-size:.92rem;display:grid;gap:8px;max-width:78ch}
+.note a{color:var(--brass)}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){a.card,.shot img{transition:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
-<h1>Demonstrações para estande de evento</h1>
-<p class="lead">Seis experiências para testar no seu computador ou no celular. Os eventos são fictícios e os dados ficam só no seu navegador.</p>
+<p class="eyebrow">Demonstrações ao vivo</p>
+<h1>Seis experiências de estande para testar agora</h1>
+<p class="lead">Abrem no computador ou no celular, sem instalar nada. Os eventos são fictícios e os dados ficam só no seu navegador.</p>
 <div class="grid">
-<a class="card" href="vr/"><span class="tag">Realidade virtual</span><h2>VR no estande</h2><p>Jogo de reflexo, tour 3D do estande, sala para explorar e coração interativo. Funciona com mouse e, com óculos de VR, em imersão total.</p><span class="go">Abrir</span></a>
-<a class="card" href="foto/"><span class="tag">Foto</span><h2>Cabine de foto</h2><p>Filtros que acompanham o rosto pela câmera, moldura do evento, sequência animada, tira de fotos, mural ao vivo e moderação.</p><span class="go">Abrir</span></a>
-<a class="card" href="totem/"><span class="tag">Totem</span><h2>Pedido de refeição</h2><p>Cadastro, pedido, senha na TV, tela da cozinha e relatório para o patrocinador.</p><span class="go">Abrir</span></a>
-<a class="card" href="memoria/"><span class="tag">Jogo</span><h2>Jogo da memória</h2><p>Cartas com o tema do evento, ranking ao vivo e números para a equipe do estande.</p><span class="go">Abrir</span></a>
-<a class="card" href="anamnese/"><span class="tag">Formulário</span><h2>Ficha de saúde do visitante</h2><p>Dez passos no celular antes da medição no estande, com salvamento automático e painel da equipe para exportar.</p><span class="go">Abrir</span></a>
-<a class="card" href="assistente/"><span class="tag">Perguntas e respostas</span><h2>Assistente do congresso</h2><p>Responde sobre a programação, o manual do expositor e o guia do participante, mostrando o trecho e a página de onde saiu.</p><span class="go">Abrir</span></a>
+<a class="card" href="vr/"><div class="shot"><img src="capas/vr.jpg" alt="Estande em 3D dentro de um pavilhão" width="960" height="600"></div><div class="body"><span class="tag">Realidade virtual</span><h2>VR no estande</h2><p>Tour 3D de um estande num pavilhão, jogo de reflexo, sala para explorar e coração interativo. Abre no navegador e também em óculos de VR.</p><p class="stand"><b>No estande:</b> óculos ou TV touch, com ranking na tela para atrair a fila.</p><span class="go"><span>Abrir</span></span></div></a>
+<a class="card" href="foto/"><div class="shot"><img src="capas/foto.jpg" alt="Foto com o fundo trocado pelo pavilhão do congresso e a moldura do evento" width="960" height="600" loading="lazy"></div><div class="body"><span class="tag">Câmera</span><h2>Cabine de foto com efeitos</h2><p>Troca o fundo pelo pavilhão do congresso, desfoca o fundo ou põe uma máscara cirúrgica que acompanha o rosto. Moldura do evento, GIF, mural ao vivo e moderação.</p><p class="stand"><b>No estande:</b> a foto vai embora com o visitante e leva a marca junto.</p><span class="go"><span>Abrir</span></span></div></a>
+<a class="card" href="totem/"><div class="shot"><img src="capas/totem.jpg" alt="Tela inicial do totem de pedido de refeição" width="960" height="600" loading="lazy"></div><div class="body"><span class="tag">Totem</span><h2>Pedido de refeição</h2><p>Cadastro, pedido, senha na TV e tela da cozinha. No fim do dia, relatório para o patrocinador.</p><p class="stand"><b>No estande:</b> menos fila no balcão e mais tempo de conversa.</p><span class="go"><span>Abrir</span></span></div></a>
+<a class="card" href="memoria/"><div class="shot"><img src="capas/memoria.jpg" alt="Jogo da memória com cartas de cuidados com a pele" width="960" height="600" loading="lazy"></div><div class="body"><span class="tag">Jogo</span><h2>Jogo da memória com ranking</h2><p>Cartas com o conteúdo da marca, ranking ao vivo e números da ação para a equipe do estande.</p><p class="stand"><b>No estande:</b> o visitante fica mais tempo e leva a mensagem jogando.</p><span class="go"><span>Abrir</span></span></div></a>
+<a class="card" href="anamnese/"><div class="shot"><img src="capas/anamnese.jpg" alt="Ficha de saúde do visitante na etapa de revisão" width="960" height="600" loading="lazy"></div><div class="body"><span class="tag">Formulário</span><h2>Ficha de saúde do visitante</h2><p>Dez passos no celular antes da medição no estande, com salvamento automático e painel da equipe para exportar.</p><p class="stand"><b>No estande:</b> a equipe recebe a ficha pronta, sem papel.</p><span class="go"><span>Abrir</span></span></div></a>
+<a class="card" href="assistente/"><div class="shot"><img src="capas/assistente.jpg" alt="Assistente respondendo com o trecho e a página do documento" width="960" height="600" loading="lazy"></div><div class="body"><span class="tag">Perguntas e respostas</span><h2>Assistente do congresso</h2><p>Responde sobre a programação, o manual do expositor e o guia do participante, mostrando o trecho e a página de onde saiu.</p><p class="stand"><b>No estande:</b> menos perguntas repetidas no balcão de informações.</p><span class="go"><span>Abrir</span></span></div></a>
 </div>
-<p class="note">Dica: abra o mural, a TV ou o ranking numa segunda aba. Eles atualizam ao vivo enquanto você usa a outra tela.</p>
+<div class="note">
+<p>Dica: abra o mural, a TV ou o ranking numa segunda aba. Eles atualizam ao vivo enquanto você usa a outra tela.</p>
+<p>Demonstrações feitas por Matheus Villanova. <a href="../">Voltar ao site</a></p>
+</div>
 </main>
 </body>
 </html>

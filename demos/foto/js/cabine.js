@@ -256,6 +256,7 @@
   async function useSample() {
     stopCamera();
     srcKind = 'sample';
+    $('stage-starting').hidden = true;
     $('use-sample').hidden = true;
     $('sample-tools').hidden = false;
     $('sample-note').hidden = false;
