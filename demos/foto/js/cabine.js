@@ -28,22 +28,15 @@
 
   // ---------- Start screen ----------
   $('reel').innerHTML = [0, 5, 3, 6, 0, 5, 3, 6]
-    .map((v) => `<div class="print"><img src="img/pessoas/${themeName}-${v}.svg" alt=""><img src="${theme.frame}" alt=""></div>`)
+    .map((v) => `<div class="print"><img src="img/pessoas/foto-${v}.jpg" alt=""><img src="${theme.frame}" alt=""></div>`)
     .join('');
   Attract.egg(t('egg.attract'));
   if (t('snap.word')) { $('snap').textContent = t('snap.word'); $('snap').hidden = false; }
 
-  // Frames and props are drawn on canvas, so they are loaded once up front.
+  // Frames are drawn on canvas, so they are loaded once up front.
   const frames = { normal: null, secret: null };
   const framesReady = Promise.all([Demo.loadImage(theme.frame), Demo.loadImage(theme.secret)])
     .then(([normal, secret]) => { frames.normal = normal; frames.secret = secret; });
-
-  const PROPS = [
-    ['oculos', 'Óculos'], ['chapeu', 'Chapéu de festa'], ['bigode', 'Bigode'], ['coroa', 'Coroa'],
-    ['balao', 'Balão de fala'], ['gravata', 'Gravata-borboleta'], ['coracao', 'Coração'], ['estrela', 'Estrela'],
-  ];
-  const propImages = {};
-  PROPS.forEach(([name]) => { Demo.loadImage(`img/aderecos/${name}.svg`).then((img) => { propImages[name] = img; }); });
 
   // ---------- Views ----------
   let view = '';
@@ -151,11 +144,10 @@
     foto: 'A foto clássica da cabine: uma pose, a moldura do evento por cima.',
     gif: 'Quatro fotos seguidas viram um GIF que se mexe. Dá para baixar o GIF e a tirinha.',
     tirinha: 'Três poses, uma contagem para cada. Sai uma tirinha como a das cabines de shopping.',
-    aderecos: 'Ponha óculos, chapéu, bigode e balão por cima da imagem e arraste para ajustar.',
-    filtros: 'Máscaras que acompanham o rosto, como nos aplicativos de foto. O rosto é reconhecido aqui no aparelho: nenhuma imagem é enviada.',
+    filtros: 'Troque o fundo pelo pavilhão do congresso, desfoque o fundo ou ponha uma máscara cirúrgica que acompanha o rosto. Tudo é calculado aqui no aparelho: nenhuma imagem é enviada.',
     secreta: 'A moldura escondida da cabine. Na cabine real ela aparece com 5 toques rápidos no selo do canto da moldura.',
   };
-  const SHOTS = { foto: 1, secreta: 1, aderecos: 1, filtros: 1, gif: 4, tirinha: 3 };
+  const SHOTS = { foto: 1, secreta: 1, filtros: 1, gif: 4, tirinha: 3 };
 
   const source = () => (srcKind === 'camera' ? video : sample);
   const activeFrame = () => (mode === 'secreta' || eggSecret ? frames.secret : frames.normal);
@@ -170,7 +162,7 @@
     $('mode-about').textContent = ABOUT[next];
     frameEl.src = frameSrc();
     if (next === 'secreta') replay(frameEl, 'swap');
-    syncProps();
+    syncFx();
   }
 
   function setState(next) {
@@ -190,7 +182,7 @@
     $('modes').disabled = next !== 'camera';
     if (next !== 'review') stopGif();
     if (next === 'sent') setStep(3); else setStep(2);
-    syncProps();
+    syncFx();
     const heading = document.querySelector(`[data-panel="${next}"] h1`);
     heading.focus({ preventScroll: true });
     live.textContent = heading.textContent;
@@ -230,6 +222,7 @@
   async function startCamera() {
     srcKind = 'camera';
     $('sample-tools').hidden = true;
+    $('sample-note').hidden = true;
     $('use-sample').hidden = false;
     $('shoot').disabled = true;
     setState('camera');
@@ -265,162 +258,18 @@
     srcKind = 'sample';
     $('use-sample').hidden = true;
     $('sample-tools').hidden = false;
+    $('sample-note').hidden = false;
     sample.style.transform = '';
-    sample.src = `img/pessoas/${themeName}-${sampleVariant}.svg`;
+    sample.src = `img/pessoas/foto-${sampleVariant}.jpg`;
     setState('camera');
     $('shoot').disabled = true;
     try { await sample.decode(); } catch { /* onload below still covers it */ }
     $('shoot').disabled = false;
   }
 
-  // ---------- Props ----------
-  const layer = $('props');
-  let placed = []; // { el, name, x, y, w, r }
-  let selected = null;
-
-  // Where each prop starts. With the drawn sample the head position is known; with a camera, a usual webcam framing.
-  function head() {
-    if (srcKind === 'sample') {
-      const pairs = { 2: [410, 1.3], 5: [440, 1.38] };
-      const [px, s] = pairs[sampleVariant] || [600 + (sampleVariant % 3) * 50, 1.36 + (sampleVariant % 2) * 0.12];
-      return { x: 1280 - px, eyes: 960 - 296 * s, s };
-    }
-    return { x: 640, eyes: 400, s: 1.3 };
-  }
-  function startSpot(name) {
-    const h = head();
-    const y = (k) => (h.eyes + (296 - k) * h.s) / 960;
-    const x = (dx) => Math.min(0.9, Math.max(0.1, (h.x + dx * h.s) / 1280));
-    const w = (px) => (px * h.s) / 1280;
-    return {
-      oculos: [x(0), y(300), w(200)], bigode: [x(0), y(262), w(120)], chapeu: [x(10), y(470), w(130)], coroa: [x(0), y(440), w(180)],
-      balao: [x(-250), y(440), w(260)], gravata: [x(0), y(168), w(130)], coracao: [x(190), y(380), w(90)], estrela: [x(-200), y(200), w(100)],
-    }[name];
-  }
-
-  function paintProp(p) {
-    p.el.style.left = `${p.x * 100}%`;
-    p.el.style.top = `${p.y * 100}%`;
-    p.el.style.width = `${p.w * 100}%`;
-    p.el.style.transform = `translate(-50%, -50%) rotate(${p.r}deg)`;
-    p.el.classList.toggle('is-selected', p === selected);
-  }
-
-  function select(p) {
-    selected = p;
-    placed.forEach(paintProp);
-    ['prop-smaller', 'prop-bigger', 'prop-turn', 'prop-remove'].forEach((id) => { $(id).disabled = !p; });
-  }
-
-  function addProp(name, label) {
-    const existing = placed.find((p) => p.name === name);
-    if (existing) { select(existing); existing.el.focus(); return; }
-    const [x, y, w] = startSpot(name);
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.className = 'prop';
-    el.setAttribute('aria-label', `${label}: arraste para mover. Setas movem, mais e menos mudam o tamanho, Delete tira.`);
-    el.innerHTML = `<img src="img/aderecos/${name}.svg" alt="" draggable="false">`;
-    const p = { el, name, x, y, w, r: 0 };
-    placed.push(p);
-    layer.append(el);
-    wireProp(p);
-    select(p);
-    el.animate?.([{ scale: '0.3', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.35)' });
-    updateTray();
-  }
-
-  function removeProp(p) {
-    if (!p) return;
-    p.el.remove();
-    placed = placed.filter((q) => q !== p);
-    select(placed[placed.length - 1] || null);
-    updateTray();
-  }
-
-  function updateTray() {
-    $('tray-props').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(placed.some((p) => p.name === b.dataset.prop))));
-  }
-
-  function wireProp(p) {
-    let drag = null;
-    p.el.addEventListener('pointerdown', (e) => {
-      if (!['camera', 'review'].includes(state)) return;
-      e.preventDefault();
-      select(p);
-      const box = layer.getBoundingClientRect();
-      drag = { id: e.pointerId, dx: e.clientX - (box.left + p.x * box.width), dy: e.clientY - (box.top + p.y * box.height) };
-      try { p.el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-    });
-    p.el.addEventListener('pointermove', (e) => {
-      if (!drag || drag.id !== e.pointerId) return;
-      const box = layer.getBoundingClientRect();
-      p.x = Math.min(1, Math.max(0, (e.clientX - drag.dx - box.left) / box.width));
-      p.y = Math.min(1, Math.max(0, (e.clientY - drag.dy - box.top) / box.height));
-      paintProp(p);
-    });
-    const end = () => { drag = null; };
-    p.el.addEventListener('pointerup', end);
-    p.el.addEventListener('pointercancel', end);
-    p.el.addEventListener('wheel', (e) => { e.preventDefault(); resize(p, e.deltaY < 0 ? 1.08 : 1 / 1.08); }, { passive: false });
-    p.el.addEventListener('focus', () => select(p));
-    p.el.addEventListener('keydown', (e) => {
-      const step = 0.01;
-      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-      if (moves[e.key]) {
-        e.preventDefault();
-        p.x = Math.min(1, Math.max(0, p.x + moves[e.key][0]));
-        p.y = Math.min(1, Math.max(0, p.y + moves[e.key][1]));
-        paintProp(p);
-      } else if (e.key === '+' || e.key === '=') resize(p, 1.08);
-      else if (e.key === '-') resize(p, 1 / 1.08);
-      else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeProp(p); }
-    });
-  }
-
-  function resize(p, k) {
-    if (!p) return;
-    p.w = Math.min(0.9, Math.max(0.05, p.w * k));
-    paintProp(p);
-  }
-
-  $('tray-props').innerHTML = PROPS.map(([name, label]) => `<button type="button" class="tray__prop" data-prop="${name}" aria-pressed="false" title="${label}"><img src="img/aderecos/${name}.svg" alt="${label}"></button>`).join('');
-  $('tray-props').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-prop]');
-    if (!b || !['camera', 'review'].includes(state)) return;
-    const existing = placed.find((p) => p.name === b.dataset.prop);
-    if (existing) removeProp(existing);
-    else addProp(b.dataset.prop, b.title);
-  });
-  $('prop-smaller').addEventListener('click', () => resize(selected, 1 / 1.12));
-  $('prop-bigger').addEventListener('click', () => resize(selected, 1.12));
-  $('prop-turn').addEventListener('click', () => { if (selected) { selected.r = (selected.r + 15) % 360; paintProp(selected); } });
-  $('prop-remove').addEventListener('click', () => removeProp(selected));
-  layer.addEventListener('pointerdown', (e) => { if (e.target === layer) select(null); });
-
-  function syncProps() {
-    const on = mode === 'aderecos' && ['camera', 'countdown', 'review'].includes(state);
-    layer.hidden = !on;
-    $('tray').hidden = !on;
-    document.body.classList.toggle('has-tray', on);
-    layer.classList.toggle('is-locked', state === 'countdown');
-    const fx = mode === 'filtros' && ['camera', 'countdown'].includes(state);
-    $('tray-fx').hidden = !fx;
-    if (fx) document.body.classList.add('has-tray');
-    Filtros.sincronizar(fx);
-  }
-
-  // ---------- Face filters ----------
-  Filtros.iniciar({ canvas: $('fx'), aviso: $('fx-msg'), fonte: () => ({ el: source(), camera: srcKind === 'camera', cabeca: head() }) });
-  const FX_ICON = {
-    nenhum: '<circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="4"/><path d="M13 35L35 13" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
-    cirurgiao: '<path d="M9 20c10-4 20-4 30 0v9c0 9-7 14-15 14S9 38 9 29z" fill="#8fd0e8" stroke="#3d8fb0" stroke-width="2.5"/><path d="M13 27h22M14 33h20" stroke="#3d8fb0" stroke-width="2" stroke-linecap="round"/><path d="M11 17c0-9 6-13 13-13s13 4 13 13z" fill="#2f9f9a" stroke="#166a68" stroke-width="2.5"/>',
-    protecao: '<path d="M6 16h36c2 0 4 2 4 5v5c0 6-4 9-9 9h-5c-3 0-5-3-6-5h-4c-1 2-3 5-6 5h-5c-5 0-9-3-9-9v-5c0-3 2-5 4-5z" fill="#cfeeff" stroke="#1b7fb8" stroke-width="3.5" stroke-linejoin="round"/>',
-    plantao: '<circle cx="24" cy="13" r="10" fill="#d7e2ee" stroke="#55657a" stroke-width="3"/><circle cx="24" cy="13" r="2.5" fill="#27303c"/><path d="M12 26c0 10 5 13 12 13s12-3 12-13" fill="none" stroke="#27303c" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="41" r="4.5" fill="#cfd8e3" stroke="#55657a" stroke-width="2.5"/>',
-    coracao: '<path d="M24 41C10 31 6 23 6 17c0-6 4-10 9-10 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 10 0 6-4 14-18 24z" fill="#ff4d6d" stroke="#b0183a" stroke-width="2.5" stroke-linejoin="round"/>',
-    nariz: '<circle cx="24" cy="24" r="14" fill="#e11d2e" stroke="#8f0d1a" stroke-width="2.5"/><ellipse cx="19" cy="18" rx="4" ry="2.5" fill="#fff" opacity=".85" transform="rotate(-30 19 18)"/>',
-  };
-  $('tray-filtros').innerHTML = Filtros.LISTA.map(([name, label]) => `<button type="button" class="tray__prop tray__prop--fx" data-fx="${name}" aria-pressed="false"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">${FX_ICON[name]}</svg><span>${label}</span></button>`).join('');
+  // ---------- Camera effects ----------
+  Filtros.iniciar({ canvas: $('fx'), aviso: $('fx-msg'), fonte: () => ({ el: source(), camera: srcKind === 'camera' }) });
+  $('tray-filtros').innerHTML = Filtros.LISTA.map(([name, label]) => `<button type="button" class="tray__prop tray__prop--fx" data-fx="${name}" aria-pressed="false">${Filtros.FUNDOS[name] ? `<img src="${Filtros.FUNDOS[name]}" alt="">` : ''}<span>${label}</span></button>`).join('');
   function setFilter(name) {
     Filtros.escolher(name);
     Demo.session.set('fx', Filtros.atual);
@@ -430,13 +279,13 @@
     const b = e.target.closest('[data-fx]');
     if (b && state === 'camera') setFilter(b.dataset.fx);
   });
-  setFilter(Demo.session.get('fx') || 'cirurgiao');
+  setFilter(Demo.session.get('fx') || 'pavilhao');
 
-  function clearProps() {
-    placed.forEach((p) => p.el.remove());
-    placed = [];
-    select(null);
-    updateTray();
+  function syncFx() {
+    const on = mode === 'filtros' && ['camera', 'countdown'].includes(state);
+    $('tray-fx').hidden = !on;
+    document.body.classList.toggle('has-tray', on);
+    Filtros.sincronizar(on);
   }
 
   // ---------- Shooting ----------
@@ -487,7 +336,6 @@
     const total = SHOTS[mode];
     const id = ++runId;
     shots = [];
-    select(null);
     setState('countdown');
     for (let i = 0; i < total; i += 1) {
       $('burst').textContent = `Foto ${i + 1} de ${total}`;
@@ -536,18 +384,13 @@
     } else if (mode === 'tirinha') {
       review = { canvas: Compor.collage(shots, frame, themeName) };
       ctx.drawImage(review.canvas, 0, 0);
-    } else if (mode === 'aderecos') {
-      review = { canvas: shots[0] }; // props stay live on top until the photo is kept
-      ctx.drawImage(shots[0], 0, 0);
     } else {
       review = { canvas: Compor.framed(shots[0], frame) };
       ctx.drawImage(review.canvas, 0, 0);
     }
     const masked = mask(guest.email);
-    $('review-lead').textContent = mode === 'aderecos'
-      ? 'Ainda dá para arrastar, aumentar ou tirar os adereços. Eles entram na foto quando você tocar em "Usar esta foto".'
-      : mode === 'gif' ? `Estas 4 fotos viram um GIF. Na cabine real ele iria para ${masked}.`
-        : `Na cabine real é esta foto que vai para ${masked}.`;
+    $('review-lead').textContent = mode === 'gif' ? `Estas 4 fotos viram um GIF. Na cabine real ele iria para ${masked}.`
+      : `Na cabine real é esta foto que vai para ${masked}.`;
     setState('review');
     replay(canvas, 'develop');
   }
@@ -574,8 +417,7 @@
       outputs.push(['Baixar a tirinha', stripBlob, `${slug}-tirinha.jpg`, 'download']);
       wall = await Demo.toBlob(Compor.scaled(review.canvas, 960), 'image/jpeg', 0.85);
     } else {
-      const props = mode === 'aderecos' ? placed.map((p) => ({ img: propImages[p.name], x: p.x, y: p.y, w: p.w, r: p.r })) : [];
-      const final = Compor.framed(shots[0], frame, props);
+      const final = Compor.framed(shots[0], frame);
       canvas.getContext('2d').drawImage(final, 0, 0);
       const photo = await Demo.toBlob(final, 'image/jpeg', 0.92);
       outputs.push(['Baixar a foto', photo, `${slug}-foto.jpg`, 'download']);
@@ -625,7 +467,6 @@
     runId += 1;
     stopGif();
     stopCamera();
-    clearProps();
     eggSecret = false;
     srcKind = 'camera';
     guest = null;
@@ -647,7 +488,7 @@
   $('use-camera').addEventListener('click', startCamera);
   $('next-sample').addEventListener('click', () => {
     sampleVariant = (sampleVariant + 1) % 8;
-    sample.src = `img/pessoas/${themeName}-${sampleVariant}.svg`;
+    sample.src = `img/pessoas/foto-${sampleVariant}.jpg`;
   });
   $('retake').addEventListener('click', retake);
   $('keep').addEventListener('click', () => { keep(); });
@@ -657,7 +498,7 @@
   // Easter egg from the real booth: five quick taps on the sticker in the top right corner swap in a hidden frame.
   let cornerTaps = [];
   stage.addEventListener('pointerdown', (e) => {
-    if (state !== 'camera' || e.target.closest('.prop')) return;
+    if (state !== 'camera') return;
     const box = stage.getBoundingClientRect();
     if (e.clientX < box.right - box.width * 0.26 || e.clientY > box.top + box.height * 0.3) return;
     const now = performance.now();

@@ -1,6 +1,5 @@
 // Start screen background. It is alive on its own and answers to touch:
 // arena    -> a halftone dot field; dots swell under the finger and a tap sends a ring through them
-// canhamo  -> a field of stalks in a light breeze; they lean away from the finger and a tap is a gust
 // vertice  -> heartbeat traces crossing the screen; they beat harder under the finger and a tap is a strong beat
 // It only draws. Every tap still reaches the page, so the start button is never delayed.
 const Attract = (() => {
@@ -36,21 +35,8 @@ const Attract = (() => {
           items.push({ x, y, ramp, grow: 0 });
         }
       }
-    } else if (theme === 'vertice') {
-      for (let i = 0; i < 5; i += 1) items.push({ y: h * (0.2 + 0.15 * i), phase: rand(), speed: 0.1 + rand() * 0.06, force: 0 });
     } else {
-      const gap = 30;
-      for (let x = -10; x < w + 20; x += gap) {
-        const lean = (x / w) ** 1.6; // taller toward the right, away from the text
-        items.push({
-          x: x + (rand() - 0.5) * 20,
-          len: h * (0.12 + 0.2 * rand() + 0.38 * lean),
-          phase: rand() * 6.28,
-          nodes: 3 + Math.floor(rand() * 3),
-          bend: 0,
-          glow: 0,
-        });
-      }
+      for (let i = 0; i < 5; i += 1) items.push({ y: h * (0.2 + 0.15 * i), phase: rand(), speed: 0.1 + rand() * 0.06, force: 0 });
     }
   }
 
@@ -93,56 +79,6 @@ const Attract = (() => {
     }
   }
 
-  function stalks(now) {
-    const t = now / 1000;
-    ctx.lineCap = 'round';
-    for (const s of items) {
-      const tipX = s.x;
-      const tipY = h - s.len;
-      const dx = tipX - pointer.x;
-      const near = Math.max(0, 1 - Math.hypot(dx, (tipY + s.len * 0.3) - pointer.y) / 280);
-      const ring = ringAt(tipX, tipY, now);
-      const push = (dx >= 0 ? 1 : -1) * (near * near * 90 + ring * 60);
-      const breeze = calm ? Math.sin(s.phase) * 8 : Math.sin(t * 0.8 + s.phase + s.x * 0.004) * 14;
-      s.bend += (breeze + push - s.bend) * 0.07;
-      s.glow += (Math.min(1, near * 1.6 + ring) - s.glow) * 0.1;
-
-      const bx = s.x;
-      const by = h + 4;
-      const cx = s.x + s.bend * 0.25;
-      const cy = h - s.len * 0.55;
-      const ex = s.x + s.bend;
-      const ey = tipY + Math.abs(s.bend) * 0.12;
-      const at = (k) => [
-        (1 - k) * (1 - k) * bx + 2 * (1 - k) * k * cx + k * k * ex,
-        (1 - k) * (1 - k) * by + 2 * (1 - k) * k * cy + k * k * ey,
-      ];
-
-      ctx.strokeStyle = s.glow > 0.08 ? '#d9b061' : '#3f5f4c';
-      ctx.globalAlpha = 0.55 + s.glow * 0.45;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(bx, by);
-      ctx.quadraticCurveTo(cx, cy, ex, ey);
-      // Narrow leaves in alternate pairs, shorter toward the tip.
-      for (let n = 1; n <= s.nodes; n += 1) {
-        const k = n / (s.nodes + 1);
-        const [x, y] = at(k * 0.9 + 0.08);
-        const size = (1 - k) * 26 + 10;
-        const side = n % 2 ? 1 : -1;
-        const tilt = s.bend * 0.006;
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(x + side * size * 0.3, y - size * 0.45, x + side * size * Math.cos(0.7 - tilt * side), y - size * Math.sin(0.7 - tilt * side));
-      }
-      ctx.stroke();
-      ctx.fillStyle = '#d9b061';
-      ctx.globalAlpha = 0.35 + s.glow * 0.65;
-      ctx.beginPath();
-      ctx.arc(ex, ey, 2.6 + s.glow * 1.6, 0, 6.2832);
-      ctx.fill();
-    }
-  }
-
   // One heartbeat, 0..1 along the cycle: small bump, sharp spike down and up, slow bump.
   function beat(p) {
     const bump = (c, wd, a) => a * Math.exp(-((p - c) * (p - c)) / (wd * wd));
@@ -173,7 +109,7 @@ const Attract = (() => {
 
   function frame(now) {
     ctx.clearRect(0, 0, w, h);
-    (theme === 'arena' ? dots : theme === 'vertice' ? pulse : stalks)(now);
+    (theme === 'arena' ? dots : pulse)(now);
     ctx.globalAlpha = 1;
     while (rings.length && now - rings[0].t > 1500) rings.shift();
     running = !calm && !document.hidden && !paused;

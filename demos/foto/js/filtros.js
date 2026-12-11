@@ -1,130 +1,166 @@
-// Face filters: masks that follow the face, like the ones in social apps.
-// The face is tracked in this browser (MediaPipe Face Landmarker, loaded only when this mode is opened).
+// Camera effects, all computed in this browser with MediaPipe (loaded only when this mode is opened):
+//   - virtual background and background blur: the person is cut out by a body segmentation model
+//   - surgical mask: drawn over the face landmarks, so it follows the jaw and the nose
 // No image leaves the device. Everything is drawn in "photo space": 1280 x 960, already mirrored like the preview.
 const Filtros = (() => {
   const W = 1280;
   const H = 960;
+  // name, label, what it needs
   const LISTA = [
-    ['nenhum', 'Sem filtro'],
-    ['cirurgiao', 'Centro cirúrgico'],
-    ['protecao', 'Óculos de proteção'],
-    ['plantao', 'Plantão'],
-    ['coracao', 'Coração'],
-    ['nariz', 'Doutor palhaço'],
+    ['nenhum', 'Sem efeito', ''],
+    ['pavilhao', 'Fundo: pavilhão', 'recorte'],
+    ['auditorio', 'Fundo: auditório', 'recorte'],
+    ['desfoque', 'Fundo desfocado', 'recorte'],
+    ['mascara', 'Máscara cirúrgica', 'rosto'],
   ];
-  const ARTE = { protecao: 'oculos-protecao', espelho: 'espelho', estetoscopio: 'estetoscopio', coracao: 'oculos-coracao', gravata: '../aderecos/gravata' };
+  const FUNDOS = { pavilhao: 'img/fundos/pavilhao.jpg', auditorio: 'img/fundos/auditorio.jpg' };
 
-  // MediaPipe landmark indices.
+  // MediaPipe face landmark indices: jaw from ear to ear, and the top edge of a mask over the nose bridge.
   const QUEIXO = [234, 93, 132, 58, 172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397, 288, 361, 323, 454];
-  const BORDA_MASCARA = [234, 116, 197, 345, 454];
-  const TESTA = [127, 162, 21, 54, 103, 67, 109, 10, 338, 297, 332, 284, 251, 389, 356];
+  const BORDA = [234, 116, 197, 345, 454];
 
   let canvas = null;
   let ctx = null;
-  let fonte = null; // () => ({ el, camera, cabeca })
+  let fonte = null; // () => ({ el, camera })
   let aviso = null;
   let atual = 'nenhum';
   let ligado = false;
   let raf = 0;
-  let rastreador = null;
-  let carregando = null;
+  let base = null; // promise of { visao, arquivos }
+  const tarefa = { rosto: null, recorte: null }; // loaded MediaPipe tasks
+  const pedido = { rosto: null, recorte: null };
   let falhou = false;
   let rosto = null; // last face, in photo space
   let semRosto = 0;
-  let ultimoTempo = -1;
-  let coracoes = [];
+  let tempo = 0;
+  let ultimaFoto = ''; // a still sample is processed until it works, not on every frame
+  let tentativas = 0;
+  let pronto = false; // something valid is on the overlay
   const imagens = {};
+  const pessoa = document.createElement('canvas'); // the cut-out person
+  pessoa.width = W;
+  pessoa.height = H;
+  const pg = pessoa.getContext('2d');
+  const mascaraC = document.createElement('canvas'); // the segmentation mask, at the size the model returns
+  const mg = mascaraC.getContext('2d');
+  const pequeno = document.createElement('canvas'); // small copy of the frame, for a cheap strong blur
+  pequeno.width = 320;
+  pequeno.height = 240;
+  const qg = pequeno.getContext('2d');
+  let trama = null; // fine noise, so the mask does not look like flat paint
 
-  function img(nome) {
+  function fundo(nome) {
     if (!imagens[nome]) {
       const i = new Image();
-      i.src = `img/filtros/${ARTE[nome]}.svg`;
+      i.src = FUNDOS[nome];
       imagens[nome] = i;
     }
     return imagens[nome];
   }
 
-  function carregar() {
-    if (carregando) return carregando;
-    carregando = (async () => {
-      const visao = await import('../vendor/mediapipe/vision_bundle.mjs');
-      const arquivos = await visao.FilesetResolver.forVisionTasks(new URL('vendor/mediapipe/wasm', document.baseURI).href);
-      const opcoes = (delegate) => ({
-        baseOptions: { modelAssetPath: new URL('vendor/mediapipe/face_landmarker.task', document.baseURI).href, delegate },
-        runningMode: 'VIDEO',
-        numFaces: 1,
-      });
-      try {
-        rastreador = await visao.FaceLandmarker.createFromOptions(arquivos, opcoes('GPU'));
-      } catch {
-        rastreador = await visao.FaceLandmarker.createFromOptions(arquivos, opcoes('CPU'));
-      }
-    })().catch(() => { falhou = true; });
-    return carregando;
+  function carregar(qual) {
+    if (pedido[qual]) return pedido[qual];
+    if (!base) {
+      base = (async () => {
+        const visao = await import('../vendor/mediapipe/vision_bundle.mjs');
+        const arquivos = await visao.FilesetResolver.forVisionTasks(new URL('vendor/mediapipe/wasm', document.baseURI).href);
+        return { visao, arquivos };
+      })();
+    }
+    const modelo = (arquivo) => new URL(`vendor/mediapipe/${arquivo}`, document.baseURI).href;
+    pedido[qual] = base.then(async ({ visao, arquivos }) => {
+      const criar = (delegate) => (qual === 'rosto'
+        ? visao.FaceLandmarker.createFromOptions(arquivos, { baseOptions: { modelAssetPath: modelo('face_landmarker.task'), delegate }, runningMode: 'VIDEO', numFaces: 1 })
+        : visao.ImageSegmenter.createFromOptions(arquivos, { baseOptions: { modelAssetPath: modelo('selfie_segmenter.tflite'), delegate }, runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false }));
+      try { tarefa[qual] = await criar('GPU'); } catch { tarefa[qual] = await criar('CPU'); }
+    }).catch(() => { falhou = true; });
+    return pedido[qual];
   }
 
+  // Where the source lands in photo space: same cover crop and mirror as Compor.shot.
+  function medida(el) {
+    const w = el.videoWidth || el.naturalWidth;
+    const h = el.videoHeight || el.naturalHeight;
+    const escala = Math.max(W / w, H / h);
+    return { w, h, escala, sw: W / escala, sh: H / escala, ox: (w - W / escala) / 2, oy: (h - H / escala) / 2 };
+  }
+  // Draws the source (or anything laid out like it, such as its mask) into a 1280 x 960 context, mirrored.
+  function espelhar(g, imagem, m, kx = 1, ky = 1, largura = W, altura = H) {
+    g.save();
+    g.translate(largura, 0);
+    g.scale(-1, 1);
+    g.drawImage(imagem, m.ox * kx, m.oy * ky, m.sw * kx, m.sh * ky, 0, 0, largura, altura);
+    g.restore();
+  }
+
+  // ---------- Background effects ----------
+  function recortar(el, agora) {
+    let resultado = null;
+    try { resultado = tarefa.recorte.segmentForVideo(el, agora); } catch { resultado = null; }
+    const mapa = resultado && resultado.confidenceMasks && resultado.confidenceMasks[resultado.confidenceMasks.length - 1];
+    if (!mapa) { if (resultado && resultado.close) resultado.close(); return false; }
+    const mw = mapa.width;
+    const mh = mapa.height;
+    const valores = mapa.getAsFloat32Array();
+    if (mascaraC.width !== mw || mascaraC.height !== mh) { mascaraC.width = mw; mascaraC.height = mh; }
+    const dados = mg.createImageData(mw, mh);
+    for (let i = 0; i < valores.length; i += 1) {
+      // A soft step around 50 %: hair and shoulders keep a clean edge without a halo.
+      const v = Math.min(1, Math.max(0, (valores[i] - 0.35) / 0.3));
+      dados.data[i * 4 + 3] = v * v * (3 - 2 * v) * 255;
+    }
+    mg.putImageData(dados, 0, 0);
+    resultado.close();
+
+    const m = medida(el);
+    pg.globalCompositeOperation = 'source-over';
+    pg.clearRect(0, 0, W, H);
+    espelhar(pg, el, m);
+    pg.globalCompositeOperation = 'destination-in';
+    pg.filter = 'blur(3px)';
+    espelhar(pg, mascaraC, m, mw / m.w, mh / m.h);
+    pg.filter = 'none';
+    pg.globalCompositeOperation = 'source-over';
+    return true;
+  }
+
+  function pintarFundo(el) {
+    if (atual === 'desfoque') {
+      // Blur a small copy and stretch it: much cheaper than blurring the full frame, and softer.
+      espelhar(qg, el, medida(el), 1, 1, 320, 240);
+      ctx.filter = 'blur(10px)';
+      ctx.drawImage(pequeno, -16, -12, W + 32, H + 24);
+      ctx.filter = 'none';
+      return true;
+    }
+    const i = fundo(atual);
+    if (!i.complete || !i.naturalWidth) return false;
+    ctx.drawImage(i, 0, 0, W, H);
+    return true;
+  }
+
+  // ---------- Surgical mask ----------
   const P = (x, y) => ({ x, y });
   const mix = (a, b, k) => P(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k);
   const mais = (a, v, k) => P(a.x + v.x * k, a.y + v.y * k);
-  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-  // Landmarks (0..1 of the video frame) to photo space: same cover crop and mirror as Compor.shot.
-  function daCamera(pontos, video) {
-    const w = video.videoWidth;
-    const h = video.videoHeight;
-    const escala = Math.max(W / w, H / h);
-    const ox = (w - W / escala) / 2;
-    const oy = (h - H / escala) / 2;
-    const p = (i) => P(W - (pontos[i].x * w - ox) * escala, (pontos[i].y * h - oy) * escala);
-    let a = mix(p(33), p(133), 0.5);
-    let b = mix(p(362), p(263), 0.5);
-    let ca = p(33);
-    let cb = p(263);
-    if (a.x > b.x) { [a, b] = [b, a]; [ca, cb] = [cb, ca]; }
-    return montar({
-      olhoA: a, olhoB: b, cantoA: ca, cantoB: cb, nariz: p(4), queixoP: p(152), topo: p(10),
-      queixo: QUEIXO.map(p), borda: BORDA_MASCARA.map(p), testa: TESTA.map(p),
-    });
-  }
-
-  // The drawn sample has no real face: build one from the known head position of the drawing.
-  function doExemplo(cabeca) {
-    const s = cabeca.s;
-    const cx = cabeca.x;
-    const ey = cabeca.eyes;
-    const arco = (n, rx, ry, cy, a0, a1) => Array.from({ length: n }, (_, i) => {
-      const a = a0 + ((a1 - a0) * i) / (n - 1);
-      return P(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
-    });
-    return montar({
-      olhoA: P(cx - 40 * s, ey), olhoB: P(cx + 40 * s, ey), cantoA: P(cx - 64 * s, ey), cantoB: P(cx + 64 * s, ey),
-      nariz: P(cx, ey + 34 * s), queixoP: P(cx, ey + 104 * s), topo: P(cx, ey - 78 * s),
-      queixo: arco(21, 86 * s, 96 * s, ey + 8 * s, Math.PI, 0),
-      borda: [P(cx - 86 * s, ey + 8 * s), P(cx - 50 * s, ey + 20 * s), P(cx, ey + 12 * s), P(cx + 50 * s, ey + 20 * s), P(cx + 86 * s, ey + 8 * s)],
-      testa: arco(15, 88 * s, 86 * s, ey + 8 * s, Math.PI, Math.PI * 2),
-    });
-  }
-
-  function montar(f) {
-    const dx = f.olhoB.x - f.olhoA.x;
-    const dy = f.olhoB.y - f.olhoA.y;
-    f.giro = Math.atan2(dy, dx);
-    f.d = dist(f.cantoA, f.cantoB); // outer eye corner to outer eye corner
-    f.centro = mix(f.olhoA, f.olhoB, 0.5);
-    f.lado = P(Math.cos(f.giro), Math.sin(f.giro));
-    f.baixo = P(-Math.sin(f.giro), Math.cos(f.giro));
-    if (f.queixo[0].x > f.queixo[f.queixo.length - 1].x) { f.queixo.reverse(); f.borda.reverse(); f.testa.reverse(); }
+  function doRosto(pontos, el) {
+    const m = medida(el);
+    const p = (i) => P(W - (pontos[i].x * m.w - m.ox) * m.escala, (pontos[i].y * m.h - m.oy) * m.escala);
+    const f = { a: p(33), b: p(263), queixo: QUEIXO.map(p), borda: BORDA.map(p) };
+    if (f.a.x > f.b.x) { [f.a, f.b] = [f.b, f.a]; }
+    if (f.queixo[0].x > f.queixo[f.queixo.length - 1].x) { f.queixo.reverse(); f.borda.reverse(); }
     return f;
   }
-
-  // Smooths the jitter of the tracker without making the mask lag behind the face.
   function suavizar(novo) {
     if (!rosto) return novo;
     const k = 0.55;
     const s = (a, b) => { a.x += (b.x - a.x) * k; a.y += (b.y - a.y) * k; };
-    ['olhoA', 'olhoB', 'cantoA', 'cantoB', 'nariz', 'queixoP', 'topo'].forEach((n) => s(rosto[n], novo[n]));
-    ['queixo', 'borda', 'testa'].forEach((n) => rosto[n].forEach((p, i) => s(p, novo[n][i])));
-    return montar(rosto);
+    s(rosto.a, novo.a);
+    s(rosto.b, novo.b);
+    rosto.queixo.forEach((q, i) => s(q, novo.queixo[i]));
+    rosto.borda.forEach((q, i) => s(q, novo.borda[i]));
+    return rosto;
   }
 
   function curva(pontos, fechar) {
@@ -138,212 +174,179 @@ const Filtros = (() => {
     if (fechar) ctx.closePath();
   }
 
-  function arte(nome, centro, largura, giro, alfa = 1) {
-    const i = img(nome);
-    if (!i.complete || !i.naturalWidth) return;
-    const altura = largura * (i.naturalHeight / i.naturalWidth);
-    ctx.save();
-    ctx.translate(centro.x, centro.y);
-    ctx.rotate(giro);
-    ctx.globalAlpha = alfa;
-    ctx.drawImage(i, -largura / 2, -altura / 2, largura, altura);
-    ctx.restore();
-  }
-
-  // ---------- The filters ----------
-  function mascara(f) {
-    const d = f.d;
-    // Top edge sits on the nose bridge and cheekbones, bottom edge follows the jaw and goes a little under the chin.
-    const topo = f.borda.map((p, i) => (i === 2 ? mais(p, f.baixo, -0.02 * d) : p));
-    const base = f.queixo.map((p) => mais(p, f.baixo, 0.05 * d));
+  function desenharMascara(f) {
+    const giro = Math.atan2(f.b.y - f.a.y, f.b.x - f.a.x);
+    const d = Math.hypot(f.b.x - f.a.x, f.b.y - f.a.y);
+    const lado = P(Math.cos(giro), Math.sin(giro));
+    const baixo = P(-Math.sin(giro), Math.cos(giro));
+    const centro = mix(f.queixo[0], f.queixo[f.queixo.length - 1], 0.5);
     const amostra = (lista, n) => Array.from({ length: n }, (_, i) => {
       const t = (i / (n - 1)) * (lista.length - 1);
       const a = Math.floor(t);
       return a >= lista.length - 1 ? lista[lista.length - 1] : mix(lista[a], lista[a + 1], t - a);
     });
     const N = 21;
-    const cima = amostra(topo, N);
-    const embaixo = amostra(base, N);
+    const cima = amostra(f.borda.map((p, i) => (i === 2 ? mais(p, baixo, -0.03 * d) : p)), N);
+    const embaixo = amostra(f.queixo.map((p) => mais(p, baixo, 0.06 * d)), N);
+    const contorno = cima.concat(embaixo.slice().reverse());
 
-    // Ear loops first, behind the mask.
+    // Elastic loops, behind the mask.
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#eaf6fb';
-    ctx.lineWidth = Math.max(2, d * 0.022);
-    [[cima[0], embaixo[2], -1], [cima[N - 1], embaixo[N - 3], 1]].forEach(([a, b, lado]) => {
-      const orelha = mais(mix(a, b, 0.5), f.lado, lado * d * 0.2);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(236, 244, 248, 0.92)';
+    ctx.lineWidth = Math.max(1.5, d * 0.016);
+    [[cima[0], embaixo[2], -1], [cima[N - 1], embaixo[N - 3], 1]].forEach(([a, b, s]) => {
+      const orelha = mais(mix(a, b, 0.5), lado, s * d * 0.17);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
-      ctx.quadraticCurveTo(orelha.x, orelha.y - d * 0.12, orelha.x, orelha.y);
-      ctx.quadraticCurveTo(orelha.x, orelha.y + d * 0.12, b.x, b.y);
+      ctx.quadraticCurveTo(orelha.x, orelha.y - d * 0.14, orelha.x, orelha.y);
+      ctx.quadraticCurveTo(orelha.x, orelha.y + d * 0.14, b.x, b.y);
       ctx.stroke();
     });
 
-    const grad = ctx.createLinearGradient(f.centro.x - f.lado.x * d * 0.8, f.centro.y - f.lado.y * d * 0.8, f.centro.x + f.lado.x * d * 0.8, f.centro.y + f.lado.y * d * 0.8);
-    grad.addColorStop(0, '#6bb8d6');
-    grad.addColorStop(0.5, '#a9def0');
-    grad.addColorStop(1, '#6bb8d6');
-    ctx.beginPath();
-    curva(cima.concat(embaixo.slice().reverse()), true);
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.lineWidth = Math.max(2, d * 0.02);
-    ctx.strokeStyle = '#4a98b8';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-
-    // Pleats and the nose wire.
-    ctx.strokeStyle = 'rgba(40, 110, 140, 0.45)';
-    ctx.lineWidth = Math.max(1.5, d * 0.012);
-    [0.3, 0.52, 0.74].forEach((k) => {
-      ctx.beginPath();
-      curva(cima.map((p, i) => mix(p, embaixo[i], k)).slice(2, N - 2));
-      ctx.stroke();
-    });
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-    ctx.lineWidth = Math.max(2, d * 0.02);
-    ctx.beginPath();
-    curva(cima.slice(7, 14).map((p) => mais(p, f.baixo, 0.035 * d)));
-    ctx.stroke();
-  }
-
-  function touca(f) {
-    const d = f.d;
-    // The band sits on the middle of the forehead; the cap bulges up and out over the hair.
-    const meio = (f.testa.length - 1) / 2;
-    const faixa = f.testa.map((p, i) => mix(p, mais(f.centro, f.baixo, -0.35 * d), 0.1 + 0.22 * (1 - Math.abs(i - meio) / meio)));
-    const a = mais(faixa[0], f.lado, -0.1 * d);
-    const b = mais(faixa[faixa.length - 1], f.lado, 0.1 * d);
-    const alto = mais(f.topo, f.baixo, -0.82 * d);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    faixa.forEach((p) => ctx.lineTo(p.x, p.y));
-    ctx.lineTo(b.x, b.y);
-    const c1 = mais(mais(b, f.lado, 0.34 * d), f.baixo, -0.7 * d);
-    const c2 = mais(alto, f.lado, 0.85 * d);
-    const c3 = mais(alto, f.lado, -0.85 * d);
-    const c4 = mais(mais(a, f.lado, -0.34 * d), f.baixo, -0.7 * d);
-    ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, alto.x, alto.y);
-    ctx.bezierCurveTo(c3.x, c3.y, c4.x, c4.y, a.x, a.y);
-    ctx.closePath();
-    const grad = ctx.createLinearGradient(alto.x, alto.y, f.centro.x, f.centro.y);
-    grad.addColorStop(0, '#3fb6ad');
-    grad.addColorStop(1, '#1f8a86');
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.lineWidth = Math.max(2, d * 0.02);
-    ctx.strokeStyle = '#166a68';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-    // Band.
-    ctx.beginPath();
-    curva([a].concat(faixa, [b]));
-    ctx.strokeStyle = '#d9f3f0';
-    ctx.lineWidth = d * 0.085;
-    ctx.lineCap = 'butt';
-    ctx.stroke();
-    // A soft highlight on the dome.
-    ctx.beginPath();
-    const h1 = mais(mais(alto, f.lado, -0.42 * d), f.baixo, 0.2 * d);
-    const h2 = mais(mais(alto, f.lado, -0.05 * d), f.baixo, 0.08 * d);
-    ctx.moveTo(h1.x, h1.y);
-    ctx.quadraticCurveTo(mais(h1, f.baixo, -0.16 * d).x, mais(h1, f.baixo, -0.16 * d).y, h2.x, h2.y);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-    ctx.lineWidth = d * 0.035;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-  }
-
-  function coracao(x, y, r, alfa) {
+    // A faint contact shadow under the lower edge, on the neck.
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(r / 16, r / 16);
-    ctx.globalAlpha = alfa;
+    ctx.filter = `blur(${Math.max(2, d * 0.035)}px)`;
     ctx.beginPath();
-    ctx.moveTo(0, 12);
-    ctx.bezierCurveTo(-18, -2, -10, -16, 0, -6);
-    ctx.bezierCurveTo(10, -16, 18, -2, 0, 12);
-    ctx.fillStyle = '#ff4d6d';
-    ctx.fill();
+    curva(embaixo.slice(3, N - 3).map((p) => mais(p, baixo, 0.035 * d)));
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
+    ctx.lineWidth = d * 0.05;
+    ctx.stroke();
     ctx.restore();
-  }
 
-  function nariz(f) {
-    const r = f.d * 0.2;
-    const c = f.nariz;
-    const grad = ctx.createRadialGradient(c.x - r * 0.35, c.y - r * 0.4, r * 0.1, c.x, c.y, r);
-    grad.addColorStop(0, '#ff8a8a');
-    grad.addColorStop(0.45, '#e11d2e');
-    grad.addColorStop(1, '#8f0d1a');
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(c.x - r * 0.35, c.y - r * 0.42, r * 0.22, r * 0.13, -0.6, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fill();
-  }
-
-  function desenhar(f, t) {
-    const d = f.d;
-    if (atual === 'cirurgiao') {
-      touca(f);
-      mascara(f);
-    } else if (atual === 'protecao') {
-      arte('protecao', mais(f.centro, f.baixo, 0.03 * d), d * 1.98, f.giro);
-    } else if (atual === 'plantao') {
-      arte('estetoscopio', mais(f.queixoP, f.baixo, 0.95 * d), d * 1.9, f.giro);
-      arte('espelho', mais(f.topo, f.baixo, 0.12 * d), d * 1.72, f.giro);
-    } else if (atual === 'coracao') {
-      if (coracoes.length < 14 && Math.random() < 0.16) {
-        coracoes.push({ x: (Math.random() * 2 - 1) * 0.9, y: 0, v: 0.5 + Math.random() * 0.6, r: 0.14 + Math.random() * 0.14, f: Math.random() * 6, n: t });
+    curva(contorno, true);
+    ctx.clip();
+    // The cloth wraps around the face: lighter in the middle, darker toward the ears.
+    const esq = mais(centro, lado, -0.92 * d);
+    const dir = mais(centro, lado, 0.92 * d);
+    const volta = ctx.createLinearGradient(esq.x, esq.y, dir.x, dir.y);
+    volta.addColorStop(0, '#5f9fb8');
+    volta.addColorStop(0.22, '#8cc5da');
+    volta.addColorStop(0.5, '#b7e0ee');
+    volta.addColorStop(0.78, '#8cc5da');
+    volta.addColorStop(1, '#5f9fb8');
+    ctx.fillStyle = volta;
+    ctx.fillRect(0, 0, W, H);
+    // Light from above: the top is brighter, the chin falls into shade.
+    const alto = mais(centro, baixo, -0.5 * d);
+    const fundoM = mais(centro, baixo, 0.95 * d);
+    const luz = ctx.createLinearGradient(alto.x, alto.y, fundoM.x, fundoM.y);
+    luz.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
+    luz.addColorStop(0.45, 'rgba(255, 255, 255, 0)');
+    luz.addColorStop(1, 'rgba(10, 40, 60, 0.3)');
+    ctx.fillStyle = luz;
+    ctx.fillRect(0, 0, W, H);
+    // Pleats: each fold is a thin shadow with a highlight right above it.
+    [0.3, 0.5, 0.7].forEach((k) => {
+      const dobra = cima.map((p, i) => mix(p, embaixo[i], k));
+      ctx.beginPath();
+      curva(dobra);
+      ctx.strokeStyle = 'rgba(20, 70, 95, 0.3)';
+      ctx.lineWidth = Math.max(1.5, d * 0.014);
+      ctx.stroke();
+      ctx.beginPath();
+      curva(dobra.map((p) => mais(p, baixo, -0.016 * d)));
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.lineWidth = Math.max(1, d * 0.01);
+      ctx.stroke();
+    });
+    // Non-woven cloth has a fine grain.
+    if (!trama) {
+      const t = document.createElement('canvas');
+      t.width = 96;
+      t.height = 96;
+      const tg = t.getContext('2d');
+      const px = tg.createImageData(96, 96);
+      let s = 7;
+      for (let i = 0; i < px.data.length; i += 4) {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        const v = s / 4294967296 > 0.5 ? 255 : 0;
+        px.data[i] = v; px.data[i + 1] = v; px.data[i + 2] = v; px.data[i + 3] = 16;
       }
-      coracoes = coracoes.filter((c) => t - c.n < 2600);
-      coracoes.forEach((c) => {
-        const k = (t - c.n) / 2600;
-        const base = mais(mais(f.topo, f.lado, (c.x + Math.sin(k * 6 + c.f) * 0.08) * d), f.baixo, -(0.15 + k * c.v * 1.6) * d);
-        coracao(base.x, base.y, c.r * d * (0.6 + k * 0.6), Math.min(1, (1 - k) * 1.6));
-      });
-      arte('coracao', mais(f.centro, f.baixo, 0.04 * d), d * 1.72, f.giro);
-    } else if (atual === 'nariz') {
-      arte('gravata', mais(f.queixoP, f.baixo, 0.5 * d), d * 0.95, f.giro);
-      nariz(f);
+      tg.putImageData(px, 0, 0);
+      trama = ctx.createPattern(t, 'repeat');
     }
+    ctx.fillStyle = trama;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // Stitched hems on top and bottom, and the bent nose wire.
+    ctx.strokeStyle = 'rgba(232, 246, 251, 0.95)';
+    ctx.lineWidth = Math.max(2, d * 0.028);
+    ctx.beginPath();
+    curva(cima);
+    ctx.stroke();
+    ctx.beginPath();
+    curva(embaixo);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(40, 105, 135, 0.55)';
+    ctx.lineWidth = Math.max(1, d * 0.008);
+    ctx.beginPath();
+    curva(contorno, true);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.lineWidth = Math.max(1.5, d * 0.012);
+    ctx.beginPath();
+    curva(cima.slice(7, 14).map((p) => mais(p, baixo, 0.045 * d)));
+    ctx.stroke();
   }
 
+  // ---------- Frame loop ----------
   function quadro(agora) {
     raf = ligado ? requestAnimationFrame(quadro) : 0;
     if (!ligado) return;
-    const { el, camera, cabeca } = fonte();
-    ctx.clearRect(0, 0, W, H);
-    if (atual === 'nenhum') { mensagem(''); return; }
-    if (!camera) {
-      rosto = doExemplo(cabeca);
-      mensagem('');
-    } else if (falhou) {
-      mensagem('Os filtros não carregaram neste navegador. A foto sai sem filtro.');
+    const { el, camera } = fonte();
+    const precisa = (LISTA.find(([n]) => n === atual) || [])[2];
+    if (!precisa) { ctx.clearRect(0, 0, W, H); pronto = false; mensagem(''); return; }
+    if (falhou) {
+      ctx.clearRect(0, 0, W, H);
+      pronto = false;
+      mensagem('Os efeitos não carregaram neste navegador. A foto sai sem efeito.');
       return;
-    } else if (!rastreador) {
-      carregar();
-      mensagem('Carregando os filtros, só na primeira vez.', true);
-      return;
-    } else if (el.videoWidth && el.readyState >= 2) {
-      // The tracker needs timestamps that always grow.
-      const tempo = Math.max(ultimoTempo + 1, Math.round(agora));
-      ultimoTempo = tempo;
-      let resultado = null;
-      try { resultado = rastreador.detectForVideo(el, tempo); } catch { resultado = null; }
-      const pontos = resultado && resultado.faceLandmarks && resultado.faceLandmarks[0];
-      if (pontos) {
-        rosto = suavizar(daCamera(pontos, el));
-        semRosto = 0;
-      } else {
-        semRosto += 1;
-        if (semRosto > 12) rosto = null;
-      }
-      mensagem(rosto || semRosto < 40 ? '' : 'Não achei um rosto. Fique de frente para a câmera, com o rosto iluminado.');
     }
-    if (rosto) desenhar(rosto, agora);
+    if (!tarefa[precisa]) {
+      carregar(precisa);
+      ctx.clearRect(0, 0, W, H);
+      pronto = false;
+      mensagem('Carregando os efeitos, só na primeira vez.', true);
+      return;
+    }
+    const temQuadro = camera ? (el.videoWidth && el.readyState >= 2) : (el.complete && el.naturalWidth);
+    if (!temQuadro) return;
+    const chave = `${el.src}|${atual}`;
+    if (!camera && chave !== ultimaFoto) { ultimaFoto = chave; tentativas = 0; pronto = false; rosto = null; }
+    // A still photo is done once it worked; the camera is processed on every frame.
+    if (!camera && pronto) { mensagem(''); return; }
+    if (!camera && tentativas >= 40) return;
+    tentativas += 1;
+    tempo = Math.max(tempo + 1, Math.round(agora)); // the models need timestamps that always grow
+
+    if (precisa === 'recorte') {
+      if (!recortar(el, tempo)) return;
+      ctx.clearRect(0, 0, W, H);
+      if (!pintarFundo(el)) { pronto = false; return; }
+      ctx.drawImage(pessoa, 0, 0);
+      pronto = true;
+      mensagem('');
+      return;
+    }
+
+    let resultado = null;
+    try { resultado = tarefa.rosto.detectForVideo(el, tempo); } catch { resultado = null; }
+    const pontos = resultado && resultado.faceLandmarks && resultado.faceLandmarks[0];
+    if (pontos) {
+      rosto = camera ? suavizar(doRosto(pontos, el)) : doRosto(pontos, el);
+      semRosto = 0;
+    } else {
+      semRosto += 1;
+      if (semRosto > 12) rosto = null;
+    }
+    ctx.clearRect(0, 0, W, H);
+    pronto = !!rosto;
+    if (rosto) desenharMascara(rosto);
+    mensagem(rosto || (camera ? semRosto < 40 : tentativas < 40) ? '' : 'Não achei um rosto. Fique de frente para a câmera, com o rosto iluminado.');
   }
 
   let textoAtual = null;
@@ -357,25 +360,28 @@ const Filtros = (() => {
 
   return {
     LISTA,
+    FUNDOS,
     iniciar(opcoes) {
       canvas = opcoes.canvas;
       ctx = canvas.getContext('2d');
       fonte = opcoes.fonte;
       aviso = opcoes.aviso;
-      Object.keys(ARTE).forEach(img);
     },
     escolher(nome) {
       atual = LISTA.some(([n]) => n === nome) ? nome : 'nenhum';
-      coracoes = [];
+      ultimaFoto = '';
+      if (FUNDOS[atual]) fundo(atual);
     },
     get atual() { return atual; },
-    // on = the live overlay should be running (filter mode, camera or countdown on screen).
+    // on = the live overlay should be running (effects mode, camera or countdown on screen).
     sincronizar(on) {
       if (on === ligado) return;
       ligado = on;
       canvas.hidden = !on;
       if (on) {
         rosto = null;
+        ultimaFoto = '';
+        pronto = false;
         raf = requestAnimationFrame(quadro);
       } else {
         cancelAnimationFrame(raf);
@@ -385,11 +391,11 @@ const Filtros = (() => {
     },
     // Puts what is on the overlay right now into a shot (a 1280 x 960 canvas).
     aplicar(shot) {
-      if (atual === 'nenhum' || !rosto) return shot;
+      if (atual === 'nenhum' || !pronto) return shot;
       shot.getContext('2d').drawImage(canvas, 0, 0);
       return shot;
     },
-    // For tests: is the tracker loaded, and where is the face.
-    estado: () => ({ pronto: !!rastreador, falhou, rosto: rosto ? { x: Math.round(rosto.centro.x), y: Math.round(rosto.centro.y), d: Math.round(rosto.d) } : null }),
+    // For tests: what is loaded and whether the effect is on screen.
+    estado: () => ({ rosto: !!tarefa.rosto, recorte: !!tarefa.recorte, falhou, pronto, atual }),
   };
 })();

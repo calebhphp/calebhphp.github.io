@@ -1,0 +1,4 @@
+Fotos de exemplo (img/pessoas e img/mural) e fundos virtuais (img/fundos): Unsplash, licenca Unsplash (uso livre).
+Retratos, por usuario do Unsplash: wocintechchat, ryanhoffman007, nigelm23, sigmund, theconnectednarrative, silverkblack.
+Fundos (pavilhao e auditorio): artosuraj.
+Rastreamento de rosto e recorte de corpo: MediaPipe (Google), Apache-2.0, em vendor/mediapipe.

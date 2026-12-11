@@ -64,7 +64,7 @@ body { padding-top: var(--demo); }
   transition: background-color .15s, border-color .15s;
 }
 [data-theme="arena"] .mode span { border: 3px solid var(--ink); }
-[data-theme="canhamo"] .mode span { border-radius: 999px; }
+
 .mode input:checked + span { background: var(--accent); border-color: var(--ink); color: var(--on-accent); }
 [data-theme="arena"] .mode input:checked + span { box-shadow: 3px 3px 0 var(--ink); }
 .mode input:focus-visible + span { outline: 4px solid var(--ink); outline-offset: 2px; }
@@ -82,7 +82,7 @@ body { padding-top: var(--demo); }
   padding: 8px 18px; background: var(--ink); color: var(--bg); font-weight: 700; border-radius: var(--radius);
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-[data-theme="canhamo"] .burst { border-radius: 999px; }
+
 .props { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 .props.is-locked { pointer-events: none; }
 .prop {
@@ -135,7 +135,7 @@ body.has-tray .stage-wrap { display: flex; flex-direction: column; align-items: 
   .panel__icon { width: 52px; height: 52px; }
   .attract { padding: 28px 64px; }
   [data-theme="arena"] .attract h1 { font-size: clamp(3rem, 6.4vw, 5.2rem); }
-  [data-theme="canhamo"] .attract h1 { font-size: clamp(2.8rem, 5.4vw, 4.4rem); }
+
   .attract__event { margin-bottom: 20px; }
   .attract__lead { margin: 22px 0 28px; font-size: 1.15rem; }
   [data-theme="arena"] .attract__lead { margin-top: 30px; }
@@ -174,7 +174,7 @@ body.has-tray .stage-wrap { display: flex; flex-direction: column; align-items: 
 @media (max-width: 520px) {
   .attract__copy h1 { max-width: 100%; }
   [data-theme="arena"] .attract h1 { padding: 12px 24px 8px 18px; font-size: 2.9rem; }
-  [data-theme="canhamo"] .attract h1 { font-size: 2.7rem; }
+
   .btn--giant, [data-theme="arena"] .btn--giant { padding: 18px 22px; font-size: 1.4rem; width: 100%; }
   [data-theme="arena"] .btn--giant { font-size: 1.7rem; }
   .bar__event { font-size: 1.1rem; }
@@ -255,13 +255,12 @@ button.tabs__item { background: transparent; font: inherit; font-weight: 700; fo
 .stage__msg--fx { inset: auto 8% 14% 8%; width: auto; height: auto; padding: 10px 16px; font-size: .95rem; background: rgba(10, 12, 18, .72); color: #fff; border-radius: 12px; text-align: center; }
 .tray--fx { grid-template-columns: 1fr; }
 .tray__prop--fx { width: auto; height: auto; min-height: 56px; padding: 6px 12px 6px 8px; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: .82rem; font-weight: 700; color: var(--ink); }
-.tray__prop--fx svg { flex: none; }
+.tray__prop--fx img { flex: none; width: 56px; height: 42px; object-fit: cover; border-radius: 6px; }
 @media (max-width: 720px) {
   .tray__prop--fx { width: auto; height: auto; min-height: 48px; font-size: .76rem; padding: 4px 10px 4px 6px; }
   .tray--fx .tray__props { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .tray__prop--fx span { white-space: nowrap; }
 }
-
 
 /* Tema Vértice (congresso de cardiologia): mesmas regras do tema sóbrio, com a paleta azul-marinho e vermelho. */
 [data-theme="vertice"] .mode span { border-radius: 999px; }

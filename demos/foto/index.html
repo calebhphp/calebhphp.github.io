@@ -90,9 +90,8 @@
     <div class="stage-wrap">
         <div class="stage" id="stage">
             <video id="video" playsinline autoplay muted aria-label="Imagem da câmera com a moldura do evento"></video>
-            <img class="stage__demo" id="sample" alt="Foto de exemplo: pessoa desenhada, sem rosto real" hidden>
+            <img class="stage__demo" id="sample" alt="Foto de exemplo de banco de imagens" hidden>
             <canvas id="shot" width="1280" height="960" hidden></canvas>
-            <div class="props" id="props" hidden></div>
             <canvas id="fx" width="1280" height="960" hidden aria-hidden="true"></canvas>
             <img id="frame" alt="">
             <div class="stage__msg" id="stage-starting" hidden><span class="spinner"></span><span data-t="cam.starting"></span></div>
@@ -109,18 +108,8 @@
             <p class="stamp" id="stamp" hidden data-icon="check"><span data-t="sent.title"></span></p>
         </div>
         <div class="tray tray--fx" id="tray-fx" hidden>
-            <p class="tray__hint">Escolha um filtro. Ele acompanha o seu rosto e entra na foto.</p>
-            <div class="tray__props" id="tray-filtros" role="group" aria-label="Filtros de rosto"></div>
-        </div>
-        <div class="tray" id="tray" hidden>
-            <p class="tray__hint">Toque num adereço para pôr na foto e arraste para ajustar.</p>
-            <div class="tray__props" id="tray-props" role="group" aria-label="Adereços"></div>
-            <div class="tray__tools" role="group" aria-label="Ajustar o adereço escolhido">
-                <button type="button" class="tool" id="prop-smaller" aria-label="Diminuir o adereço" data-icon="minus" data-size="22" disabled></button>
-                <button type="button" class="tool" id="prop-bigger" aria-label="Aumentar o adereço" data-icon="plus" data-size="22" disabled></button>
-                <button type="button" class="tool" id="prop-turn" aria-label="Girar o adereço" data-icon="retake" data-size="22" disabled></button>
-                <button type="button" class="tool" id="prop-remove" aria-label="Tirar o adereço" data-icon="x" data-size="22" disabled></button>
-            </div>
+            <p class="tray__hint">Escolha um efeito. Ele aparece ao vivo e entra na foto.</p>
+            <div class="tray__props" id="tray-filtros" role="group" aria-label="Efeitos de câmera"></div>
         </div>
     </div>
 
@@ -136,9 +125,8 @@
                     <label class="mode"><input type="radio" name="mode" value="foto" checked><span>Foto com moldura</span></label>
                     <label class="mode"><input type="radio" name="mode" value="gif"><span>GIF de 4 fotos</span></label>
                     <label class="mode"><input type="radio" name="mode" value="tirinha"><span>Tirinha de 3 fotos</span></label>
-                    <label class="mode"><input type="radio" name="mode" value="filtros"><span>Filtros de rosto</span></label>
-                    <label class="mode"><input type="radio" name="mode" value="aderecos"><span>Adereços</span></label>
-                    <label class="mode"><input type="radio" name="mode" value="secreta"><span>Moldura secreta</span></label>
+                    <label class="mode"><input type="radio" name="mode" value="filtros"><span>Efeitos de câmera</span></label>
+                    <label class="mode mode--wide"><input type="radio" name="mode" value="secreta"><span>Moldura secreta</span></label>
                 </div>
                 <p class="modes__about" id="mode-about"></p>
             </fieldset>
@@ -149,6 +137,7 @@
                     <button type="button" class="btn btn--small" id="next-sample" data-icon="user" data-size="22">Trocar pessoa</button>
                     <button type="button" class="btn btn--small" id="use-camera" data-icon="camera" data-size="22">Usar a câmera</button>
                 </div>
+                <p class="modes__about" id="sample-note" hidden>Foto de exemplo de banco de imagens (Unsplash). Não é um visitante real.</p>
             </div>
         </section>
 

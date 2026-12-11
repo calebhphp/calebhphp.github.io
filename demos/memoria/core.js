@@ -55,7 +55,7 @@
   };
   Object.keys(CARDS).forEach(function (deck) {
     CARDS[deck] = CARDS[deck].map(function (c) {
-      return { id: deck + '-' + c[0], title: c[1], fact: c[2], image: 'art/' + deck + '-' + c[0] + '.svg' };
+      return { id: deck + '-' + c[0], title: c[1], fact: c[2], image: 'art/' + deck + '-' + c[0] + (deck === 'aurora' ? '.jpg' : '.png') };
     });
   });
 

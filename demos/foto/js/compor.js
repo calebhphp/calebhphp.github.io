@@ -33,21 +33,10 @@ const Compor = (() => {
     return c;
   }
 
-  // Props: [{ img, x, y, w, r }] with x, y as the center (0..1 of the photo), w as width (0..1), r in degrees.
-  function framed(base, frame, props = []) {
+  function framed(base, frame) {
     const c = canvas();
     const ctx = c.getContext('2d');
     ctx.drawImage(base, 0, 0, W, H);
-    for (const p of props) {
-      if (!p.img) continue;
-      const pw = p.w * W;
-      const ph = pw * (p.img.naturalHeight / p.img.naturalWidth || 1);
-      ctx.save();
-      ctx.translate(p.x * W, p.y * H);
-      ctx.rotate((p.r * Math.PI) / 180);
-      ctx.drawImage(p.img, -pw / 2, -ph / 2, pw, ph);
-      ctx.restore();
-    }
     if (frame) ctx.drawImage(frame, 0, 0, W, H);
     return c;
   }
@@ -62,7 +51,6 @@ const Compor = (() => {
   const look = {
     arena: { paper: '#fff1d0', ink: '#17131f', accent: '#ffd60a', edge: 8, title: 'italic 92px Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif', sub: '700 26px "Segoe UI", system-ui, sans-serif' },
     vertice: { paper: '#f2f5fb', ink: '#0b1426', accent: '#e63946', fundo: '#13233f', edge: 2, title: '800 54px "Segoe UI", system-ui, -apple-system, sans-serif', sub: '700 22px "Segoe UI", system-ui, sans-serif' },
-    canhamo: { paper: '#f1ead9', ink: '#14241c', accent: '#d9b061', edge: 2, title: '64px Constantia, "Palatino Linotype", "Book Antiqua", Georgia, serif', sub: '600 22px "Segoe UI", system-ui, sans-serif' },
   };
 
   // Photo strip, the kind a booth prints: shots stacked, event name at the foot.
@@ -126,7 +114,7 @@ const Compor = (() => {
     const c = canvas();
     const ctx = c.getContext('2d');
     const L = look[themeName] || look.arena;
-    ctx.fillStyle = themeName === 'arena' ? '#7fd4e8' : (L.fundo || '#2a4636');
+    ctx.fillStyle = themeName === 'arena' ? '#7fd4e8' : L.fundo;
     ctx.fillRect(0, 0, W, H);
     if (themeName === 'arena') {
       ctx.fillStyle = 'rgba(255,255,255,.35)';

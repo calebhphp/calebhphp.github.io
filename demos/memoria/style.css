@@ -652,3 +652,6 @@ h2 { font-size: 26px; line-height: 1.1; letter-spacing: 0; }
 
 /* The start screen reads swipes itself (app.js), so the browser must not take them. */
 @media (min-width: 961px) { .attract { touch-action: none; } }
+
+/* Cartas com foto: preenchem a carta, com cantos arredondados. */
+img[src$=".jpg"][src*="art/"] { object-fit: cover !important; border-radius: 10px; }

@@ -14,7 +14,7 @@ const Demo = (() => {
       secret: 'frames/vertice-secret.svg',
       copy: {
         'attract.title': 'Leve a sua foto do congresso',
-        'attract.lead': 'Uma foto com a moldura do Congresso Vértice, pronta em menos de um minuto. Experimente os filtros de rosto.',
+        'attract.lead': 'Uma foto com a moldura do Congresso Vértice, pronta em menos de um minuto. Experimente os efeitos de câmera.',
         'cam.title': 'Fique dentro da moldura',
         'review.title': 'Gostou da foto?',
         'wall.title': 'Quem passou pelo estande',
@@ -34,22 +34,6 @@ const Demo = (() => {
         'review.title': 'Ficou épica?',
         'wall.title': 'Galeria da Arena',
         'snap.word': 'Clique!',
-      },
-    },
-    canhamo: {
-      event: 'Expo Cânhamo Brasil 2027',
-      short: 'Expo Cânhamo 2027',
-      slug: 'expo-canhamo-2027',
-      frame: 'frames/canhamo.svg',
-      secret: 'frames/canhamo-secret.svg',
-      copy: {
-        'attract.title': 'Leve um retrato da feira',
-        'attract.lead': 'Um retrato com a moldura da Expo Cânhamo Brasil, pronto em menos de um minuto.',
-        'attract.privacy': 'Feira de negócios para maiores de 18 anos. Usamos seu nome e e-mail só para entregar a foto.',
-        'cam.title': 'Fique dentro da moldura',
-        'review.title': 'Gostou do retrato?',
-        'wall.title': 'Retratos da feira',
-        'snap.word': '',
       },
     },
   };
@@ -172,7 +156,7 @@ const Demo = (() => {
     remove(name) { try { sessionStorage.removeItem(KEY + name); } catch { /* ignore */ } },
   };
 
-  // Theme: ?tema=canhamo wins, then the last choice, then the congress theme.
+  // Theme: ?tema=arena wins, then the last choice, then the congress theme.
   const asked = new URLSearchParams(location.search).get('tema');
   let themeName = THEMES[asked] ? asked : (THEMES[local.get('theme')] ? local.get('theme') : 'vertice');
   if (THEMES[asked]) local.set('theme', asked);
@@ -253,7 +237,7 @@ const Demo = (() => {
     },
   };
 
-  // Sample photos for the wall and the queue, so the demo is never empty. Drawn people, made-up codes.
+  // Sample photos for the wall and the queue, so the demo is never empty. Stock portraits, made-up codes.
   const SEED = [
     ['approved', 'human', 'KM47', 'kiosk', 52], ['approved', 'human', 'R2TX', 'photographer', 44],
     ['approved', 'human', 'B8QF', 'kiosk', 37], ['approved', 'human', 'HS3N', 'kiosk', 30],

@@ -1,0 +1,3 @@
+Cartas do tema Aurora (aurora-*.jpg): fotos do Unsplash, licenca Unsplash (uso livre).
+Por usuario do Unsplash: antogabb, lanathegraves, kelseycurtis, nathangwaters, lukeyd_w, shocking57, nmenin, ferhadd.
+Cartas do tema Pixel Play (pixel-*.png): Fluent Emoji, Microsoft, licenca MIT (ver LICENSE-fluent-emoji.txt).
