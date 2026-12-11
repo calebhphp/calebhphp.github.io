@@ -20,7 +20,7 @@ tv.glb            Flat Screen TV, por Alex Safayan (CC-BY)   https://poly.pizza/
 pedestal.glb      Pedestal, por Quaternius (CC0)             https://poly.pizza/m/wUeoDKnFBF
 
 Pastas ambientes/ e texturas/: Poly Haven (https://polyhaven.com), CC0.
-Ambientes 360: events_hall_interior, sculpture_exhibition, studio_small_08, rogland_clear_night
+Ambientes 360: rostock_laage_airport (anuncios e rostos desfocados), sculpture_exhibition, studio_small_08, rogland_clear_night
   (.hdr de 1k para a luz; .jpg reduzido para 4096x2048 para o fundo).
 Texturas: herringbone_parquet, wood_floor, metal_plate_02, marble_01, beige_wall_001, dirty_carpet
   (1k, recomprimidas; rugosidade em 512).
