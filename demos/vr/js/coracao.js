@@ -45,7 +45,7 @@
       var pts = JSON.parse(this.data.pontos).map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
       var curva = new THREE.CatmullRomCurve3(pts);
       var geo = new THREE.TubeGeometry(curva, 32, this.data.raio, 8, false);
-      var mat = new THREE.MeshStandardMaterial({color: this.data.cor, roughness: 0.5});
+      var mat = new THREE.MeshStandardMaterial({color: this.data.cor, roughness: 0.3});
       this.el.setObject3D('mesh', new THREE.Mesh(geo, mat));
     },
     remove: function () {
@@ -63,6 +63,7 @@
       this.rotulo = $('rotulo-3d');
       this.ventriculos = $('ventriculos');
       this.atrios = $('atrios');
+      this.aura = $('aura');
 
       this.rotY = -0.35;
       this.rotX = 0.1;
@@ -311,6 +312,8 @@
       this.atrios.object3D.scale.setScalar(1 - 0.08 * a);
       this.ventriculos.object3D.scale.setScalar(1 - 0.07 * v);
       $('bpm-luz').style.transform = 'scale(' + (1 + 0.6 * v) + ')';
+      /* A luz atrás do coração pulsa junto com a batida. */
+      this.aura.setAttribute('brilho', 'forca', 0.22 + 0.3 * v);
 
       if (this.selecionada) this.posicionarRotulo();
     }

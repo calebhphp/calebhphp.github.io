@@ -143,6 +143,8 @@
 
 <a-scene
   jogo-reflexo
+  visual="ceu: noite; particulas: 320; centro: 0 3 0; alcance: 14 3 14"
+  shadow="type: pcfsoft"
   renderer="antialias: true"
   vr-mode-ui="enabled: false"
   loading-screen="dotsColor: #e63946; backgroundColor: #0b1426"
@@ -152,13 +154,14 @@
   background="color: #0b1426"
   fog="type: exponential; color: #0b1426; density: 0.03">
 
-  <a-entity light="type: ambient; color: #c4d0ee; intensity: 1.2"></a-entity>
-  <a-entity light="type: directional; color: #ffffff; intensity: 1.6" position="2 6 3"></a-entity>
-  <a-entity light="type: point; color: #e63946; intensity: 6; distance: 14" position="0 0.4 -3"></a-entity>
+  <a-entity light="type: ambient; color: #c4d0ee; intensity: 0.45"></a-entity>
+  <a-entity light="type: directional; color: #ffffff; intensity: 1.9; castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048; shadowBias: -0.0004; shadowRadius: 3; shadowCameraNear: 0.5; shadowCameraFar: 40; shadowCameraLeft: -15; shadowCameraRight: 15; shadowCameraTop: 15; shadowCameraBottom: -15" position="4 10 5"></a-entity>
+  <a-entity light="type: point; color: #e63946; intensity: 9; distance: 14" position="0 0.4 -3"></a-entity>
+  <a-entity light="type: point; color: #4c8dff; intensity: 14; distance: 22" position="0 5 6"></a-entity>
 
   <!-- Arena -->
-  <a-circle radius="30" rotation="-90 0 0" color="#16264a"></a-circle>
-  <a-ring radius-inner="2.2" radius-outer="2.3" rotation="-90 0 0" position="0 0.01 0" color="#e63946" material="shader: flat"></a-ring>
+  <a-entity rotation="-90 0 0" superficie="forma: circulo; raio: 30; tipo: grade; repetir: 30 30; rugosidade: 0.3; metal: 0.6; brilho: 0.9"></a-entity>
+  <a-ring radius-inner="2.2" radius-outer="2.3" segments-theta="72" rotation="-90 0 0" position="0 0.01 0" color="#e63946" material="shader: flat"></a-ring>
   <a-ring radius-inner="5.8" radius-outer="5.9" rotation="-90 0 0" position="0 0.01 0" color="#2a3f66" material="shader: flat"></a-ring>
   <a-ring radius-inner="9.8" radius-outer="9.9" rotation="-90 0 0" position="0 0.01 0" color="#1f3052" material="shader: flat"></a-ring>
   <a-entity id="colunas"></a-entity>

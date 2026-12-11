@@ -29,12 +29,13 @@
     }, raiz);
     criar('a-torus', {
       radius: 0.24, 'radius-tubular': 0.1, 'segments-radial': 10, 'segments-tubular': 28,
-      color: '#d62839', material: 'roughness: 0.45; metalness: 0.05'
+      color: '#d62839', material: 'roughness: 0.28; metalness: 0.1; emissive: #7a0d18; emissiveIntensity: 0.6'
     }, giro);
     criar('a-cylinder', {
       radius: 0.22, height: 0.07, rotation: '90 0 0', 'segments-radial': 24,
-      color: '#a51d2c', material: 'roughness: 0.6'
+      color: '#a51d2c', material: 'roughness: 0.4; emissive: #5a0a12; emissiveIntensity: 0.5'
     }, giro);
+    criar('a-entity', {brilho: 'cor: #ff3b52; tamanho: 1.5; forca: 0.45'}, raiz);
   }
 
   function modeloCapsula(raiz) {
@@ -42,10 +43,13 @@
       rotation: '0 0 35',
       animation: 'property: rotation; from: 0 0 35; to: 0 360 35; loop: true; dur: 1800; easing: linear'
     }, raiz);
-    criar('a-cylinder', {radius: 0.13, height: 0.2, position: '0 0.1 0', 'segments-radial': 20, color: '#2f6fe4'}, giro);
-    criar('a-cylinder', {radius: 0.13, height: 0.2, position: '0 -0.1 0', 'segments-radial': 20, color: '#eef2f8'}, giro);
-    criar('a-sphere', {radius: 0.13, position: '0 0.2 0', 'segments-width': 20, 'segments-height': 10, color: '#2f6fe4'}, giro);
-    criar('a-sphere', {radius: 0.13, position: '0 -0.2 0', 'segments-width': 20, 'segments-height': 10, color: '#eef2f8'}, giro);
+    var azul = 'roughness: 0.18; metalness: 0.1; emissive: #123a8a; emissiveIntensity: 0.6';
+    var branco = 'roughness: 0.18; metalness: 0.1';
+    criar('a-cylinder', {radius: 0.13, height: 0.2, position: '0 0.1 0', 'segments-radial': 24, color: '#2f6fe4', material: azul}, giro);
+    criar('a-cylinder', {radius: 0.13, height: 0.2, position: '0 -0.1 0', 'segments-radial': 24, color: '#eef2f8', material: branco}, giro);
+    criar('a-sphere', {radius: 0.13, position: '0 0.2 0', 'segments-width': 24, 'segments-height': 12, color: '#2f6fe4', material: azul}, giro);
+    criar('a-sphere', {radius: 0.13, position: '0 -0.2 0', 'segments-width': 24, 'segments-height': 12, color: '#eef2f8', material: branco}, giro);
+    criar('a-entity', {brilho: 'cor: #5c9bff; tamanho: 1.5; forca: 0.45'}, raiz);
   }
 
   /* ---------- Ranking ---------- */
@@ -147,11 +151,13 @@
         var x = Math.sin(ang) * 13;
         var z = Math.cos(ang) * 13;
         var h = 3 + (i % 3);
-        criar('a-box', {position: x + ' ' + (h / 2) + ' ' + z, width: 0.5, depth: 0.5, height: h, color: '#16284a'}, grupo);
-        criar('a-box', {
-          position: x + ' ' + (h + 0.05) + ' ' + z, width: 0.56, depth: 0.56, height: 0.1,
-          color: i % 2 ? '#e63946' : '#4c8dff', material: 'shader: flat'
-        }, grupo);
+        var cor = i % 2 ? '#e63946' : '#4c8dff';
+        var coluna = criar('a-entity', {position: x + ' 0 ' + z, rotation: '0 ' + (ang * 180 / Math.PI + 180) + ' 0'}, grupo);
+        criar('a-box', {position: '0 ' + (h / 2) + ' 0', width: 0.5, depth: 0.5, height: h, color: '#1b2f57', material: 'roughness: 0.3; metalness: 0.7'}, coluna);
+        criar('a-box', {position: '0 ' + (h + 0.05) + ' 0', width: 0.56, depth: 0.56, height: 0.1, color: cor, material: 'shader: flat'}, coluna);
+        criar('a-box', {position: '0 ' + (h / 2) + ' 0.255', width: 0.07, depth: 0.01, height: h - 0.3, color: cor, material: 'shader: flat'}, coluna);
+        criar('a-entity', {position: '0 ' + (h + 0.1) + ' 0', brilho: 'cor: ' + cor + '; tamanho: 3.4; forca: 0.55'}, coluna);
+        criar('a-entity', {position: '0 0.1 0.5', brilho: 'cor: ' + cor + '; tamanho: 2.2; forca: 0.22'}, coluna);
       }
     },
 
@@ -334,6 +340,25 @@
       this.camadaAlvos.appendChild(texto);
       texto.object3D.lookAt(cam);
       setTimeout(function () { if (texto.parentNode) texto.parentNode.removeChild(texto); }, 700);
+
+      /* Onda de luz no ponto do acerto. */
+      var cor = alvo.tipo === 'capsula' ? '#8fb6ff' : '#ff6b7a';
+      var onda = criar('a-entity', {
+        animation: 'property: scale; from: 0.3 0.3 0.3; to: 2.4 2.4 2.4; dur: 380; easing: easeOutQuad'
+      }, null);
+      criar('a-ring', {
+        'radius-inner': 0.3, 'radius-outer': 0.36, 'segments-theta': 40, color: cor,
+        material: 'shader: flat; transparent: true; opacity: 0.9; side: double',
+        animation: 'property: material.opacity; from: 0.9; to: 0; dur: 380; easing: easeOutQuad'
+      }, onda);
+      criar('a-entity', {
+        brilho: 'cor: ' + cor + '; tamanho: 1.6; forca: 0.9',
+        animation: 'property: brilho.forca; from: 0.9; to: 0; dur: 380; easing: easeOutQuad'
+      }, onda);
+      onda.object3D.position.copy(p);
+      this.camadaAlvos.appendChild(onda);
+      onda.object3D.lookAt(cam);
+      setTimeout(function () { if (onda.parentNode) onda.parentNode.removeChild(onda); }, 400);
     },
 
     tick: function (t, dt) {

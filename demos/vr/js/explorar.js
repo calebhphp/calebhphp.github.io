@@ -117,7 +117,7 @@
   /* Modelos simples de cada objeto, feitos só com formas básicas. */
   var MODELOS = [
     function estetoscopio(p) {
-      criar('a-torus', {radius: 0.17, 'radius-tubular': 0.014, arc: 230, rotation: '0 0 -25', position: '0 0.3 0', color: '#2b2f38'}, p);
+      criar('a-torus', {radius: 0.17, 'radius-tubular': 0.014, arc: 230, rotation: '0 0 -25', position: '0 0.3 0', 'segments-tubular': 48, color: '#2b2f38', material: 'roughness: 0.35'}, p);
       criar('a-cylinder', {radius: 0.012, height: 0.22, position: '0 0.12 0', color: '#2b2f38'}, p);
       criar('a-cylinder', {radius: 0.06, height: 0.03, position: '0 0.02 0.02', color: '#c9d1dc', material: 'metalness: 0.8; roughness: 0.25'}, p);
       criar('a-sphere', {radius: 0.02, position: '-0.155 0.42 0', color: '#c9d1dc', material: 'metalness: 0.8; roughness: 0.25'}, p);
@@ -125,8 +125,8 @@
     },
     function microscopio(p) {
       var metal = 'metalness: 0.6; roughness: 0.35';
-      criar('a-box', {width: 0.24, height: 0.04, depth: 0.2, position: '0 0.02 0', color: '#20324f'}, p);
-      criar('a-box', {width: 0.05, height: 0.36, depth: 0.06, position: '0 0.2 -0.07', color: '#20324f'}, p);
+      criar('a-box', {width: 0.24, height: 0.04, depth: 0.2, position: '0 0.02 0', color: '#20324f', material: 'roughness: 0.3; metalness: 0.5'}, p);
+      criar('a-box', {width: 0.05, height: 0.36, depth: 0.06, position: '0 0.2 -0.07', color: '#20324f', material: 'roughness: 0.3; metalness: 0.5'}, p);
       criar('a-box', {width: 0.16, height: 0.02, depth: 0.14, position: '0 0.15 0.02', color: '#11182a'}, p);
       criar('a-cylinder', {radius: 0.035, height: 0.26, rotation: '-25 0 0', position: '0 0.34 0', color: '#d8dee8', material: metal}, p);
       criar('a-cylinder', {radius: 0.02, height: 0.06, position: '0 0.21 0.03', color: '#9aa6b8', material: metal}, p);
@@ -134,28 +134,29 @@
     },
     function termometro(p) {
       var g = criar('a-entity', {rotation: '0 0 62', position: '0 0.12 0'}, p);
-      criar('a-cylinder', {radius: 0.018, height: 0.4, color: '#dff1ff', material: 'opacity: 0.45; transparent: true'}, g);
+      criar('a-cylinder', {radius: 0.018, height: 0.4, color: '#dff1ff', material: 'opacity: 0.45; transparent: true; roughness: 0.05'}, g);
       criar('a-cylinder', {radius: 0.007, height: 0.24, position: '0 -0.06 0', color: '#e63946', material: 'emissive: #e63946; emissiveIntensity: 0.4'}, g);
       criar('a-sphere', {radius: 0.026, position: '0 -0.2 0', color: '#e63946', material: 'emissive: #e63946; emissiveIntensity: 0.4'}, g);
       criar('a-box', {width: 0.3, height: 0.02, depth: 0.12, position: '0 0.01 0', color: '#20324f'}, p);
     },
     function raioX(p) {
-      criar('a-box', {width: 0.58, height: 0.7, depth: 0.05, position: '0 0.38 0', color: '#cfd6e2'}, p);
+      criar('a-box', {width: 0.58, height: 0.7, depth: 0.05, position: '0 0.38 0', color: '#cfd6e2', material: 'roughness: 0.25; metalness: 0.7'}, p);
+      criar('a-entity', {position: '0 0.38 0.06', brilho: 'cor: #7fb0ff; tamanho: 1.1; forca: 0.3'}, p);
       criar('a-entity', {'chapa-raio-x': '', position: '0 0.38 0.027'}, p);
       criar('a-box', {width: 0.08, height: 0.06, depth: 0.12, position: '0 0.03 0', color: '#20324f'}, p);
     },
     function vacina(p) {
       var s = criar('a-entity', {rotation: '0 0 75', position: '0.02 0.1 0'}, p);
-      criar('a-cylinder', {radius: 0.03, height: 0.22, color: '#eef6ff', material: 'opacity: 0.5; transparent: true'}, s);
+      criar('a-cylinder', {radius: 0.03, height: 0.22, color: '#eef6ff', material: 'opacity: 0.5; transparent: true; roughness: 0.05'}, s);
       criar('a-cylinder', {radius: 0.024, height: 0.12, position: '0 -0.03 0', color: '#4c8dff', material: 'opacity: 0.8; transparent: true'}, s);
-      criar('a-cylinder', {radius: 0.008, height: 0.14, position: '0 0.17 0', color: '#9aa6b8'}, s);
-      criar('a-cylinder', {radius: 0.045, height: 0.01, position: '0 0.24 0', color: '#9aa6b8'}, s);
-      criar('a-cylinder', {radius: 0.002, height: 0.1, position: '0 -0.16 0', color: '#d8dee8'}, s);
+      criar('a-cylinder', {radius: 0.008, height: 0.14, position: '0 0.17 0', color: '#9aa6b8', material: 'metalness: 0.8; roughness: 0.25'}, s);
+      criar('a-cylinder', {radius: 0.045, height: 0.01, position: '0 0.24 0', color: '#9aa6b8', material: 'metalness: 0.8; roughness: 0.25'}, s);
+      criar('a-cylinder', {radius: 0.002, height: 0.1, position: '0 -0.16 0', color: '#d8dee8', material: 'metalness: 0.9; roughness: 0.2'}, s);
       criar('a-cylinder', {radius: 0.035, height: 0.09, position: '-0.16 0.045 0.04', color: '#eef6ff', material: 'opacity: 0.6; transparent: true'}, p);
       criar('a-cylinder', {radius: 0.037, height: 0.025, position: '-0.16 0.1 0.04', color: '#e63946'}, p);
     },
     function penicilina(p) {
-      criar('a-cylinder', {radius: 0.2, height: 0.035, position: '0 0.02 0', color: '#eef6ff', material: 'opacity: 0.35; transparent: true'}, p);
+      criar('a-cylinder', {radius: 0.2, height: 0.035, position: '0 0.02 0', 'segments-radial': 48, color: '#eef6ff', material: 'opacity: 0.35; transparent: true; roughness: 0.05'}, p);
       criar('a-cylinder', {radius: 0.185, height: 0.012, position: '0 0.012 0', color: '#e9d48a'}, p);
       criar('a-cylinder', {radius: 0.09, height: 0.014, position: '0.03 0.014 -0.02', color: '#f6ecc4'}, p);
       [[0.03, -0.02, 0.045], [0.06, 0.0, 0.025], [0.0, -0.04, 0.02]].forEach(function (c) {
@@ -202,7 +203,10 @@
       var lista = $('lista-itens');
       ITENS.forEach(function (it, i) {
         var base = criar('a-entity', {position: it.pos[0] + ' 0 ' + it.pos[1]}, raiz);
-        criar('a-cylinder', {radius: 0.42, height: ALTURA_TOPO, position: '0 ' + ALTURA_TOPO / 2 + ' 0', color: '#eef1f6', material: 'roughness: 0.8'}, base);
+        criar('a-cylinder', {radius: 0.42, height: ALTURA_TOPO, position: '0 ' + ALTURA_TOPO / 2 + ' 0', 'segments-radial': 48, color: '#eef1f6', material: 'roughness: 0.35; metalness: 0.05'}, base);
+        criar('a-cylinder', {radius: 0.5, height: 0.06, position: '0 0.03 0', 'segments-radial': 48, color: '#3b3a3f', material: 'roughness: 0.4; metalness: 0.4'}, base);
+        criar('a-cylinder', {radius: 0.4, height: 0.012, position: '0 ' + (ALTURA_TOPO + 0.004) + ' 0', 'segments-radial': 48, color: '#1c2333', material: 'roughness: 0.15; metalness: 0.6'}, base);
+        var halo = criar('a-entity', {position: '0 ' + (ALTURA_TOPO + 0.12) + ' 0', brilho: 'cor: #4c8dff; tamanho: 1.7; forca: 0.28'}, base);
         var anel = criar('a-torus', {
           radius: 0.42, 'radius-tubular': 0.018, rotation: '90 0 0', position: '0 ' + ALTURA_TOPO + ' 0',
           'segments-tubular': 48, color: '#4c8dff', material: 'emissive: #4c8dff; emissiveIntensity: 0.6'
@@ -231,17 +235,19 @@
         area.addEventListener('mouseenter', function () {
           dica.setAttribute('visible', true);
           anel.setAttribute('material', 'emissiveIntensity', 1.4);
+          halo.setAttribute('brilho', 'forca', 0.55);
           modelo.object3D.scale.set(1.68, 1.68, 1.68);
           document.body.classList.add('apontando');
         });
         area.addEventListener('mouseleave', function () {
           dica.setAttribute('visible', false);
           anel.setAttribute('material', 'emissiveIntensity', 0.6);
+          halo.setAttribute('brilho', 'forca', 0.28);
           modelo.object3D.scale.set(1.5, 1.5, 1.5);
           document.body.classList.remove('apontando');
         });
 
-        self.pedestais.push({base: base, anel: anel, giro: giro});
+        self.pedestais.push({base: base, anel: anel, giro: giro, halo: halo});
         if (self.vistos.indexOf(i) >= 0) self.marcarVisto(i);
 
         var li = document.createElement('li');
@@ -260,6 +266,7 @@
       var p = this.pedestais[i];
       p.anel.setAttribute('color', '#3ecf8e');
       p.anel.setAttribute('material', 'emissive', '#3ecf8e');
+      p.halo.setAttribute('brilho', 'cor', '#3ecf8e');
     },
 
     marcarLista: function () {
