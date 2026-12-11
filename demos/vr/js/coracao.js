@@ -3,29 +3,29 @@
   'use strict';
 
   var PARTES = {
-    ve: {zona: [0.2, -0.2, 0.1, 0.2], nome: 'Ventrículo esquerdo', cor: '#a3212f',
+    ve: {zona: [0.21, -0.24, 0.06, 0.13], nome: 'Ventrículo esquerdo', cor: '#a3212f',
       texto: 'Câmara com a parede mais grossa. Bombeia o sangue rico em oxigênio para o corpo inteiro, pela aorta.'},
-    vd: {zona: [-0.13, -0.22, 0.2, 0.17], nome: 'Ventrículo direito', cor: '#c5384a',
+    vd: {zona: [-0.04, -0.29, 0.19, 0.13], nome: 'Ventrículo direito', cor: '#c5384a',
       texto: 'Envia o sangue com pouco oxigênio para os pulmões, pela artéria pulmonar.'},
-    ad: {zona: [-0.29, 0.06, 0.05, 0.14], nome: 'Átrio direito', cor: '#8e3b5e',
+    ad: {zona: [-0.2, -0.02, 0.1, 0.12], nome: 'Átrio direito', cor: '#8e3b5e',
       texto: 'Recebe o sangue que volta do corpo pelas veias cavas e passa para o ventrículo direito.'},
-    ae: {zona: [0.1, 0.12, -0.24, 0.15], nome: 'Átrio esquerdo', cor: '#b84a5a',
+    ae: {zona: [0.05, 0.05, -0.2, 0.13], nome: 'Átrio esquerdo', cor: '#b84a5a',
       texto: 'Recebe o sangue oxigenado que chega dos pulmões e passa para o ventrículo esquerdo.'},
-    aorta: {zona: [-0.02, 0.42, 0, 0.1], nome: 'Aorta', cor: '#d33a3a',
+    aorta: {zona: [-0.06, 0.28, 0.02, 0.1], nome: 'Aorta', cor: '#d33a3a',
       texto: 'A maior artéria do corpo. Sai do ventrículo esquerdo, faz um arco e distribui o sangue oxigenado.'},
-    pulmonar: {zona: [0.2, 0.2, 0.1, 0.1], nome: 'Artéria pulmonar', cor: '#3d6fd6',
+    pulmonar: {zona: [0.11, 0.22, 0.12, 0.09], nome: 'Artéria pulmonar', cor: '#3d6fd6',
       texto: 'Leva o sangue do ventrículo direito até os pulmões, onde ele recebe oxigênio.'},
-    cavas: {zona: [-0.22, 0.42, -0.02, 0.1], nome: 'Veias cavas', cor: '#3355aa',
+    cavas: {zona: [-0.2, 0.4, 0, 0.09], nome: 'Veias cavas', cor: '#3355aa',
       texto: 'A superior e a inferior trazem de volta ao átrio direito o sangue que já circulou pelo corpo.'},
-    pulmonares: {zona: [0.24, 0.18, -0.26, 0.1], nome: 'Veias pulmonares', cor: '#c4515f',
+    pulmonares: {zona: [-0.27, 0.1, -0.05, 0.06], nome: 'Veias pulmonares', cor: '#c4515f',
       texto: 'Trazem o sangue oxigenado dos pulmões para o átrio esquerdo.'},
-    coronarias: {zona: [-0.05, -0.06, 0.27, 0.09], nome: 'Artérias coronárias', cor: '#f0a04b',
+    coronarias: {zona: [0, -0.09, 0.24, 0.08], nome: 'Artérias coronárias', cor: '#f0a04b',
       texto: 'Correm pela superfície do coração e levam oxigênio ao próprio músculo cardíaco.'}
   };
   var ORDEM = ['ve', 'vd', 'ad', 'ae', 'aorta', 'pulmonar', 'cavas', 'pulmonares', 'coronarias'];
 
   /* As zonas acima estão na medida do modelo com 1 de altura. */
-  var ESCALA_MODELO = 1.1;
+  var ESCALA_MODELO = 1.25;
 
   var ZOOM_MIN = 0.7;
   var ZOOM_MAX = 2.4;
@@ -100,7 +100,7 @@
       });
       $('modelo-coracao').addEventListener('modelo-pronto', function () {
         this.getObject3D('mesh').traverse(function (o) {
-          if (o.isMesh) { o.material.roughness = 0.38; o.material.metalness = 0.05; }
+          if (o.isMesh) { o.material.roughness = 0.5; o.material.metalness = 0.05; }
         });
       });
     },

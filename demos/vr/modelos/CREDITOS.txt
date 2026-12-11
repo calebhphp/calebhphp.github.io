@@ -5,7 +5,6 @@ microscopio.glb   Microscope, por Colonel Cthulu            https://poly.pizza/m
 seringa.glb       Syringe, por J-Toastie                    https://poly.pizza/m/MURJ8NK4N9
 oculos.glb        VR Headset, por J-Toastie                 https://poly.pizza/m/raCB2tOkk3
 estetoscopio.glb  Stethoscope, por Poly by Google           https://poly.pizza/m/a1ukOFrR9nJ
-coracao.glb       Heart, por Poly by Google                 https://poly.pizza/m/5POtMKIT_Ze
 planta-b.glb      House plant, por Poly by Google           https://poly.pizza/m/3qh9saogdJd
 capsula.glb       Pill, por Poly by Google                  https://poly.pizza/m/3jgxGDHuIwh
 camera.glb        Movie / film camera on tripod, por Franziska Haaf  https://poly.pizza/m/3-paG1j-iYS
@@ -14,3 +13,5 @@ frasco.glb        Vial, por Zsky                            https://poly.pizza/m
 
 CC0 (dominio publico):
 planta-a.glb      Houseplant, por Quaternius                https://poly.pizza/m/bfLOqIV5uP
+coracao.glb       Human Heart 3d Model, por Sourav Pan (Biology Notes Online), NIH 3D 3DPX-022787
+                  https://3d.nih.gov/entries/3DPX-022787  Malha reduzida de 150 mil para 49 mil triangulos.
