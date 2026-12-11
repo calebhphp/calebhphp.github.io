@@ -271,3 +271,9 @@ button.tabs__item { background: transparent; font: inherit; font-weight: 700; fo
 @media (max-width: 520px) {
   [data-theme="vertice"] .attract h1 { font-size: 2.7rem; }
 }
+
+/* Tela inicial do congresso: foto real do pavilhão ao fundo, escurecida para o texto ler bem. */
+[data-theme="vertice"] .attract { background: linear-gradient(90deg, rgba(11, 20, 38, .96) 0%, rgba(11, 20, 38, .82) 45%, rgba(11, 20, 38, .55) 100%), url(../img/fundos/pavilhao.jpg) center / cover no-repeat; }
+[data-theme="vertice"] .attract__field { display: none; }
+
+.demo-bar__theme[hidden] { display: none !important; }

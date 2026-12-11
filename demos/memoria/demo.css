@@ -140,3 +140,5 @@ body.staff { min-height: 100vh; }
 
 /* Cartas e brilhos animados não podem abrir rolagem lateral no celular. */
 html, body { overflow-x: clip; }
+
+.dbar-theme[hidden] { display: none !important; }

@@ -18,15 +18,6 @@
       pitch: 'Cada par encontrado abre um lembrete de cuidado diário. Leva menos de dois minutos.',
       rail: 'Lembretes abertos',
       disclaimer: 'Conteúdo educativo. Não substitui a consulta com dermatologista.'
-    },
-    pixel: {
-      label: 'Pixel Play',
-      event: 'Pixel Play Festival 2027',
-      host: 'Arcade da Praça Central',
-      headline: 'Ache os pares antes do fim de jogo',
-      pitch: 'Cada par libera uma atração da feira. Os melhores do dia entram no placar.',
-      rail: 'Atrações liberadas',
-      disclaimer: ''
     }
   };
 
@@ -41,27 +32,16 @@
       ['chapeu', 'Chapéu', 'Chapéu de aba larga protege o rosto, as orelhas e a nuca.'],
       ['banho', 'Banho morno', 'Banhos mornos e rápidos ressecam menos a pele do que banhos quentes.'],
       ['pintas', 'Pintas', 'Pinta que muda de cor, forma ou tamanho pede uma consulta com dermatologista.']
-    ],
-    pixel: [
-      ['joystick', 'Joystick', 'Arcade livre: 20 máquinas de estúdios independentes no Galpão A.'],
-      ['coracao', 'Coração', 'Game jam relâmpago: 3 horas para criar um jogo. Sábado, 10h.'],
-      ['ficha', 'Ficha', 'Cada demo jogada vale uma ficha para o sorteio das 19h.'],
-      ['cartucho', 'Cartucho', 'Feira de troca de cartuchos e jogos usados no Galpão B.'],
-      ['nave', 'Nave', 'Campeonato de jogos de nave: eliminatórias no domingo, 14h.'],
-      ['gosma', 'Gosma', 'Oficina de pixel art para iniciantes: sábado, 16h.'],
-      ['chave', 'Chave', 'Demos inéditas são liberadas a cada hora cheia no Palco Central.'],
-      ['trofeu', 'Troféu', 'O melhor resultado do dia leva o troféu Pixel de Ouro.']
     ]
   };
   Object.keys(CARDS).forEach(function (deck) {
     CARDS[deck] = CARDS[deck].map(function (c) {
-      return { id: deck + '-' + c[0], title: c[1], fact: c[2], image: 'art/' + deck + '-' + c[0] + (deck === 'aurora' ? '.jpg' : '.png') };
+      return { id: deck + '-' + c[0], title: c[1], fact: c[2], image: 'art/' + deck + '-' + c[0] + '.jpg' };
     });
   });
 
   var QUIZ = {
-    aurora: { question: 'Ao ar livre, de quanto em quanto tempo o protetor deve ser reaplicado?', options: ['A cada 2 horas', 'Uma vez por dia', 'Só depois do almoço'], answer: 0 },
-    pixel: { question: 'Onde fica o arcade livre?', options: ['No Galpão A', 'No Galpão B', 'No Palco Central'], answer: 0 }
+    aurora: { question: 'Ao ar livre, de quanto em quanto tempo o protetor deve ser reaplicado?', options: ['A cada 2 horas', 'Uma vez por dia', 'Só depois do almoço'], answer: 0 }
   };
 
   // Fictional visitors (same list as bin/demo-data.php). E-mails use the reserved example.com domain.
@@ -69,7 +49,7 @@
     'Camila Duarte', 'Felipe Garrido', 'Renata Alvim', 'Diego Paranhos', 'Sofia Mattos', 'Bruno Calado', 'Lívia Sampaio', 'Heitor Vasques',
     'Natália Frota', 'Gustavo Peçanha', 'Aline Teles', 'Murilo Zanetti', 'Isadora Pires', 'Vinícius Lobo', 'Paula Queiroga', 'André Salles'];
   // The pair the simulated visitors get wrong more often, so the staff panel has a clear answer.
-  var HARDEST = { aurora: 'aurora-sombra', pixel: 'pixel-chave' };
+  var HARDEST = { aurora: 'aurora-sombra' };
 
   // ---- storage that never throws (blocked storage falls back to memory) ----------
   var memory = {};
@@ -199,7 +179,7 @@
     var close = Math.min(now - 10 * 60e3, db.dayStart + (17 * 60 + 40) * 60e3);
     if (close - open < 2 * 3600e3) { open = db.dayStart; close = Math.max(db.dayStart + 30 * 60e3, now - 5 * 60e3); }
 
-    ['aurora', 'pixel'].forEach(function (deck) {
+    ['aurora'].forEach(function (deck) {
       NAMES.forEach(function (name, i) {
         var start = Math.round(open + (close - open) * (i + rand() * 0.9) / NAMES.length);
         var email = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]+/g, '.') + '@example.com';

@@ -63,7 +63,7 @@
         return '<a href="' + l[0] + '"' + (l[2].indexOf(page) !== -1 ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
       }).join('') + '</nav>' +
       '<span class="dbar-pin">PIN da equipe: <b>' + S.pin + '</b></span>' +
-      '<div class="dbar-theme" role="group" aria-label="Evento">' + Object.keys(D.THEMES).map(function (k) {
+      '<div class="dbar-theme" role="group" aria-label="Evento"' + (Object.keys(D.THEMES).length < 2 ? ' hidden' : '') + '>' + Object.keys(D.THEMES).map(function (k) {
         return '<button type="button" data-theme-key="' + k + '" aria-pressed="' + (k === deck) + '">' + esc(D.THEMES[k].label) + '</button>';
       }).join('') + '</div>' +
       '<button type="button" class="dbar-reset" id="dbar-reset">Recomeçar demo</button></div>';

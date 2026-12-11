@@ -55,7 +55,7 @@ const Compor = (() => {
 
   // Photo strip, the kind a booth prints: shots stacked, event name at the foot.
   function strip(images, themeName, eventName, note) {
-    const L = look[themeName] || look.arena;
+    const L = look[themeName] || look.vertice;
     const pw = 640;
     const ph = 480;
     const pad = 40;
@@ -113,7 +113,7 @@ const Compor = (() => {
   function collage(shots, frame, themeName) {
     const c = canvas();
     const ctx = c.getContext('2d');
-    const L = look[themeName] || look.arena;
+    const L = look[themeName] || look.vertice;
     ctx.fillStyle = themeName === 'arena' ? '#7fd4e8' : L.fundo;
     ctx.fillRect(0, 0, W, H);
     if (themeName === 'arena') {

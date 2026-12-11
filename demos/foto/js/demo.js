@@ -10,8 +10,8 @@ const Demo = (() => {
       event: 'Congresso Vértice de Cardiologia 2027',
       short: 'Congresso Vértice 2027',
       slug: 'congresso-vertice-2027',
-      frame: 'frames/vertice.svg',
-      secret: 'frames/vertice-secret.svg',
+      frame: 'frames/vertice.svg?v=1211b',
+      secret: 'frames/vertice-secret.svg?v=1211b',
       copy: {
         'attract.title': 'Leve a sua foto do congresso',
         'attract.lead': 'Uma foto com a moldura do Congresso Vértice, pronta em menos de um minuto. Experimente os efeitos de câmera.',
@@ -19,21 +19,6 @@ const Demo = (() => {
         'review.title': 'Gostou da foto?',
         'wall.title': 'Quem passou pelo estande',
         'snap.word': '',
-      },
-    },
-    arena: {
-      event: 'Arena Pop 2027',
-      short: 'Arena Pop 2027',
-      slug: 'arena-pop-2027',
-      frame: 'frames/arena.svg',
-      secret: 'frames/arena-secret.svg',
-      copy: {
-        'attract.title': 'Entre no quadrinho',
-        'attract.lead': 'Faça a pose, a capa da Arena Pop entra na foto e ela vai com você para casa. Leva menos de um minuto.',
-        'cam.title': 'Faça a sua melhor pose',
-        'review.title': 'Ficou épica?',
-        'wall.title': 'Galeria da Arena',
-        'snap.word': 'Clique!',
       },
     },
   };
@@ -156,7 +141,7 @@ const Demo = (() => {
     remove(name) { try { sessionStorage.removeItem(KEY + name); } catch { /* ignore */ } },
   };
 
-  // Theme: ?tema=arena wins, then the last choice, then the congress theme.
+  // Theme: ?tema=... wins, then the last choice, then the congress theme.
   const asked = new URLSearchParams(location.search).get('tema');
   let themeName = THEMES[asked] ? asked : (THEMES[local.get('theme')] ? local.get('theme') : 'vertice');
   if (THEMES[asked]) local.set('theme', asked);
@@ -252,8 +237,8 @@ const Demo = (() => {
     for (const name of Object.keys(THEMES)) {
       for (const [i, [status, by, code, source, minutes]] of SEED.entries()) {
         const id = `exemplo-${name}-${i}`;
-        if (have.has(id)) continue;
-        await store.put({ id, theme: name, kind: 'foto', url: `img/mural/${name}-${i}.jpg`, status, by, code, source, createdAt: now - minutes * 60000 });
+        if (have.has(id) && list.find((r) => r.id === id).url === `img/mural/${name}-${i}.jpg?v=1211b`) continue;
+        await store.put({ id, theme: name, kind: 'foto', url: `img/mural/${name}-${i}.jpg?v=1211b`, status, by, code, source, createdAt: now - minutes * 60000 });
       }
     }
   }
@@ -323,7 +308,7 @@ const Demo = (() => {
         ${links.map(([id, href, label, target]) => `<a href="${href}" target="${target}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
       </nav>
       <p class="demo-bar__pin">PIN da equipe: <b>${PIN}</b></p>
-      <label class="demo-bar__theme"><span>Tema</span>
+      <label class="demo-bar__theme"${Object.keys(THEMES).length < 2 ? ' hidden' : ''}><span>Tema</span>
         <select id="demo-theme">
           ${Object.entries(THEMES).map(([name, th]) => `<option value="${name}"${name === themeName ? ' selected' : ''}>${th.short}</option>`).join('')}
         </select>
