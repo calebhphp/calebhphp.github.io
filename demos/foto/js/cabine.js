@@ -152,9 +152,10 @@
     gif: 'Quatro fotos seguidas viram um GIF que se mexe. Dá para baixar o GIF e a tirinha.',
     tirinha: 'Três poses, uma contagem para cada. Sai uma tirinha como a das cabines de shopping.',
     aderecos: 'Ponha óculos, chapéu, bigode e balão por cima da imagem e arraste para ajustar.',
+    filtros: 'Máscaras que acompanham o rosto, como nos aplicativos de foto. O rosto é reconhecido aqui no aparelho: nenhuma imagem é enviada.',
     secreta: 'A moldura escondida da cabine. Na cabine real ela aparece com 5 toques rápidos no selo do canto da moldura.',
   };
-  const SHOTS = { foto: 1, secreta: 1, aderecos: 1, gif: 4, tirinha: 3 };
+  const SHOTS = { foto: 1, secreta: 1, aderecos: 1, filtros: 1, gif: 4, tirinha: 3 };
 
   const source = () => (srcKind === 'camera' ? video : sample);
   const activeFrame = () => (mode === 'secreta' || eggSecret ? frames.secret : frames.normal);
@@ -403,7 +404,33 @@
     $('tray').hidden = !on;
     document.body.classList.toggle('has-tray', on);
     layer.classList.toggle('is-locked', state === 'countdown');
+    const fx = mode === 'filtros' && ['camera', 'countdown'].includes(state);
+    $('tray-fx').hidden = !fx;
+    if (fx) document.body.classList.add('has-tray');
+    Filtros.sincronizar(fx);
   }
+
+  // ---------- Face filters ----------
+  Filtros.iniciar({ canvas: $('fx'), aviso: $('fx-msg'), fonte: () => ({ el: source(), camera: srcKind === 'camera', cabeca: head() }) });
+  const FX_ICON = {
+    nenhum: '<circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="4"/><path d="M13 35L35 13" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+    cirurgiao: '<path d="M9 20c10-4 20-4 30 0v9c0 9-7 14-15 14S9 38 9 29z" fill="#8fd0e8" stroke="#3d8fb0" stroke-width="2.5"/><path d="M13 27h22M14 33h20" stroke="#3d8fb0" stroke-width="2" stroke-linecap="round"/><path d="M11 17c0-9 6-13 13-13s13 4 13 13z" fill="#2f9f9a" stroke="#166a68" stroke-width="2.5"/>',
+    protecao: '<path d="M6 16h36c2 0 4 2 4 5v5c0 6-4 9-9 9h-5c-3 0-5-3-6-5h-4c-1 2-3 5-6 5h-5c-5 0-9-3-9-9v-5c0-3 2-5 4-5z" fill="#cfeeff" stroke="#1b7fb8" stroke-width="3.5" stroke-linejoin="round"/>',
+    plantao: '<circle cx="24" cy="13" r="10" fill="#d7e2ee" stroke="#55657a" stroke-width="3"/><circle cx="24" cy="13" r="2.5" fill="#27303c"/><path d="M12 26c0 10 5 13 12 13s12-3 12-13" fill="none" stroke="#27303c" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="41" r="4.5" fill="#cfd8e3" stroke="#55657a" stroke-width="2.5"/>',
+    coracao: '<path d="M24 41C10 31 6 23 6 17c0-6 4-10 9-10 4 0 7 2 9 5 2-3 5-5 9-5 5 0 9 4 9 10 0 6-4 14-18 24z" fill="#ff4d6d" stroke="#b0183a" stroke-width="2.5" stroke-linejoin="round"/>',
+    nariz: '<circle cx="24" cy="24" r="14" fill="#e11d2e" stroke="#8f0d1a" stroke-width="2.5"/><ellipse cx="19" cy="18" rx="4" ry="2.5" fill="#fff" opacity=".85" transform="rotate(-30 19 18)"/>',
+  };
+  $('tray-filtros').innerHTML = Filtros.LISTA.map(([name, label]) => `<button type="button" class="tray__prop tray__prop--fx" data-fx="${name}" aria-pressed="false"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">${FX_ICON[name]}</svg><span>${label}</span></button>`).join('');
+  function setFilter(name) {
+    Filtros.escolher(name);
+    Demo.session.set('fx', Filtros.atual);
+    $('tray-filtros').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fx === Filtros.atual)));
+  }
+  $('tray-filtros').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fx]');
+    if (b && state === 'camera') setFilter(b.dataset.fx);
+  });
+  setFilter(Demo.session.get('fx') || 'cirurgiao');
 
   function clearProps() {
     placed.forEach((p) => p.el.remove());
@@ -478,7 +505,8 @@
         const ok = await tick(3, id);
         if (!ok) return;
       }
-      shots.push(Compor.shot(source(), pose(i)));
+      const shot = Compor.shot(source(), pose(i));
+      shots.push(mode === 'filtros' ? Filtros.aplicar(shot) : shot);
       flash(i === total - 1);
       if (i < total - 1 && mode !== 'gif') await wait(700);
     }

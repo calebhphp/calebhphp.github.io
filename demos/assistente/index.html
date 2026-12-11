@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Assistente do congresso | Demonstração</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23047857'/%3E%3Cpath d='M8 9h16v10H14l-4 4v-4H8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="dbar" role="region" aria-label="Barra da demonstração">
+  <p class="dbar-note"><strong>Demonstração:</strong> dados fictícios, ficam só neste navegador</p>
+  <button type="button" class="dbar-reset" id="recomecar">Recomeçar demo</button>
+</div>
+
+<div class="pagina">
+  <header class="topo">
+    <h1>Assistente do congresso</h1>
+    <p>Pergunte sobre os documentos do Congresso Vértice de Cardiologia 2027. Cada resposta mostra o trecho e a página de onde saiu.</p>
+  </header>
+
+  <p class="aviso">
+    <strong>Esta demonstração funciona sem IA.</strong>
+    Ela procura os trechos nos documentos e monta a resposta com frases copiadas deles, tudo aqui no seu navegador.
+    No sistema real, um modelo de IA escreve a resposta a partir dos mesmos trechos.
+  </p>
+
+  <noscript><p class="aviso">Esta demonstração precisa de JavaScript ligado no navegador.</p></noscript>
+
+  <div class="grade">
+    <section class="chat" aria-label="Conversa com o assistente">
+      <div class="lista" id="lista" role="region" aria-label="Mensagens" tabindex="0"></div>
+
+      <div class="sugestoes">
+        <p id="rotulo-sugestoes">Experimente:</p>
+        <ul id="sugestoes" aria-labelledby="rotulo-sugestoes"></ul>
+      </div>
+
+      <form class="envio" id="envio" autocomplete="off">
+        <label for="pergunta" class="so-leitor">Pergunta</label>
+        <input id="pergunta" type="text" maxlength="300" enterkeyhint="send" placeholder="Ex.: Que horas fecha o credenciamento?">
+        <button type="submit" id="perguntar">Perguntar</button>
+      </form>
+    </section>
+
+    <aside class="docs" aria-labelledby="titulo-docs">
+      <h2 id="titulo-docs">Documentos</h2>
+      <p class="docs-nota">O assistente só responde com o que está nestes 3 documentos. Abra qualquer um para conferir.</p>
+      <ul id="docs"></ul>
+      <p class="docs-nota">Evento, marca, salas, horários e nomes foram inventados para esta demonstração.</p>
+    </aside>
+  </div>
+</div>
+
+<div id="anuncio" class="so-leitor" aria-live="polite"></div>
+
+<dialog id="leitor" aria-labelledby="leitor-titulo">
+  <div class="leitor-topo">
+    <div>
+      <p class="leitor-rotulo">Documento</p>
+      <h2 id="leitor-titulo"></h2>
+    </div>
+    <button type="button" id="leitor-fechar">Fechar</button>
+  </div>
+  <div class="leitor-nav">
+    <button type="button" id="leitor-anterior">Anterior</button>
+    <p id="leitor-pagina" aria-live="polite"></p>
+    <button type="button" id="leitor-proxima">Próxima</button>
+  </div>
+  <p class="leitor-aviso" id="leitor-aviso" hidden>O trecho citado na resposta está destacado em amarelo.</p>
+  <article class="folha" id="leitor-folha" tabindex="0"></article>
+</dialog>
+
+<script src="dados.js"></script>
+<script src="busca.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

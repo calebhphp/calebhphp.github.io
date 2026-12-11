@@ -1,0 +1,211 @@
+/* Assistente do congresso: demonstração no navegador.
+   Mesmo desenho do sistema real (conversa à esquerda, documentos à direita). */
+
+:root {
+  --fundo: #f8fafc;
+  --papel: #ffffff;
+  --linha: #e2e8f0;
+  --linha-forte: #cbd5e1;
+  --texto: #0f172a;
+  --suave: #475569;
+  --verde: #047857;
+  --verde-escuro: #065f46;
+  --verde-claro: #ecfdf5;
+  --marca: #fde68a;
+  --foco: #1d4ed8;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body {
+  background: var(--fundo); color: var(--texto);
+  font: 400 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+.so-leitor {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Barra da demonstração, igual às outras demos. */
+.dbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px;
+  padding: 6px 16px;
+  background: #101418; color: #eef0f2;
+  border-bottom: 1px solid #2b3238;
+  font-size: 13px; line-height: 1.3;
+}
+.dbar strong { font-weight: 700; }
+.dbar button {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 10px; margin-left: auto;
+  border: 1px solid rgba(255, 255, 255, .28); border-radius: 6px;
+  background: transparent; white-space: nowrap;
+}
+.dbar button:hover { background: rgba(255, 255, 255, .12); }
+.dbar :focus-visible { outline-color: #ffd23f; }
+
+.pagina { max-width: 1152px; margin: 0 auto; padding: 28px 16px 40px; display: flex; flex-direction: column; gap: 18px; }
+.topo h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.01em; }
+.topo p { margin-top: 4px; color: var(--suave); font-size: 15px; max-width: 70ch; }
+
+.aviso {
+  padding: 10px 14px; border: 1px solid #a7f3d0; border-left: 4px solid var(--verde); border-radius: 8px;
+  background: var(--verde-claro); color: #064e3b; font-size: 14px;
+}
+
+.grade { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+
+/* Conversa */
+.chat {
+  display: flex; flex-direction: column; min-width: 0;
+  height: clamp(480px, calc(100dvh - 290px), 760px);
+  border: 1px solid var(--linha); border-radius: 12px; background: var(--papel);
+}
+.lista { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.vazio { color: var(--suave); font-size: 14px; display: grid; gap: 8px; max-width: 60ch; }
+
+.msg { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.msg.usuario { align-items: flex-end; }
+.balao {
+  max-width: 90%; padding: 9px 16px; border-radius: 12px;
+  background: #f1f5f9; font-size: 15px; overflow-wrap: anywhere;
+}
+.usuario .balao { background: var(--verde); color: #fff; }
+.pensando { color: var(--suave); }
+.msg[data-estado="escrevendo"] .balao::after {
+  content: ""; display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: -2px;
+  background: var(--verde); animation: pisca 1s steps(2) infinite;
+}
+@keyframes pisca { 50% { opacity: 0; } }
+
+.cita {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; min-height: 26px; padding: 0 6px; margin: 1px 0;
+  border: 1px solid #6ee7b7; border-radius: 6px; background: var(--verde-claro);
+  color: var(--verde-escuro); font-size: 13px; font-weight: 700; line-height: 1;
+}
+.cita:hover { background: #d1fae5; }
+
+.selo { margin-top: 6px; font-size: 12px; color: var(--suave); }
+
+.fontes { margin-top: 6px; width: 100%; max-width: 90%; font-size: 13px; color: var(--suave); }
+.fontes summary { cursor: pointer; padding: 4px 0; width: fit-content; }
+.fontes ol { margin-top: 6px; display: grid; gap: 10px; }
+.fonte {
+  padding: 2px 0; border: 0; background: none; text-align: left;
+  color: var(--verde-escuro); font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
+}
+.fonte:hover { color: var(--verde); }
+.trecho { margin-top: 2px; padding-left: 10px; border-left: 3px solid var(--marca); color: #334155; }
+mark { background: var(--marca); color: inherit; padding: 1px 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.trecho mark { background: #fef9c3; }
+
+.sugestoes { padding: 10px 12px 0; border-top: 1px solid var(--linha); }
+.sugestoes > p { font-size: 12px; color: var(--suave); margin-bottom: 6px; }
+.sugestoes ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 2px 10px; }
+.sugestoes li { flex: none; }
+.sugestoes button {
+  min-height: 36px; padding: 0 12px; white-space: nowrap;
+  border: 1px solid var(--linha-forte); border-radius: 999px; background: var(--papel); font-size: 14px;
+}
+.sugestoes button:hover { background: var(--fundo); border-color: var(--verde); }
+
+.envio { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--linha); }
+.envio input {
+  flex: 1; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--linha-forte); border-radius: 8px; background: #fff; font-size: 16px;
+}
+.envio input:focus { border-color: var(--verde); outline: 2px solid var(--verde); outline-offset: 0; }
+.envio button {
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px;
+  background: var(--verde); color: #fff; font-size: 15px; font-weight: 600;
+}
+.envio button:hover { background: var(--verde-escuro); }
+.envio button:disabled { opacity: .5; cursor: default; }
+
+/* Documentos */
+.docs { border: 1px solid var(--linha); border-radius: 12px; background: var(--papel); padding: 16px; display: grid; gap: 12px; }
+.docs h2 { font-size: 16px; }
+.docs-nota { font-size: 13px; color: var(--suave); }
+.docs ul { display: grid; gap: 8px; }
+.doc {
+  display: grid; gap: 2px; width: 100%; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--linha); border-radius: 8px; background: var(--papel); font-size: 13px; color: var(--suave);
+}
+.doc strong { font-size: 15px; color: var(--texto); }
+.doc:hover { background: var(--fundo); border-color: var(--verde); }
+.doc-pag { color: var(--verde-escuro); font-weight: 600; }
+
+/* Leitor: gaveta à direita no computador, tela cheia no celular. */
+dialog#leitor {
+  margin: 0 0 0 auto; padding: 0; border: 0;
+  width: min(600px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+  background: #e2e8f0; color: var(--texto);
+  box-shadow: -12px 0 40px rgba(15, 23, 42, .25);
+}
+dialog#leitor[open] { display: flex; flex-direction: column; }
+dialog#leitor::backdrop { background: rgba(15, 23, 42, .45); }
+.leitor-topo, .leitor-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; background: var(--papel); border-bottom: 1px solid var(--linha);
+}
+.leitor-rotulo { font-size: 12px; color: var(--suave); }
+.leitor-topo h2 { font-size: 18px; line-height: 1.2; }
+.leitor-topo button, .leitor-nav button {
+  min-height: 38px; padding: 0 14px; border: 1px solid var(--linha-forte); border-radius: 8px; background: var(--papel); font-size: 14px;
+}
+.leitor-topo button:hover, .leitor-nav button:hover:not(:disabled) { background: var(--fundo); }
+.leitor-nav button:disabled { opacity: .45; cursor: default; }
+.leitor-nav p { font-size: 14px; font-weight: 600; }
+.leitor-aviso { padding: 8px 16px; background: #fef9c3; border-bottom: 1px solid #fde68a; font-size: 13px; color: #713f12; }
+.folha {
+  flex: 1; min-height: 0; overflow-y: auto; margin: 16px; padding: 28px 28px 20px;
+  background: #fff; border: 1px solid var(--linha-forte); border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+  font-family: Georgia, "Times New Roman", serif; font-size: 16px; line-height: 1.65;
+}
+.folha-doc { font: 600 11px/1.3 "Segoe UI", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); padding-bottom: 10px; border-bottom: 1px solid var(--linha); }
+.folha h3 { margin-top: 18px; font-size: 21px; line-height: 1.25; }
+.folha h4 { margin-top: 18px; font: 700 13px/1.3 "Segoe UI", system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--verde-escuro); }
+.folha > p:not([class]), .folha ul { margin-top: 10px; }
+.folha ul { display: grid; gap: 10px; }
+.folha li { padding-left: 14px; border-left: 2px solid var(--linha); }
+.folha mark { background: var(--marca); padding: 2px 3px; }
+.folha-pe { margin-top: 26px; padding-top: 10px; border-top: 1px solid var(--linha); text-align: center; font: 400 12px/1.3 "Segoe UI", system-ui, sans-serif; color: var(--suave); }
+
+@media (max-width: 900px) {
+  .grade { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .dbar { padding: 6px 10px; font-size: 12px; }
+  .dbar button { min-height: 28px; padding: 0 8px; }
+  .pagina { padding: 18px 12px 28px; gap: 14px; }
+  .topo h1 { font-size: 22px; }
+  .topo p { font-size: 14px; }
+  .aviso { font-size: 13px; padding: 9px 12px; }
+  .chat { height: clamp(440px, 78dvh, 640px); }
+  .lista { padding: 12px; }
+  .balao, .fontes { max-width: 96%; }
+  /* Conversa vazia: a caixa encolhe para as sugestões e o campo aparecerem logo. */
+  .chat:has(.vazio) { height: auto; }
+  /* Com conversa, as sugestões viram uma faixa que rola de lado, para sobrar espaço. */
+  .chat:not(:has(.vazio)) .sugestoes ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .sugestoes button { white-space: normal; text-align: left; padding: 6px 12px; }
+  .chat:not(:has(.vazio)) .sugestoes button { white-space: nowrap; }
+  .envio { padding: 10px; }
+  .envio button { padding: 0 12px; }
+  dialog#leitor { width: 100vw; }
+  .folha { margin: 10px; padding: 20px 18px 16px; font-size: 15px; }
+  .leitor-topo, .leitor-nav { padding: 8px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg[data-estado="escrevendo"] .balao::after { animation: none; }
+}

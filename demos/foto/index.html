@@ -93,8 +93,10 @@
             <img class="stage__demo" id="sample" alt="Foto de exemplo: pessoa desenhada, sem rosto real" hidden>
             <canvas id="shot" width="1280" height="960" hidden></canvas>
             <div class="props" id="props" hidden></div>
+            <canvas id="fx" width="1280" height="960" hidden aria-hidden="true"></canvas>
             <img id="frame" alt="">
             <div class="stage__msg" id="stage-starting" hidden><span class="spinner"></span><span data-t="cam.starting"></span></div>
+            <div class="stage__msg stage__msg--fx" id="fx-msg" hidden role="status"></div>
             <div class="stage__msg" id="stage-nocam" hidden data-icon="camera-off" data-size="96"></div>
             <div class="count" id="count" hidden aria-hidden="true">
                 <svg class="count__ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/></svg>
@@ -105,6 +107,10 @@
             <p class="snap" id="snap" aria-hidden="true" hidden></p>
             <span class="stage__sweep" aria-hidden="true"></span>
             <p class="stamp" id="stamp" hidden data-icon="check"><span data-t="sent.title"></span></p>
+        </div>
+        <div class="tray tray--fx" id="tray-fx" hidden>
+            <p class="tray__hint">Escolha um filtro. Ele acompanha o seu rosto e entra na foto.</p>
+            <div class="tray__props" id="tray-filtros" role="group" aria-label="Filtros de rosto"></div>
         </div>
         <div class="tray" id="tray" hidden>
             <p class="tray__hint">Toque num adereço para pôr na foto e arraste para ajustar.</p>
@@ -130,8 +136,9 @@
                     <label class="mode"><input type="radio" name="mode" value="foto" checked><span>Foto com moldura</span></label>
                     <label class="mode"><input type="radio" name="mode" value="gif"><span>GIF de 4 fotos</span></label>
                     <label class="mode"><input type="radio" name="mode" value="tirinha"><span>Tirinha de 3 fotos</span></label>
+                    <label class="mode"><input type="radio" name="mode" value="filtros"><span>Filtros de rosto</span></label>
                     <label class="mode"><input type="radio" name="mode" value="aderecos"><span>Adereços</span></label>
-                    <label class="mode mode--wide"><input type="radio" name="mode" value="secreta"><span>Moldura secreta</span></label>
+                    <label class="mode"><input type="radio" name="mode" value="secreta"><span>Moldura secreta</span></label>
                 </div>
                 <p class="modes__about" id="mode-about"></p>
             </fieldset>
@@ -194,6 +201,7 @@
 <script src="js/demo.js"></script>
 <script src="js/compor.js"></script>
 <script src="js/attract.js"></script>
+<script src="js/filtros.js"></script>
 <script src="js/cabine.js"></script>
 </body>
 </html>

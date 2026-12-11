@@ -1,6 +1,7 @@
 // Start screen background. It is alive on its own and answers to touch:
 // arena    -> a halftone dot field; dots swell under the finger and a tap sends a ring through them
 // canhamo  -> a field of stalks in a light breeze; they lean away from the finger and a tap is a gust
+// vertice  -> heartbeat traces crossing the screen; they beat harder under the finger and a tap is a strong beat
 // It only draws. Every tap still reaches the page, so the start button is never delayed.
 const Attract = (() => {
   let paused = false;
@@ -35,6 +36,8 @@ const Attract = (() => {
           items.push({ x, y, ramp, grow: 0 });
         }
       }
+    } else if (theme === 'vertice') {
+      for (let i = 0; i < 5; i += 1) items.push({ y: h * (0.2 + 0.15 * i), phase: rand(), speed: 0.1 + rand() * 0.06, force: 0 });
     } else {
       const gap = 30;
       for (let x = -10; x < w + 20; x += gap) {
@@ -140,9 +143,37 @@ const Attract = (() => {
     }
   }
 
+  // One heartbeat, 0..1 along the cycle: small bump, sharp spike down and up, slow bump.
+  function beat(p) {
+    const bump = (c, wd, a) => a * Math.exp(-((p - c) * (p - c)) / (wd * wd));
+    return bump(0.18, 0.035, 0.16) - bump(0.31, 0.012, 0.22) + bump(0.345, 0.014, 1) - bump(0.38, 0.014, 0.3) + bump(0.58, 0.06, 0.26);
+  }
+  function pulse(now) {
+    const t = calm ? 0 : now / 1000;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (const line of items) {
+      const near = Math.max(0, 1 - Math.abs(line.y - pointer.y) / 160) * (pointer.x > -999 ? 1 : 0);
+      line.force += (near + ringAt(w * 0.7, line.y, now) - line.force) * 0.1;
+      const amp = h * 0.07 * (1 + line.force * 1.6);
+      ctx.strokeStyle = line.force > 0.12 ? '#ff5a68' : '#2f4a80';
+      ctx.lineWidth = 2 + line.force * 1.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 4) {
+        // Fainter behind the text on the left, full on the right.
+        const ramp = Math.max(0.12, Math.min(1, (x / w) * 1.5 - 0.25));
+        const p = ((x / 420 - t * line.speed * 2.2 + line.phase) % 1 + 1) % 1;
+        const y = line.y - beat(p) * amp * ramp;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.globalAlpha = 0.5 + line.force * 0.5;
+      ctx.stroke();
+    }
+  }
+
   function frame(now) {
     ctx.clearRect(0, 0, w, h);
-    (theme === 'arena' ? dots : stalks)(now);
+    (theme === 'arena' ? dots : theme === 'vertice' ? pulse : stalks)(now);
     ctx.globalAlpha = 1;
     while (rings.length && now - rings[0].t > 1500) rings.shift();
     running = !calm && !document.hidden && !paused;

@@ -6,6 +6,21 @@ const Demo = (() => {
   const KEY = 'cabineDemo.';
 
   const THEMES = {
+    vertice: {
+      event: 'Congresso Vértice de Cardiologia 2027',
+      short: 'Congresso Vértice 2027',
+      slug: 'congresso-vertice-2027',
+      frame: 'frames/vertice.svg',
+      secret: 'frames/vertice-secret.svg',
+      copy: {
+        'attract.title': 'Leve a sua foto do congresso',
+        'attract.lead': 'Uma foto com a moldura do Congresso Vértice, pronta em menos de um minuto. Experimente os filtros de rosto.',
+        'cam.title': 'Fique dentro da moldura',
+        'review.title': 'Gostou da foto?',
+        'wall.title': 'Quem passou pelo estande',
+        'snap.word': '',
+      },
+    },
     arena: {
       event: 'Arena Pop 2027',
       short: 'Arena Pop 2027',
@@ -157,9 +172,9 @@ const Demo = (() => {
     remove(name) { try { sessionStorage.removeItem(KEY + name); } catch { /* ignore */ } },
   };
 
-  // Theme: ?tema=canhamo wins, then the last choice, then arena.
+  // Theme: ?tema=canhamo wins, then the last choice, then the congress theme.
   const asked = new URLSearchParams(location.search).get('tema');
-  let themeName = THEMES[asked] ? asked : (THEMES[local.get('theme')] ? local.get('theme') : 'arena');
+  let themeName = THEMES[asked] ? asked : (THEMES[local.get('theme')] ? local.get('theme') : 'vertice');
   if (THEMES[asked]) local.set('theme', asked);
   const theme = THEMES[themeName];
   document.body.dataset.theme = themeName;

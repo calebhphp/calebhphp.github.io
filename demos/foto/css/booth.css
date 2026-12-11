@@ -570,3 +570,51 @@ dialog.idle .panel__actions { grid-template-columns: 1fr 1fr; }
 [data-still] *, [data-still] *::before, [data-still] *::after { animation: none !important; transition: none !important; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+
+/* Tema Vértice (congresso de cardiologia): mesmas regras do tema sóbrio, com a paleta azul-marinho e vermelho. */
+[data-theme="vertice"] {
+  --bg: #0b1426;
+  --surface: #13233f;
+  --ink: #f2f5fb;
+  --muted: #a9b6cc;
+  --line: #3a5182;
+  --accent: #e63946;
+  --on-accent: #ffffff;
+  --accent-soft: #1b2d50;
+  --ok: #9fd8a6;
+  --warn: #f0c36a;
+  --bad: #ffb0a3;
+  --stage: #070d1a;
+  --radius: 14px;
+  --edge: 1.5px;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-body: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --display-weight: 800;
+  --display-case: none;
+  --display-track: -.02em;
+  --display-leading: 1.06;
+  --lift: none;
+  --confetti: #e63946, #f2f5fb, #4c8dff, #ff8a95;
+  font-variant-numeric: lining-nums;
+}
+[data-theme="vertice"] .btn { border-radius: 999px; }
+[data-theme="vertice"] .bar { border-bottom-width: 1px; }
+[data-theme="vertice"] .bar__event { font-style: italic; font-size: 1.35rem; }
+[data-theme="vertice"] .attract__event { font-family: var(--font-body); font-size: .8rem; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--accent); }
+[data-theme="vertice"] .attract__event::before { content: ""; width: 56px; height: 1px; background: var(--accent); }
+[data-theme="vertice"] .attract h1 { font-size: clamp(3.2rem, 6.4vw, 4.9rem); max-width: 10ch; }
+[data-theme="vertice"] .attract h1::first-line { font-style: italic; }
+[data-theme="vertice"] .reel { -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+[data-theme="vertice"] .print { box-shadow: 0 24px 40px -24px #000; }
+[data-theme="vertice"] .field { border-color: var(--line); }
+[data-theme="vertice"] .stage { box-shadow: 0 30px 50px -30px #000; }
+[data-theme="vertice"] .count span { font-style: italic; translate: -.04em -.04em; }
+[data-theme="vertice"] .wall__head h1 { font-style: italic; }
+[data-theme="vertice"] .wall__event { font-family: var(--font-body); font-size: .95rem; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--accent); }
+[data-theme="vertice"] .wall__event::before { height: 1px; width: 56px; }
+[data-theme="vertice"] .wall__cta { border-radius: 999px; }
+[data-theme="vertice"] .wall__grid figure { box-shadow: 0 0 0 1px var(--accent), 0 30px 40px -30px #000; }
+[data-theme="vertice"] .wall__grid figure.is-new::after { border-radius: 999px; }
+[data-theme="vertice"] .tabs__item { border-radius: 999px; }
+[data-theme="vertice"] .toast { border-radius: 999px; }

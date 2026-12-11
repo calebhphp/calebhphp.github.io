@@ -11,7 +11,7 @@
 
   const FILTERS = ['all', 'pending', 'approved', 'rejected'];
   const STATUS_ICON = { all: 'wall', pending: 'clock', approved: 'check', rejected: 'x' };
-  const KIND = { foto: 'Foto', gif: 'GIF', tirinha: 'Tirinha', aderecos: 'Adereços', secreta: 'Moldura secreta' };
+  const KIND = { foto: 'Foto', gif: 'GIF', tirinha: 'Tirinha', aderecos: 'Adereços', filtros: 'Filtro de rosto', secreta: 'Moldura secreta' };
   let filter = 'all';
 
   function gate() {
