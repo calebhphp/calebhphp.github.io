@@ -155,9 +155,9 @@
       var grupo = $('colunas');
       for (var i = 0; i < 12; i++) {
         var ang = (i / 12) * Math.PI * 2;
-        var x = Math.sin(ang) * 13;
-        var z = Math.cos(ang) * 13;
-        var h = 3 + (i % 3);
+        var x = Math.sin(ang) * 6.9;
+        var z = Math.cos(ang) * 6.9;
+        var h = 2.2 + (i % 3) * 0.6;
         var cor = i % 2 ? '#e63946' : '#4c8dff';
         var coluna = criar('a-entity', {position: x + ' 0 ' + z, rotation: '0 ' + (ang * 180 / Math.PI + 180) + ' 0'}, grupo);
         criar('a-box', {position: '0 ' + (h / 2) + ' 0', width: 0.5, depth: 0.5, height: h, color: '#1b2f57', material: 'roughness: 0.3; metalness: 0.7'}, coluna);

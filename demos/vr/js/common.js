@@ -273,124 +273,138 @@
     return texBrilho;
   }
 
-  /* Desenhos das superfícies. Cada um devolve o canvas de cor e, se houver, o das linhas que brilham. */
-  var DESENHOS = {
-    grade: function () {
-      var c = novoCanvas(256, 256);
-      var g = c.getContext('2d');
-      g.fillStyle = '#101d3a';
-      g.fillRect(0, 0, 256, 256);
-      var l = novoCanvas(256, 256);
-      var gl = l.getContext('2d');
-      gl.fillStyle = '#000000';
-      gl.fillRect(0, 0, 256, 256);
-      [[14, 'rgba(76,141,255,0.16)'], [5, 'rgba(110,165,255,0.5)'], [1.5, '#cfe0ff']].forEach(function (p) {
-        gl.strokeStyle = p[1];
-        gl.lineWidth = p[0];
-        gl.strokeRect(0, 0, 256, 256);
-      });
-      g.drawImage(l, 0, 0);
-      return {cor: c, luz: l};
-    },
-    concreto: function () {
-      var c = novoCanvas(512, 512);
-      var g = c.getContext('2d');
-      var r = sorteio(11);
-      g.fillStyle = '#4a5368';
-      g.fillRect(0, 0, 512, 512);
-      for (var i = 0; i < 60; i++) {
-        g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.014)' : 'rgba(0,0,0,0.02)';
-        g.beginPath();
-        g.ellipse(r() * 512, r() * 512, 30 + r() * 90, 20 + r() * 60, r() * 3, 0, Math.PI * 2);
-        g.fill();
-      }
-      for (var k = 0; k < 5000; k++) {
-        g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)';
-        g.fillRect(r() * 512, r() * 512, 1.5, 1.5);
-      }
-      g.strokeStyle = 'rgba(0,0,0,0.28)';
-      g.lineWidth = 3;
-      g.strokeRect(0, 0, 512, 512);
-      return {cor: c};
-    },
-    madeira: function () {
-      var c = novoCanvas(512, 512);
-      var g = c.getContext('2d');
-      var r = sorteio(23);
-      var tons = ['#b58a5c', '#a87d51', '#bd9467', '#9f7448', '#b08357', '#c09a6e'];
-      for (var f = 0; f < 8; f++) {
-        var y = f * 64;
-        var corte = Math.floor(r() * 512);
-        [[0, corte], [corte, 512]].forEach(function (t) {
-          g.fillStyle = tons[Math.floor(r() * tons.length)];
-          g.fillRect(t[0], y, t[1] - t[0], 64);
-          for (var v = 0; v < 26; v++) {
-            g.strokeStyle = r() < 0.5 ? 'rgba(70,40,15,0.10)' : 'rgba(255,230,190,0.07)';
-            g.lineWidth = 0.6 + r() * 1.2;
-            var yy = y + r() * 64;
-            g.beginPath();
-            g.moveTo(t[0], yy);
-            g.bezierCurveTo(t[0] + (t[1] - t[0]) * 0.3, yy + (r() - 0.5) * 6, t[0] + (t[1] - t[0]) * 0.7, yy + (r() - 0.5) * 6, t[1], yy);
-            g.stroke();
-          }
-        });
-        g.fillStyle = 'rgba(40,22,8,0.45)';
-        g.fillRect(0, y, 512, 1.5);
-        g.fillRect(corte, y, 1.5, 64);
-      }
-      return {cor: c};
-    },
-    carpete: function () {
-      var c = novoCanvas(256, 256);
-      var g = c.getContext('2d');
-      var r = sorteio(31);
-      g.fillStyle = '#8a2d3a';
-      g.fillRect(0, 0, 256, 256);
-      for (var k = 0; k < 9000; k++) {
-        g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.10)';
-        g.fillRect(r() * 256, r() * 256, 1.2, 1.2);
-      }
-      return {cor: c};
-    },
-    /* Parede: mais escura junto ao teto e ao rodapé, como numa sala de verdade. */
-    parede: function () {
-      var c = novoCanvas(8, 256);
-      var g = c.getContext('2d');
-      var grad = g.createLinearGradient(0, 0, 0, 256);
-      grad.addColorStop(0, '#b9b3a6');
-      grad.addColorStop(0.12, '#ebe6dc');
-      grad.addColorStop(0.75, '#e6e0d5');
-      grad.addColorStop(1, '#a89f8f');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 8, 256);
-      return {cor: c};
+  /* Material com textura fotografada (cor, relevo e rugosidade), da pasta texturas/. */
+  function materialReal(nome, repetir, cor, rugosidade, metal, soRelevo) {
+    var carregador = new THREE.TextureLoader();
+    function tex(sufixo, srgb) {
+      var t = carregador.load('texturas/' + nome + '-' + sufixo + '.jpg');
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repetir.x, repetir.y);
+      t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      return t;
     }
-  };
+    return new THREE.MeshStandardMaterial({
+      color: cor, map: soRelevo ? null : tex('cor', true), normalMap: tex('normal'), roughnessMap: tex('rugosidade'),
+      roughness: rugosidade, metalness: metal
+    });
+  }
 
-  /* Chão ou parede com textura desenhada: plano ou círculo. */
+  /* Lê um arquivo .hdr (Radiance RGBE) e devolve uma textura de ambiente. */
+  function texturaHDR(buffer) {
+    var d = new Uint8Array(buffer), p = 0, w = 0, h = 0, m, x, c, n, v;
+    function linha() {
+      var t = '';
+      while (p < d.length) { c = d[p++]; if (c === 10) break; t += String.fromCharCode(c); }
+      return t;
+    }
+    if (!/^#\?(RADIANCE|RGBE)/.test(linha())) throw new Error('hdr');
+    while (p < d.length) {
+      m = linha().match(/^-Y (\d+) \+X (\d+)/);
+      if (m) { h = +m[1]; w = +m[2]; break; }
+    }
+    if (!w) throw new Error('hdr');
+    var saida = new Uint16Array(w * h * 4), faixa = new Uint8Array(w * 4), meio = THREE.DataUtils.toHalfFloat;
+    var um = meio(1);
+    for (var y = 0; y < h; y++) {
+      if (d[p] !== 2 || d[p + 1] !== 2) throw new Error('hdr');
+      p += 4;
+      for (c = 0; c < 4; c++) {
+        x = 0;
+        while (x < w) {
+          n = d[p++];
+          if (n > 128) { n -= 128; v = d[p++]; while (n--) faixa[c * w + x++] = v; }
+          else { while (n--) faixa[c * w + x++] = d[p++]; }
+        }
+      }
+      for (x = 0; x < w; x++) {
+        var e = faixa[3 * w + x];
+        var f = e ? Math.pow(2, e - 136) : 0;
+        var o = (y * w + x) * 4;
+        saida[o] = meio(Math.min(faixa[x] * f, 60000));
+        saida[o + 1] = meio(Math.min(faixa[w + x] * f, 60000));
+        saida[o + 2] = meio(Math.min(faixa[2 * w + x] * f, 60000));
+        saida[o + 3] = um;
+      }
+    }
+    var t = new THREE.DataTexture(saida, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
+    t.mapping = THREE.EquirectangularReflectionMapping;
+    t.colorSpace = THREE.LinearSRGBColorSpace;
+    t.minFilter = t.magFilter = THREE.LinearFilter;
+    t.flipY = true;
+    t.needsUpdate = true;
+    return t;
+  }
+
+  /* Foto 360° como fundo, com a metade de baixo assentada no chão (os objetos pisam na foto). */
+  function fundoComChao(textura, altura, raio) {
+    var geo = new THREE.SphereGeometry(raio, 96, 48);
+    geo.scale(1, 1, -1);
+    var pos = geo.getAttribute('position'), v = new THREE.Vector3(), y1 = -altura * 1.5;
+    for (var i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      if (v.y < 0) {
+        v.multiplyScalar(v.y < y1 ? -altura / v.y : 1 - (v.y * v.y) / (3 * y1 * y1));
+        pos.setXYZ(i, v.x, v.y, v.z);
+      }
+    }
+    var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map: textura, fog: false, depthWrite: false, toneMapped: false}));
+    m.position.y = altura;
+    m.renderOrder = -1;
+    m.raycast = function () {};
+    return m;
+  }
+
+  /* Chão ou parede com textura fotografada: plano ou círculo. */
   AFRAME.registerComponent('superficie', {
     schema: {
       forma: {default: 'plano'},
       largura: {default: 1},
       altura: {default: 1},
       raio: {default: 1},
-      tipo: {default: 'concreto'},
       repetir: {type: 'vec2', default: {x: 1, y: 1}},
       rugosidade: {default: 0.8},
       metal: {default: 0},
-      brilho: {default: 1}
+      mapa: {type: 'string'},
+      soRelevo: {default: false},
+      cor: {type: 'color', default: '#ffffff'}
     },
     init: function () {
       var d = this.data;
-      var des = DESENHOS[d.tipo]();
-      var mat = new THREE.MeshStandardMaterial({map: texturaDe(des.cor, d.repetir), roughness: d.rugosidade, metalness: d.metal});
-      if (des.luz) {
-        mat.emissive = new THREE.Color('#ffffff');
-        mat.emissiveMap = texturaDe(des.luz, d.repetir);
-        mat.emissiveIntensity = d.brilho;
-      }
+      var mat = materialReal(d.mapa, d.repetir, d.cor, d.rugosidade, d.metal, d.soRelevo);
       var geo = d.forma === 'circulo' ? new THREE.CircleGeometry(d.raio, 64) : new THREE.PlaneGeometry(d.largura, d.altura);
       this.el.setObject3D('mesh', new THREE.Mesh(geo, mat));
+    }
+  });
+
+  /* Aplica uma textura fotografada numa forma do A-Frame (caixa, cilindro). */
+  AFRAME.registerComponent('textura', {
+    dependencies: ['geometry', 'material'],
+    schema: {
+      mapa: {type: 'string'},
+      repetir: {type: 'vec2', default: {x: 1, y: 1}},
+      cor: {type: 'color', default: '#ffffff'},
+      rugosidade: {default: 1},
+      metal: {default: 0},
+      soRelevo: {default: false}
+    },
+    init: function () {
+      var d = this.data;
+      var malha = this.el.getObject3D('mesh');
+      if (malha) malha.material = materialReal(d.mapa, d.repetir, d.cor, d.rugosidade, d.metal, d.soRelevo);
+    }
+  });
+
+  /* Chão invisível que só mostra a sombra dos objetos sobre a foto do ambiente. */
+  AFRAME.registerComponent('chao-sombra', {
+    schema: {raio: {default: 12}, forca: {default: 0.38}},
+    init: function () {
+      var m = new THREE.Mesh(new THREE.CircleGeometry(this.data.raio, 48), new THREE.ShadowMaterial({opacity: this.data.forca}));
+      m.rotation.x = -Math.PI / 2;
+      m.receiveShadow = true;
+      m.userData.sombraFixa = true;
+      m.raycast = function () {};
+      this.el.setObject3D('mesh', m);
     }
   });
 
@@ -448,6 +462,11 @@
   AFRAME.registerComponent('visual', {
     schema: {
       ceu: {default: 'noite'},
+      hdr: {default: ''},
+      fundo: {default: ''},
+      alturaFoto: {default: 1.6},
+      giro: {default: 0},
+      brilhoFundo: {default: 1},
       reflexo: {default: 1},
       exposicao: {default: 1},
       particulas: {default: 0},
@@ -497,13 +516,51 @@
       pmrem.dispose();
       descartar.forEach(function (o) { o.dispose(); });
 
+      var ceu = null;
       if (cfg.visivel) {
-        var ceu = new THREE.Mesh(
+        ceu = new THREE.Mesh(
           new THREE.SphereGeometry(120, 48, 24),
           new THREE.MeshBasicMaterial({map: texturaDe(canvasCeu(cfg, cfg.estrelas)), side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false})
         );
         ceu.renderOrder = -1;
         cena.add(ceu);
+      }
+
+      /* Ambiente fotografado: a luz vem do .hdr e o fundo, da foto 360°. O céu desenhado acima fica só enquanto carrega. */
+      var giro = THREE.MathUtils.degToRad(d.giro);
+      if (d.hdr) {
+        fetch(d.hdr).then(function (r) {
+          if (!r.ok) throw new Error('hdr');
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          var bruta = texturaHDR(buf);
+          var gerador = new THREE.PMREMGenerator(renderer);
+          var antigo = cena.environment;
+          cena.environment = gerador.fromEquirectangular(bruta).texture;
+          cena.environmentRotation.y = giro;
+          gerador.dispose();
+          if (antigo) antigo.dispose();
+          if (d.fundo === 'borrado') {
+            cena.background = bruta;
+            cena.backgroundBlurriness = 0.55;
+            cena.backgroundIntensity = d.brilhoFundo;
+            cena.backgroundRotation.y = giro;
+            if (ceu) cena.remove(ceu);
+          } else {
+            bruta.dispose();
+          }
+        }).catch(function () { /* sem o arquivo, segue com o ambiente desenhado */ });
+      }
+      if (d.fundo && d.fundo !== 'borrado') {
+        new THREE.TextureLoader().load(d.fundo, function (foto) {
+          foto.colorSpace = THREE.SRGBColorSpace;
+          foto.anisotropy = 8;
+          var fundo = fundoComChao(foto, d.alturaFoto, 60);
+          fundo.rotation.y = giro;
+          fundo.material.color.setScalar(d.brilhoFundo);
+          cena.add(fundo);
+          if (ceu) cena.remove(ceu);
+        });
       }
 
       if (d.particulas > 0) {
@@ -534,6 +591,10 @@
       this.el.object3D.traverse(function (o) {
         if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
         var m = o.material;
+        if (o.userData.sombraFixa) {
+          if (!m.userData.comSombra) { m.userData.comSombra = true; m.needsUpdate = true; }
+          return;
+        }
         if (m.isMeshBasicMaterial && m.toneMapped) {
           m.toneMapped = false;
           m.needsUpdate = true;

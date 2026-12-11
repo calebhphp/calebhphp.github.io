@@ -188,9 +188,7 @@
       var lista = $('lista-itens');
       ITENS.forEach(function (it, i) {
         var base = criar('a-entity', {position: it.pos[0] + ' 0 ' + it.pos[1]}, raiz);
-        criar('a-cylinder', {radius: 0.42, height: ALTURA_TOPO, position: '0 ' + ALTURA_TOPO / 2 + ' 0', 'segments-radial': 48, color: '#eef1f6', material: 'roughness: 0.35; metalness: 0.05'}, base);
-        criar('a-cylinder', {radius: 0.5, height: 0.06, position: '0 0.03 0', 'segments-radial': 48, color: '#3b3a3f', material: 'roughness: 0.4; metalness: 0.4'}, base);
-        criar('a-cylinder', {radius: 0.4, height: 0.012, position: '0 ' + (ALTURA_TOPO + 0.004) + ' 0', 'segments-radial': 48, color: '#1c2333', material: 'roughness: 0.15; metalness: 0.6'}, base);
+        criar('a-entity', {modelo: 'src: modelos/pedestal.glb; tamanho: ' + ALTURA_TOPO}, base);
         var halo = criar('a-entity', {position: '0 ' + (ALTURA_TOPO + 0.12) + ' 0', brilho: 'cor: #4c8dff; tamanho: 1.7; forca: 0.28'}, base);
         var anel = criar('a-torus', {
           radius: 0.42, 'radius-tubular': 0.018, rotation: '90 0 0', position: '0 ' + ALTURA_TOPO + ' 0',

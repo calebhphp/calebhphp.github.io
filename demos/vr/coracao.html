@@ -151,7 +151,7 @@
 
 <a-scene
   coracao-interativo
-  visual="ceu: estudio; reflexo: 1.1; particulas: 140; corParticulas: #ff9aa5; centro: 0 1.6 -2.4; alcance: 3 1.6 2"
+  visual="ceu: estudio; hdr: ambientes/studio_small_08.hdr; fundo: borrado; brilhoFundo: 0.16; reflexo: 0.75; particulas: 90; corParticulas: #ff9aa5; centro: 0 1.6 -2.4; alcance: 3 1.6 2"
   shadow="type: pcfsoft"
   renderer="antialias: true"
   vr-mode-ui="enabled: false"
@@ -159,10 +159,9 @@
   device-orientation-permission-ui="enabled: false"
   cursor="rayOrigin: mouse"
   raycaster="objects: .clickable; far: 20"
-  background="color: #0d1830"
-  fog="type: exponential; color: #0d1830; density: 0.07">
+  background="color: #0d1830">
 
-  <a-entity light="type: ambient; color: #c9d3ea; intensity: 0.35"></a-entity>
+  <a-entity light="type: ambient; color: #c9d3ea; intensity: 0.1"></a-entity>
   <a-entity light="type: directional; color: #ffffff; intensity: 2.2" position="1.5 3 3"></a-entity>
   <a-entity light="type: directional; color: #8fb6ff; intensity: 1.4" position="-3 1 -1"></a-entity>
   <a-entity light="type: directional; color: #ffffff; intensity: 0.9; target: #pivo; castShadow: true; shadowMapWidth: 1024; shadowMapHeight: 1024; shadowBias: -0.0004; shadowRadius: 6; shadowCameraNear: 0.5; shadowCameraFar: 12; shadowCameraLeft: -2; shadowCameraRight: 2; shadowCameraTop: 2; shadowCameraBottom: -2" position="0.3 6 -1.9"></a-entity>
@@ -171,7 +170,6 @@
   <a-cylinder radius="1.1" height="0.08" position="0 0.04 -2.2" segments-radial="64" color="#223a66" material="roughness: 0.18; metalness: 0.55"></a-cylinder>
   <a-entity id="aura" position="0 1.5 -2.75" brilho="cor: #ff3b52; tamanho: 3.2; forca: 0.3"></a-entity>
   <a-ring radius-inner="1.05" radius-outer="1.12" rotation="-90 0 0" position="0 0.085 -2.2" segments-theta="64" color="#ff4d5e" material="shader: flat"></a-ring>
-  <a-entity rotation="-90 0 0" superficie="forma: circulo; raio: 20; tipo: grade; repetir: 20 20; rugosidade: 0.35; metal: 0.5; brilho: 0.35"></a-entity>
 
   <!-- Coração: pivô (giro) > zoom > modelo -->
   <a-entity id="pivo" position="0 1.5 -2.2">

@@ -15,3 +15,12 @@ CC0 (dominio publico):
 planta-a.glb      Houseplant, por Quaternius                https://poly.pizza/m/bfLOqIV5uP
 coracao.glb       Human Heart 3d Model, por Sourav Pan (Biology Notes Online), NIH 3D 3DPX-022787
                   https://3d.nih.gov/entries/3DPX-022787  Malha reduzida de 150 mil para 49 mil triangulos.
+totem.glb         Voting machine, por jeremy (CC-BY)         https://poly.pizza/m/aT0tlNvHr4f
+tv.glb            Flat Screen TV, por Alex Safayan (CC-BY)   https://poly.pizza/m/cQ6pt8VHR7G
+pedestal.glb      Pedestal, por Quaternius (CC0)             https://poly.pizza/m/wUeoDKnFBF
+
+Pastas ambientes/ e texturas/: Poly Haven (https://polyhaven.com), CC0.
+Ambientes 360: events_hall_interior, sculpture_exhibition, studio_small_08, rogland_clear_night
+  (.hdr de 1k para a luz; .jpg reduzido para 4096x2048 para o fundo).
+Texturas: herringbone_parquet, wood_floor, metal_plate_02, marble_01, beige_wall_001, dirty_carpet
+  (1k, recomprimidas; rugosidade em 512).

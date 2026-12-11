@@ -143,7 +143,7 @@
 
 <a-scene
   jogo-reflexo
-  visual="ceu: noite; particulas: 320; centro: 0 3 0; alcance: 14 3 14"
+  visual="ceu: noite; hdr: ambientes/rogland_clear_night.hdr; fundo: ambientes/rogland_clear_night.jpg; reflexo: 2.5; brilhoFundo: 1.25; particulas: 200; centro: 0 3 0; alcance: 9 3 9"
   shadow="type: pcfsoft"
   renderer="antialias: true"
   vr-mode-ui="enabled: false"
@@ -151,8 +151,7 @@
   device-orientation-permission-ui="deviceMotionMessage: Para olhar em volta movendo o celular, permita o acesso aos sensores de movimento.; allowButtonText: Permitir; denyButtonText: Agora não; cancelButtonText: Cancelar; httpsMessage: Abra esta página em HTTPS para usar os sensores de movimento."
   cursor="rayOrigin: mouse"
   raycaster="objects: .clickable; far: 60"
-  background="color: #0b1426"
-  fog="type: exponential; color: #0b1426; density: 0.03">
+  background="color: #0b1426">
 
   <a-entity light="type: ambient; color: #c4d0ee; intensity: 0.45"></a-entity>
   <a-entity light="type: directional; color: #ffffff; intensity: 1.9; castShadow: true; shadowMapWidth: 2048; shadowMapHeight: 2048; shadowBias: -0.0004; shadowRadius: 3; shadowCameraNear: 0.5; shadowCameraFar: 40; shadowCameraLeft: -15; shadowCameraRight: 15; shadowCameraTop: 15; shadowCameraBottom: -15" position="4 10 5"></a-entity>
@@ -160,10 +159,11 @@
   <a-entity light="type: point; color: #4c8dff; intensity: 14; distance: 22" position="0 5 6"></a-entity>
 
   <!-- Arena -->
-  <a-entity rotation="-90 0 0" superficie="forma: circulo; raio: 30; tipo: grade; repetir: 30 30; rugosidade: 0.3; metal: 0.6; brilho: 0.9"></a-entity>
-  <a-ring radius-inner="2.2" radius-outer="2.3" segments-theta="72" rotation="-90 0 0" position="0 0.01 0" color="#e63946" material="shader: flat"></a-ring>
-  <a-ring radius-inner="5.8" radius-outer="5.9" rotation="-90 0 0" position="0 0.01 0" color="#2a3f66" material="shader: flat"></a-ring>
-  <a-ring radius-inner="9.8" radius-outer="9.9" rotation="-90 0 0" position="0 0.01 0" color="#1f3052" material="shader: flat"></a-ring>
+  <a-entity rotation="-90 0 0" position="0 0.02 0" superficie="forma: circulo; raio: 7.6; mapa: metal_plate_02; repetir: 7 7; rugosidade: 0.85; metal: 0.75; cor: #9aa6bd"></a-entity>
+  <a-cylinder position="0 -0.14 0" radius="7.62" height="0.3" segments-radial="64" color="#1a2338" material="roughness: 0.5; metalness: 0.6"></a-cylinder>
+  <a-torus position="0 0.03 0" rotation="90 0 0" radius="7.55" radius-tubular="0.035" segments-tubular="96" color="#4c8dff" material="shader: flat"></a-torus>
+  <a-ring radius-inner="2.2" radius-outer="2.3" segments-theta="72" rotation="-90 0 0" position="0 0.035 0" color="#e63946" material="shader: flat"></a-ring>
+  <a-ring radius-inner="5.8" radius-outer="5.9" rotation="-90 0 0" position="0 0.035 0" color="#2a3f66" material="shader: flat"></a-ring>
   <a-entity id="colunas"></a-entity>
 
   <!-- Placar no espaço (visível também no óculos) -->
