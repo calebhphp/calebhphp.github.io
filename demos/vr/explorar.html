@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sala de exposição para explorar | Demos de VR para estande</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1426">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/demo.css">
+<style>
+  .roteiro {
+    top: calc(var(--barra) + 12px);
+    left: 12px;
+    width: 230px;
+    padding: 12px;
+  }
+  .roteiro h1 { font-size: 15px; margin: 0 0 4px; }
+  .progresso { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--suave); }
+  .progresso b { color: var(--texto); }
+  .trilho { flex: 1; height: 6px; border-radius: 99px; background: var(--fundo-2); overflow: hidden; }
+  #barra-progresso { height: 100%; width: 0; background: var(--verde); transition: width 0.4s ease; }
+  .roteiro ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .roteiro button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--texto);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .roteiro button:hover { background: rgba(255, 255, 255, 0.06); }
+  .roteiro button[aria-current="true"] { border-color: var(--azul); background: rgba(76, 141, 255, 0.16); }
+  .marca {
+    flex-shrink: 0;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--azul);
+  }
+  .visto .marca { border-color: var(--verde); background: var(--verde); }
+  .info {
+    top: calc(var(--barra) + 12px);
+    right: 12px;
+    width: 360px;
+    padding: 16px 18px;
+  }
+  .info h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+  .info .meta { margin: 2px 0 8px; color: var(--vermelho-claro); font-size: 14px; font-weight: 600; }
+  .info p { margin: 0; color: var(--suave); font-size: 15px; }
+  body.apontando a-scene { cursor: pointer; }
+  @media (max-width: 760px), (max-height: 500px) {
+    .roteiro {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 8px;
+      border-radius: 14px 14px 0 0;
+    }
+    .roteiro h1 { display: none; }
+    .progresso { margin: 0 4px 6px; }
+    .roteiro ol { flex-direction: row; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+    .roteiro li { flex-shrink: 0; }
+    .roteiro button { width: auto; white-space: nowrap; border-color: var(--linha); }
+    .info {
+      top: auto;
+      bottom: 96px;
+      left: 8px;
+      right: 8px;
+      width: auto;
+      max-height: 48vh;
+      overflow-y: auto;
+    }
+    .ajuda {
+      top: calc(var(--barra) + 8px);
+      bottom: auto;
+      left: 8px;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    #btn-vr { bottom: 100px; }
+  }
+</style>
+<script src="vendor/aframe.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/explorar.js"></script>
+</head>
+<body>
+<div class="demo-bar" role="note">
+  <span>Demonstração: conteúdo de exemplo, o progresso fica só neste navegador</span>
+  <nav>
+    <a href="./index.html"><span class="longo">Início das demos VR</span><span class="curto">Demos VR</span></a>
+    <button type="button" data-recomecar>Recomeçar</button>
+  </nav>
+</div>
+
+<nav class="sobre-cena cartao roteiro so-tela" aria-label="Objetos da exposição">
+  <h1>Invenções da medicina</h1>
+  <p class="progresso"><span>Descobertos <b id="contador">0 de 6</b></span><span class="trilho"><span id="barra-progresso"></span></span></p>
+  <ol id="lista-itens"></ol>
+</nav>
+
+<section class="sobre-cena cartao info so-tela" id="info" hidden aria-live="polite">
+  <h2 id="info-titulo"></h2>
+  <p class="meta" id="info-meta"></p>
+  <p id="info-texto"></p>
+  <div class="acoes">
+    <button class="btn btn-peq" type="button" id="info-proximo">Próximo objeto</button>
+    <button class="btn btn-sec btn-peq" type="button" id="info-fechar">Fechar</button>
+  </div>
+</section>
+
+<div class="sobre-cena cartao ajuda so-tela" id="ajuda">
+  <p class="p-mouse"><b>Computador:</b> arraste para olhar, <b>W A S D</b> ou setas para andar, clique no chão para ir até lá e clique num objeto para ver a história dele.</p>
+  <p class="p-toque"><b>Celular:</b> arraste para olhar, toque no chão para andar e toque num objeto, ou use a lista.</p>
+</div>
+
+<div class="overlay so-tela" id="fim" hidden>
+  <div class="cartao" role="dialog" aria-labelledby="fim-titulo">
+    <h2 id="fim-titulo">Você viu a exposição inteira</h2>
+    <p>Os 6 objetos foram descobertos. Num evento, este é o momento de oferecer um brinde, um QR code com o material completo ou o convite para a palestra.</p>
+    <div class="acoes">
+      <button class="btn" type="button" id="fim-fechar">Continuar explorando</button>
+      <button class="btn btn-sec" type="button" id="fim-zerar">Começar do zero</button>
+    </div>
+  </div>
+</div>
+
+<button class="btn" type="button" id="btn-vr" hidden>Entrar em VR</button>
+
+<a-scene
+  sala-exposicao
+  renderer="antialias: true"
+  vr-mode-ui="enabled: false"
+  loading-screen="dotsColor: #4c8dff; backgroundColor: #0b1426"
+  device-orientation-permission-ui="deviceMotionMessage: Para olhar em volta movendo o celular, permita o acesso aos sensores de movimento.; allowButtonText: Permitir; denyButtonText: Agora não; cancelButtonText: Cancelar; httpsMessage: Abra esta página em HTTPS para usar os sensores de movimento."
+  cursor="rayOrigin: mouse"
+  raycaster="objects: .clickable, .chao; far: 40"
+  background="color: #0f1a2e">
+
+  <a-entity light="type: hemisphere; color: #f4f7ff; groundColor: #3a3f4c; intensity: 1.1"></a-entity>
+  <a-entity light="type: directional; color: #ffffff; intensity: 0.9" position="2 8 4"></a-entity>
+  <a-entity light="type: point; color: #ffe7c8; intensity: 6; distance: 9" position="-3.4 3.4 -1.4"></a-entity>
+  <a-entity light="type: point; color: #ffe7c8; intensity: 6; distance: 9" position="3.4 3.4 -1.4"></a-entity>
+
+  <!-- Sala -->
+  <a-plane id="chao" class="chao" width="14" height="15" rotation="-90 0 0" position="0 0 -0.8" color="#c7b89e" material="roughness: 0.9"></a-plane>
+  <a-plane width="2.4" height="14.6" rotation="-90 0 0" position="0 0.005 -0.8" color="#8a2d3a" material="roughness: 1"></a-plane>
+  <a-box position="0 2 -8.3" width="14" height="4" depth="0.2" color="#e9e4da"></a-box>
+  <a-box position="-7.1 2 -0.8" width="0.2" height="4" depth="15" color="#ece7dd"></a-box>
+  <a-box position="7.1 2 -0.8" width="0.2" height="4" depth="15" color="#ece7dd"></a-box>
+  <a-box position="0 2 6.7" width="14" height="4" depth="0.2" color="#e9e4da"></a-box>
+  <a-plane width="14" height="15" rotation="90 0 0" position="0 4 -0.8" color="#f4f1ea"></a-plane>
+  <a-box position="0 0.06 -8.19" width="14" height="0.12" depth="0.04" color="#6d5a45"></a-box>
+
+  <!-- Luminárias do teto -->
+  <a-box position="-3.4 3.96 -3" width="0.5" height="0.05" depth="6" color="#ffffff" material="emissive: #fff6e6; emissiveIntensity: 1"></a-box>
+  <a-box position="3.4 3.96 -3" width="0.5" height="0.05" depth="6" color="#ffffff" material="emissive: #fff6e6; emissiveIntensity: 1"></a-box>
+
+  <!-- Painel do fundo -->
+  <a-box position="0 2.25 -8.17" width="6.2" height="2.2" depth="0.06" color="#13233f"></a-box>
+  <a-entity position="0 2.25 -8.13"
+    painel="titulo: Invenções que mudaram a medicina; texto: Exposição interativa\nAnde pela sala e toque nos objetos para conhecer a história de cada um.; largura: 6; altura: 2; tamanho: 0.16; fundo: #13233f; opacidade: 1; corTitulo: #ff8a95; raio: 0"></a-entity>
+
+  <!-- Bancos e plantas -->
+  <a-box position="0 0.23 -5.4" width="1.6" height="0.08" depth="0.5" color="#6d5a45"></a-box>
+  <a-box position="-0.65 0.1 -5.4" width="0.08" height="0.2" depth="0.45" color="#3b3a3f"></a-box>
+  <a-box position="0.65 0.1 -5.4" width="0.08" height="0.2" depth="0.45" color="#3b3a3f"></a-box>
+  <a-entity position="-6.4 0 -7.5">
+    <a-cylinder position="0 0.3 0" radius="0.28" height="0.6" color="#3b3a3f"></a-cylinder>
+    <a-sphere position="0 1 0" radius="0.5" color="#2f8f5b" segments-width="12" segments-height="8"></a-sphere>
+  </a-entity>
+  <a-entity position="6.4 0 -7.5">
+    <a-cylinder position="0 0.3 0" radius="0.28" height="0.6" color="#3b3a3f"></a-cylinder>
+    <a-sphere position="0 1 0" radius="0.5" color="#2f8f5b" segments-width="12" segments-height="8"></a-sphere>
+  </a-entity>
+
+  <a-entity id="itens"></a-entity>
+
+  <a-ring id="marcador" visible="false" rotation="-90 0 0" radius-inner="0.18" radius-outer="0.24" color="#4c8dff" material="shader: flat; transparent: true; opacity: 0.85"></a-ring>
+
+  <a-entity id="cartao-3d" visible="false"
+    painel="titulo: Objeto; texto: Texto; largura: 1.6; altura: 1.1; tamanho: 0.055; fundo: #0e1a30; borda: #2a3f66; corTitulo: #ff8a95"></a-entity>
+
+  <a-entity id="rig">
+    <a-entity id="camera" camera position="0 1.6 4.8" look-controls="pointerLockEnabled: false" wasd-controls="acceleration: 18" limite-sala>
+      <a-entity id="mira" position="0 0 -1" visible="false"
+        geometry="primitive: ring; radiusInner: 0.012; radiusOuter: 0.019"
+        material="color: #ffffff; shader: flat; opacity: 0.9; transparent: true"
+        cursor="fuse: true; fuseTimeout: 1200"
+        raycaster="objects: .clickable; far: 40; enabled: false"
+        animation__fuse="property: scale; startEvents: fusing; from: 1 1 1; to: 0.35 0.35 0.35; dur: 1200; easing: linear"
+        animation__volta="property: scale; startEvents: mouseleave; to: 1 1 1; dur: 120"></a-entity>
+    </a-entity>
+    <a-entity laser-controls="hand: left; model: false" raycaster="objects: .clickable, .chao; far: 40" laser-quando-conectar></a-entity>
+    <a-entity laser-controls="hand: right; model: false" raycaster="objects: .clickable, .chao; far: 40" laser-quando-conectar></a-entity>
+  </a-entity>
+</a-scene>
+</body>
+</html>
