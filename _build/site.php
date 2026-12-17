@@ -918,6 +918,8 @@ if (preg_match_all('#<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>#', (string) @f
         $count++;
     }
 }
+// tcharam is a hand-made page in /tcharam/ (not generated here)
+$xml .= "  <url><loc>{$site['url']}/tcharam/</loc><lastmod>".date('Y-m-d', filemtime("$root/tcharam/index.html"))."</lastmod><priority>0.8</priority></url>\n";
 file_put_contents("$root/sitemap.xml", $xml."</urlset>\n");
 file_put_contents("$root/robots.txt", "User-agent: *\nAllow: /\nDisallow: /_build/\n\nSitemap: {$site['url']}/sitemap.xml\nSitemap: {$site['url']}/prumo/sitemap.xml\n");
 echo "$count páginas geradas em ".count($LANGS)." idiomas.\n";
