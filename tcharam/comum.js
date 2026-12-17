@@ -50,7 +50,7 @@ const regua = (el, votos, ini, aoMudar) => {
 const cartas = (mz, fila, aoQuerer, aoTocar) => {
   let fi = 0;
   const monta = () => { mz.innerHTML = [2, 1, 0].map((i) => { const k = fila[(fi + i) % fila.length]; return `<div class="ct" data-k="${k}" style="transform:translateY(${i * -18}px) scale(${1 - i * .055});filter:brightness(${1 - i * .3})">${cena(k)}<em class="s">Quero</em><em class="n">Hoje não</em><p><b class="nm">${F[k].t}</b>${F[k].g.slice(0, 2).map((g) => GEN[g]).join(', ')}</p></div>`; }).join(''); pega(mz.lastElementChild); };
-  const solta = (c, d) => { c.style.transition = 'transform .42s cubic-bezier(.2,.7,.3,1)'; c.style.transform = `translateX(${d * (mz.offsetWidth * 1.5)}px) rotate(${d * 22}deg)`; c.style.pointerEvents = 'none'; const k = c.dataset.k; setTimeout(() => { fi++; monta(); }, 230); if (d > 0) setTimeout(() => aoQuerer(k), 320); };
+  const solta = (c, d) => { c.style.transition = 'transform .42s cubic-bezier(.2,.7,.3,1)'; c.style.transform = `translateX(${d * (mz.offsetWidth * 1.5)}px) rotate(${d * 22}deg)`; c.style.pointerEvents = 'none'; const k = c.dataset.k; setTimeout(() => { fi++; monta(); }, 230); setTimeout(() => (d > 0 ? aoQuerer(k) : mz.dispatchEvent(new Event('carta-nao'))), 320); };
   const pega = (c) => {
     let x0, t0, x = 0, on = false;
     const p = (v) => { c.style.transform = `translateX(${v}px) rotate(${v / 19}deg)`; $('.s', c).style.opacity = prende(v / 90, 0, 1); $('.n', c).style.opacity = prende(-v / 90, 0, 1); };

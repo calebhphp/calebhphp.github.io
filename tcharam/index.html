@@ -6,63 +6,74 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="tcharam: rede social de filmes e séries"><meta property="og:description" content="Beta grátis, por convite. A demo abre no navegador, sem conta."><meta property="og:image" content="https://matheusvillanova.com/tcharam/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://matheusvillanova.com/tcharam/"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
-<link rel="preload" as="image" href="c/pobres-criaturas-2023.webp" fetchpriority="high">
-<link rel="stylesheet" href="comum.css"><link rel="stylesheet" href="pagina.css"></head><body>
-<a class="pula" href="#perfil">Pular para o conteúdo</a>
+<link rel="stylesheet" href="comum.css"><link rel="stylesheet" href="site.css"></head><body>
+<a class="pula" href="#demo">Pular para o conteúdo</a>
+<header class="barra" id="barra"><a class="mar" href="#topo" aria-label="tcharam, voltar ao começo"></a><nav aria-label="Página"><a href="#perfil">Perfil</a><a href="#escolher">A dois</a><a href="#conversa">Conversa</a><a href="#letterboxd">Letterboxd</a></nav><a class="bt" href="demo/">Abrir a demo</a></header>
 <main>
 <section class="abre" id="topo">
-  <div class="fundos" aria-hidden="true"><div class="cap on" style="background-image:url(c/pobres-criaturas-2023.webp);background-position:72% 30%"></div></div>
-  <header class="larg"><a href="https://matheusvillanova.com/">Matheus Villanova</a><nav aria-label="Página"><a href="#perfil">Perfil</a><a href="#escolher">Escolher filme</a><a href="#conversa">Conversa</a><a href="#beta">Beta</a></nav></header>
-  <div class="larg diz1"><h1>Rede social de filmes e séries</h1><p>Beta grátis, por convite. A demo abre no navegador, sem conta.</p><div class="bts"><a class="bt" href="demo/">Abrir a demo</a><a class="bt v" data-convite>Pedir convite</a></div></div>
-  <div class="larg gig" id="lgT"><svg class="sv" viewBox="0 -40 876 140" role="img" aria-label="tcharam"></svg></div>
-  <div class="fone" id="fone"><img src="tela-perfil.webp" width="393" height="800" alt="Perfil do Matheus no tcharam, com os cinco filmes preferidos"></div>
+  <div class="parede" id="parede" aria-hidden="true"><div class="roda" id="roda"></div></div>
+  <div class="larg pe1"><div class="gig" id="lgT"><svg class="sv" viewBox="0 -40 876 140" role="img" aria-label="tcharam"></svg></div>
+  <div class="diz1"><h1>Rede social de filmes e séries</h1><div class="bts"><a class="bt" href="demo/">Abrir a demo</a><a class="bt v" data-convite>Pedir convite</a></div></div></div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="larg tres">
+    <div class="txt"><h2>Demo aberta, sem conta</h2><p>O app com os filmes do Matheus. Nada do que você fizer fica guardado.</p><div class="telas" id="telas" role="group" aria-label="Telas da demo"></div><a class="bt soCel" href="demo/">Abrir a demo</a></div>
+    <div class="fone" id="fone"><a href="demo/"><img src="tela-inicio.webp" width="393" height="800" alt="Início do tcharam: stories dos amigos e uma review da Bia sobre O Agente Secreto" loading="lazy"></a></div>
+    <div class="qr"><img src="qr.svg" width="168" height="168" alt="QR code que abre a demo no celular" loading="lazy"><p>Abrir no celular</p></div>
+  </div>
 </section>
 
 <section class="perfil" id="perfil">
   <div class="fun" aria-hidden="true"></div>
-  <div class="larg duas">
-    <div class="txt"><h2>Perfil</h2><p>Cinco preferidos na frente. A página pega a cor do filme. Capas, fundo, letra e cantos você escolhe aqui mesmo.</p><div id="ops"></div></div>
-    <div class="palco"><p class="nomeP" id="nomeP">Matheus</p><div class="disco" role="group" aria-label="Os cinco filmes preferidos do Matheus"></div><p class="leg1" id="leg1" aria-live="polite"></p></div>
+  <div class="larg">
+    <div class="txt"><h2>Cada perfil é de um jeito</h2><p>Toque em um nome. Depois mude as capas, o fundo, a letra e os cantos.</p></div>
+    <div class="nomes" id="nomes" role="group" aria-label="Perfis"></div>
+    <div class="palco"><div class="disco" role="group" aria-label="Os cinco filmes preferidos"></div><p class="leg1" id="leg1" aria-live="polite"></p></div>
+    <div class="doca" id="doca"><div class="gs" role="group" aria-label="O que mudar"></div><div class="os" id="ops"></div></div>
   </div>
 </section>
 
 <section class="escolher" id="escolher">
   <div class="fun" aria-hidden="true"></div>
-  <div class="larg duas inv">
-    <div class="baralho"><div class="mz" id="mz"></div><div class="dc"><button class="bt v">Hoje não</button><button class="bt">Quero</button></div></div>
-    <div class="txt"><h2 id="esT">Escolher filme a dois</h2><p id="esP">Cada um passa as cartas no seu celular. O app só mostra o que os dois querem. Dá para mandar por link: a outra pessoa escolhe sem criar conta.</p><div class="du" aria-hidden="true"></div><button class="bt v" id="esV" hidden>Continuar escolhendo</button></div>
+  <div class="larg">
+    <div class="txt"><h2 id="esT">Escolher filme a dois</h2><p id="esP">Cada um passa as cartas no seu celular. Só aparece o que os dois querem. Quem recebe o link escolhe sem criar conta.</p></div>
+    <div class="mesa"><div class="lado eu"><div class="quem" id="q1"></div><div class="mz" id="mz"></div></div><div class="lado ele" aria-hidden="true"><div class="quem" id="q2"></div><div class="mz2" id="mz2"></div></div></div>
+    <div class="dc"><button class="bt v">Hoje não</button><button class="bt">Quero</button><button class="bt" id="esV" hidden>Continuar escolhendo</button></div>
   </div>
 </section>
 
 <section class="notas" id="nota">
   <div class="cap" aria-hidden="true"></div>
-  <div class="larg"><h2>Nota</h2><p class="num1" id="num1" aria-hidden="true">4</p><p id="diN" aria-live="polite"></p><div class="tri" id="triN"></div><p class="peq">O Agente Secreto, 2025. As bolinhas de cima são as notas de quem você segue.</p></div>
+  <div class="larg"><div class="txt"><h2>Sua nota ao lado das dos amigos</h2><p>Arraste a bolinha branca.</p></div><p class="num1" id="num1" aria-hidden="true">4</p>
+  <p class="fala" id="fala"></p><div class="tri" id="triN"></div><p class="peq"><b id="diN" aria-live="polite"></b> em O Agente Secreto, 2025</p></div>
 </section>
 
 <section class="conversa" id="conversa">
   <div class="larg duas">
-    <div class="txt"><h2>Conversa com filme dentro</h2><p>Quem se segue conversa direto. Mande um filme e a conversa pega a cor dele.</p></div>
-    <div class="papo" id="papo"></div>
+    <div class="txt"><h2>Conversa com filme dentro</h2><p>A conversa pega a cor do filme que você manda. Escolha outro aqui embaixo.</p></div>
+    <div class="papo" id="papo" aria-live="polite"></div>
   </div>
-  <div class="prat"><h3 class="larg">Parecidos com Kill Bill: Volume 1</h3><div class="fx" id="pr1"></div><h3 class="larg">Parecidos com Wicked</h3><div class="fx" id="pr2"></div></div>
+  <div class="prat"><h3 class="larg" id="prT"></h3><div class="fx" id="pr1"></div></div>
 </section>
 
 <section class="stories" id="stories">
-  <div class="larg"><div class="txt"><h2>Stories para o Instagram</h2><p>O app monta a imagem com a cena, o cartaz, a nota e as cores do filme. Você escolhe o modelo e posta.</p></div><div class="leque" id="leque" tabindex="0" role="group" aria-label="Modelos de story"></div></div>
+  <div class="larg"><div class="txt"><h2>Stories prontos para o Instagram</h2><p>O app monta com a cena, o cartaz, a nota e as cores. Troque o filme.</p></div><div class="fx mini" id="stF" role="group" aria-label="Filme do story"></div></div>
+  <div class="leque" id="leque" tabindex="0" role="group" aria-label="Modelos de story"></div>
 </section>
 
 <section class="letter" id="letterboxd">
-  <div class="larg"><div class="txt"><h2>59 filmes vindos do Letterboxd</h2><p>Você manda o arquivo que o Letterboxd exporta e as notas entram na sua conta. Estes são os do Matheus, separados por nota.</p></div><div class="mont" id="mont"></div><p class="qual" id="qual" aria-hidden="true">&nbsp;</p></div>
+  <div class="larg"><div class="txt"><h2>59 filmes vindos do Letterboxd</h2><p>Mande o arquivo que o Letterboxd exporta e as notas entram na sua conta. Estes são os do Matheus.</p><div class="seg" id="seg" role="group" aria-label="Separar por"></div></div><div class="mont" id="mont"></div><p class="qual" id="qual" aria-hidden="true">&nbsp;</p></div>
 </section>
 
 <section class="beta" id="beta">
-  <div class="larg"><h2>No beta</h2>
-    <div class="listas"><ul><li>Perfil personalizável</li><li>Notas, reviews e aviso de spoiler</li><li>Favoritos, listas e quero ver</li><li>Comentários e reações</li></ul><ul><li>Conversa e indicação para uma pessoa</li><li>Escolha de filme a dois, com ou sem conta</li><li>Indicações por tema, gênero e direção</li><li>Importação do Letterboxd</li></ul><ul><li>Trailer na página do filme</li><li>Cineastas cadastram o próprio filme</li><li>Português, inglês e espanhol</li><li>Grátis</li></ul></div>
-    <div class="fim"><p>Entra quem tem convite. Peça o seu pelo WhatsApp.</p><div class="bts"><a class="bt" data-convite>Pedir convite</a><a class="bt v" href="demo/">Abrir a demo</a></div></div>
-    <div class="gig" id="lgF" aria-hidden="true"></div>
+  <div class="larg">
+    <div class="fim"><h2>Beta grátis, por convite</h2><div class="bts"><a class="bt" data-convite>Pedir convite no WhatsApp</a><a class="bt v" href="demo/">Abrir a demo</a></div></div>
+    <ul class="listas"><li>Perfil personalizável</li><li>Notas e reviews</li><li>Aviso de spoiler</li><li>Favoritos, listas e quero ver</li><li>Comentários e reações</li><li>Conversa</li><li>Indicação para uma pessoa</li><li>Escolha de filme a dois</li><li>Indicações por tema, gênero e direção</li><li>Trailer na página do filme</li><li>Cineastas cadastram o próprio filme</li><li>Português, inglês e espanhol</li></ul>
   </div>
-  <footer class="larg"><p>Feito por <a href="https://matheusvillanova.com/">Matheus Villanova</a>. Caio, Duda, Bia, Téo e Nina são inventados.</p><p>Cartazes, cenas e dados dos filmes vêm do TMDB e pertencem aos seus donos. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p></footer>
+  <div class="larg"><div class="vitral" id="vitral" aria-hidden="true"></div></div>
+  <footer class="larg"><p>Feito por <a href="https://matheusvillanova.com/">Matheus Villanova</a>. Caio, Duda, Bia, Téo e Nina são inventados, e o que eles dizem também.</p><p>Cartazes, cenas e dados dos filmes vêm do TMDB e pertencem aos seus donos. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p></footer>
 </section>
 </main>
-<script>const BASE='';</script><script src="filmes.js"></script><script src="logos.js"></script><script src="comum.js"></script><script src="pagina.js"></script>
+<script>const BASE='';</script><script src="filmes.js"></script><script src="logos.js"></script><script src="comum.js?v=2"></script><script src="site.js"></script>
 </body></html>
