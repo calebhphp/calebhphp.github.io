@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="tcharam"><meta property="og:description" content="Beta grátis, por convite. A demo abre no navegador, sem conta."><meta property="og:image" content="https://matheusvillanova.com/tcharam/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://matheusvillanova.com/tcharam/"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap">
-<link rel="stylesheet" href="comum.css?v=4"><link rel="stylesheet" href="site.css?v=4"></head><body>
+<link rel="stylesheet" href="comum.css?v=5"><link rel="stylesheet" href="site.css?v=5"></head><body>
 <a class="pula" href="#demo">Pular para o conteúdo</a>
 <header class="barra" id="barra"><a class="mar" href="#topo" aria-label="tcharam, voltar ao começo"></a><nav aria-label="Página"><a href="#perfil">Perfil</a><a href="#escolher">A dois</a><a href="#conversa">Conversa</a><a href="#letterboxd">Letterboxd</a></nav><a class="bt" href="demo/">Abrir a demo</a></header>
 <main>
@@ -46,8 +46,12 @@
 
 <section class="notas" id="nota">
   <div class="cap" aria-hidden="true"></div>
-  <div class="larg"><div class="txt"><h2>Sua nota ao lado das dos amigos</h2><p>Arraste a bolinha branca.</p></div><p class="num1" id="num1" aria-hidden="true">4</p>
-  <p class="fala" id="fala"></p><div class="tri" id="triN"></div><p class="peq"><b id="diN" aria-live="polite"></b> em O Agente Secreto, 2025</p></div>
+  <div class="larg">
+    <div class="txt"><h2>Nota, comentário e story</h2><p>Arraste a bolinha branca. O story muda junto, pronto para postar.</p></div>
+    <p class="num1" id="num1" aria-hidden="true">4</p>
+    <div class="meuSt"><div class="trio" id="trio" role="group" aria-label="O que o story mostra"></div><div id="stN"></div><input id="txN" maxlength="90" aria-label="Seu comentário" value="Escreva aqui o que você achou."></div>
+    <div class="reg"><p class="fala" id="fala"></p><div class="tri" id="triN"></div><p class="peq"><b id="diN" aria-live="polite"></b> em O Agente Secreto, 2025</p></div>
+  </div>
 </section>
 
 <section class="conversa" id="conversa">
@@ -56,11 +60,6 @@
     <div class="papo" id="papo" aria-live="polite"></div>
   </div>
   <div class="prat"><h3 class="larg" id="prT"></h3><div class="fx" id="pr1"></div></div>
-</section>
-
-<section class="stories" id="stories">
-  <div class="larg"><div class="txt"><h2>Stories prontos para o Instagram</h2><p>Só as estrelas, só o comentário ou os dois. Também tem cartaz, cena e cores. Troque o filme.</p></div><div class="fx mini" id="stF" role="group" aria-label="Filme do story"></div></div>
-  <div class="leque" id="leque" tabindex="0" role="group" aria-label="Modelos de story"></div>
 </section>
 
 <section class="letter" id="letterboxd">
@@ -76,5 +75,5 @@
   <footer class="larg"><p>Feito por <a href="https://matheusvillanova.com/">Matheus Villanova</a>. Caio, Duda, Bia, Téo e Nina são inventados, e o que eles dizem também.</p><p>Cartazes, cenas e dados dos filmes vêm do TMDB e pertencem aos seus donos. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</p></footer>
 </section>
 </main>
-<script>const BASE='';</script><script src="filmes.js"></script><script src="logos.js"></script><script src="comum.js?v=4"></script><script src="site.js?v=4"></script>
+<script>const BASE='';</script><script src="filmes.js"></script><script src="logos.js"></script><script src="comum.js?v=5"></script><script src="site.js?v=5"></script>
 </body></html>

@@ -134,8 +134,12 @@ $('#lgT .sv').setAttribute('role', 'img'); $('#lgT .sv').setAttribute('aria-labe
   const k = K('o-agente'), V = [['nina', 3, 'O meio me perdeu. O final me trouxe de volta.'], ['caio', 3.5, 'Queria mais tempo com a vizinhança toda.'], ['bia', 4.5, 'Meu pai reconheceu a rua e contou metade do filme antes do filme.'], ['teo', 5, 'Vi duas vezes na mesma semana.']]; let dita = '';
   $('#nota>.cap').style.backgroundImage = `url(${url(k, 'c')})`; pinta('nota', F[k].c);
   const diz = (r) => { const p = V.reduce((a, b) => (Math.abs(b[1] - r) < Math.abs(a[1] - r) ? b : a)); if (p[0] === dita) return; dita = p[0]; $('#fala').style.setProperty('--p', `${p[1] * 20}%`); $('#fala').innerHTML = `<span>${G[p[0]][0]}: ${p[2]}</span>`; $$('#triN .av:not(.m)').forEach((a, i) => a.classList.toggle('fl', V[i] === p)); };
+  /* o story da nota que a pessoa esta dando */
+  const M = [['estrelas', 'Estrelas'], ['comentario', 'Comentário'], ['tudo', 'Os dois']], tx = $('#txN'); let modo = 'tudo', feito = '', nt = 4.5;
+  const st = (r = nt) => { nt = r; const c = modo + r + tx.value; if (c === feito) return; feito = c; $('#stN').innerHTML = stoAva(tx.value.trim() ? modo : 'estrelas', k, 'eu', r, tx.value.trim()); };
+  $('#trio').innerHTML = M.map(([i, n]) => `<button data-m="${i}" aria-pressed="${i === modo}">${n}</button>`).join(''); $$('#trio button').forEach((b) => { b.onclick = () => { modo = b.dataset.m; marca($('#trio'), b); st(); }; }); tx.oninput = () => st(); tx.onfocus = () => { if (tx.value === tx.defaultValue) tx.select(); };
   let pegou = false; $('#triN').addEventListener('pointerdown', () => { pegou = true; });
-  const poe = regua($('#triN'), V, 4.5, (r, p) => { $('#num1').textContent = nota(r); $('#diN').textContent = p ? `Você e ${G[p][0]} deram ${nota(r)}` : `Você deu ${nota(r)}`; diz(r); });
+  const poe = regua($('#triN'), V, 4.5, (r, p) => { st(r); $('#num1').textContent = nota(r); $('#diN').textContent = p ? `Você e ${G[p][0]} deram ${nota(r)}` : `Você deu ${nota(r)}`; diz(r); });
   /* no celular a bolinha anda uma vez, parando em cada amigo */
   if (cel && !calmo) aoVer($('#triN'), () => { const de = performance.now(), P = [2, 3, 3.5, 4.5]; poe(P[0]); const anda = (t) => { if (pegou) return; const x = Math.min(P.length - 1, (t - de) / 1000), i = Math.floor(x), f = x - i, e = f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2, n = P[i] + ((P[i + 1] ?? P[i]) - P[i]) * e; if (x >= P.length - 1) { poe(4.5); return; } poe(n, 1); requestAnimationFrame(anda); }; requestAnimationFrame(anda); }, '0px 0px -12% 0px');
 }
@@ -150,24 +154,6 @@ $('#lgT .sv').setAttribute('role', 'img'); $('#lgT .sv').setAttribute('aria-labe
     $('#prT').textContent = `Parecidos com ${F[k].t}`; const f = $('#pr1'); f.innerHTML = perto(k, 14).map((o) => cap(o, `data-k="${o}" aria-label="Mandar ${F[o].t}"`, 'button')).join(''); f.scrollLeft = 0; $$('button', f).forEach((b) => { b.onclick = () => manda(b.dataset.k); });
   };
   manda(K('kill')); if (!calmo) { p.classList.add('fora'); aoVer(p, () => { p.classList.remove('fora'); viu = true; }, '0px 0px -35% 0px'); }
-}
-
-/* stories: os modelos que o app monta, com o filme que voce escolher */
-{
-  const lg = () => svgL(876, 140, linha('tcharam', MAX)[1]), FS = ['pobres', 'wicked', 'longlegs', 'backrooms', 'homem-aranha', 'me-chame', 'o-agente', 'kill', 'barbie', 'a-substancia', 'caramelo', 'tudo-em'].map(K), caixa = $('#stF');
-  const DIZ = { pobres: ['bia', 4.5, 'Queria ter aprendido a dançar com ela.'], wicked: ['nina', 5, 'Cantei baixinho. A fileira da frente também.'], longlegs: ['caio', 3.5, 'Dormi de luz acesa e não me arrependo.'], backrooms: ['caio', 4.5, 'Saí do cinema contando as portas.'], 'homem-aranha': ['teo', 5, 'Dá para pausar em qualquer quadro e virar papel de parede.'], 'me-chame': ['nina', 5, 'A cena final, sem corte, acabou comigo.'], 'o-agente': ['bia', 4.5, 'Meu pai reconheceu a rua e contou metade do filme antes do filme.'], kill: ['teo', 5, 'Quinta vez, e ainda fico tenso na luta da neve.'], barbie: ['duda', 4, 'Fui de rosa e voltei pensando na minha mãe.'], 'a-substancia': ['caio', 4, 'Fiquei uma semana sem comer camarão.'], caramelo: ['duda', 4.5, 'Avisem do cachorro antes.'], 'tudo-em': ['bia', 5, 'Chorei por causa de duas pedras.'] };
-  const faz = (k) => {
-    const f = F[k], dz = Object.entries(DIZ).find(([a]) => k.startsWith(a))[1], n = f.t.split(':')[0], fs = `--fs:${n.length > 26 ? 9 : n.length > 15 ? 11 : 13.5}cqw`, mix = (p, b) => `<i style="background:color-mix(in srgb,${f.v} ${p}%,${b})"></i>`; let i = 3; pinta('stories', f.c);
-    const st = (cl, h, cor = f.c, t = '#fff') => `<div class="sto ${cl}" style="--c:${cor};color:${t};--i:${i++};${fs}" role="img" aria-label="Modelo de story com ${f.t}">${h}${lg()}</div>`;
-    $('#leque').innerHTML = ['estrelas', 'comentario', 'tudo'].map((m, j) => stoAva(m, k, ...dz, `--i:${j}`)).join('') + st('s-cena', `${cena(k)}<div class="es"></div><div class="tx"><b>${n}</b><span>${f.a ? f.a + ', ' : ''}${f.d}</span></div>`)
-      + st('s-cartaz', `<div class="p2 cap" style="background-image:url(${url(k, 'p')})"></div><div class="tx"><b>${n}</b></div>`, f.v, tinta(f.v))
-      + st('s-nota', `${cena(k)}<div class="es"></div><b class="gn">${nota(f.n)}</b><div class="tx"><b>${n}</b></div>`)
-      + st('s-cores', `${cena(k)}${mix(100, f.c)}${mix(60, f.c)}${mix(0, f.c)}${mix(0, '#000')}<div class="tx"><b>${n}</b></div>`)
-      + st('s-cinco', `<b>Meus cinco</b><div class="cinco">${PRE.map((x) => cap(x)).join('')}</div>`, f.v, tinta(f.v));
-  };
-  /* com o mouse, arrastar rola a fileira */
-  { const q = $('#leque'); let x = null, s0 = 0; q.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; x = e.clientX; s0 = q.scrollLeft; q.style.scrollSnapType = 'none'; }); addEventListener('pointermove', (e) => { if (x !== null) q.scrollLeft = s0 + x - e.clientX; }); addEventListener('pointerup', () => { if (x === null) return; x = null; q.style.scrollSnapType = ''; }); }
-  caixa.innerHTML = FS.map((k, i) => cap(k, `data-k="${k}" aria-pressed="${!i}" aria-label="${F[k].t}"`, 'button')).join(''); $$('button', caixa).forEach((b) => { b.onclick = () => { marca(caixa, b); faz(b.dataset.k); }; }); faz(FS[0]);
 }
 
 /* letterboxd: os mesmos 59 cartazes se separam por nota, ano ou genero */
