@@ -136,7 +136,12 @@ $('#lgT .sv').setAttribute('role', 'img'); $('#lgT .sv').setAttribute('aria-labe
   const diz = (r) => { const p = V.reduce((a, b) => (Math.abs(b[1] - r) < Math.abs(a[1] - r) ? b : a)); if (p[0] === dita) return; dita = p[0]; $('#fala').style.setProperty('--p', `${p[1] * 20}%`); $('#fala').innerHTML = `<span>${G[p[0]][0]}: ${p[2]}</span>`; $$('#triN .av:not(.m)').forEach((a, i) => a.classList.toggle('fl', V[i] === p)); };
   /* o story da nota que a pessoa esta dando */
   const M = [['estrelas', 'Estrelas'], ['comentario', 'Comentário'], ['tudo', 'Os dois']], tx = $('#txN'); let modo = 'tudo', feito = '', nt = 4.5;
-  const st = (r = nt) => { nt = r; const c = modo + r + tx.value; if (c === feito) return; feito = c; $('#stN').innerHTML = stoAva(tx.value.trim() ? modo : 'estrelas', k, 'eu', r, tx.value.trim()); };
+  const CN = [url(k, 'c'), ...[2, 3, 4].map((n) => `${BASE}c/${k}-${n}.webp`)]; let fd = 0, minha = '';
+  const st = (r = nt) => { nt = r; const c = modo + r + tx.value + fd + minha; if (c === feito) return; feito = c; $('#stN').innerHTML = stoAva(tx.value.trim() ? modo : 'estrelas', k, 'eu', r, tx.value.trim(), '', fd === 0 ? null : fd === 4 ? [CN[1], CN[2], CN[0]] : fd === 5 ? minha : CN[fd]); };
+  /* fundo: quatro cenas, colagem ou uma foto da pessoa, que nao sai do aparelho */
+  { const f = $('#fdN'); f.innerHTML = CN.map((u, i) => `<button aria-pressed="${!i}" aria-label="Cena ${i + 1}" style="background-image:url(${u})"></button>`).join('') + `<button class="c3" aria-pressed="false" aria-label="Colagem">${[CN[1], CN[2], CN[0]].map((u) => `<i style="background-image:url(${u})"></i>`).join('')}</button><label>Sua foto<input type="file" accept="image/*" aria-label="Usar uma foto sua de fundo"></label>`;
+    const pega = (n) => { fd = n; $$('button', f).forEach((b, i) => b.setAttribute('aria-pressed', i === n)); $('label', f).classList.toggle('on', n === 5); st(); };
+    $$('button', f).forEach((b, i) => { b.onclick = () => pega(i); }); $('input', f).onchange = (e) => { const a = e.target.files[0]; if (!a) return; if (minha) URL.revokeObjectURL(minha); minha = URL.createObjectURL(a); pega(5); }; }
   $('#trio').innerHTML = M.map(([i, n]) => `<button data-m="${i}" aria-pressed="${i === modo}">${n}</button>`).join(''); $$('#trio button').forEach((b) => { b.onclick = () => { modo = b.dataset.m; marca($('#trio'), b); st(); }; }); tx.oninput = () => st(); tx.onfocus = () => { if (tx.value === tx.defaultValue) tx.select(); };
   let pegou = false; $('#triN').addEventListener('pointerdown', () => { pegou = true; });
   const poe = regua($('#triN'), V, 4.5, (r, p) => { st(r); $('#num1').textContent = nota(r); $('#diN').textContent = p ? `Você e ${G[p][0]} deram ${nota(r)}` : `Você deu ${nota(r)}`; diz(r); });

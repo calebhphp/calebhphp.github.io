@@ -64,3 +64,4 @@ html.e body{display:block}html.e .app{width:100%;height:100%;border-radius:0;box
 #bus #rn{padding:0 20px}.mf .cap{display:block}.lin .cap{width:46px;height:66px;border-radius:7px}.leg.bx{bottom:70px}
 /* postar a avaliacao */
 .rg textarea{display:block;width:100%;resize:none;border:0;border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:16px;margin:8px 0 12px}.rg textarea::placeholder{color:rgba(255,255,255,.85)}.rg .bt{width:100%}.trio{display:flex;padding:3px;border-radius:25px;background:rgba(255,255,255,.12)}.trio button{flex:1;height:44px;border-radius:22px;text-align:center;font-weight:650;font-size:15.5px}.trio [aria-pressed=true]{background:#fff;color:#000}.fo.alto{max-height:94%}.pre{display:grid;place-items:center;padding:18px 0}.pre .sto{width:min(236px,60%)}.fo>.bt{width:100%}.fo>p{margin-bottom:14px}
+.fo .fds{justify-content:center;margin-bottom:14px}.pre{padding-bottom:10px}
